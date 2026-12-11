@@ -1,102 +1,81 @@
-# WMSSTV — Retro All-Mode Amateur Digital Radio & SSTV Transceiver for Windows Mobile / WinCE
+# WMSSTV — All-Mode Amateur Digital Radio & SSTV Transceiver for Windows Mobile / WinCE
 
 **English** | [简体中文](README.md)
 
-**WMSSTV** is an open-source amateur radio all-mode digital & **SSTV (Slow-Scan Television)** transceiver targeting retro **Windows Mobile 6.x / Windows Mobile 5.0 / Windows CE 5.0 (`ARMV4I`)** handhelds alongside a **Win32 (`x86`)** desktop build for rapid development and automated host testing.
-
-Built upon **PocketDigi 1.0.12** (GPLv2), WMSSTV preserves the complete suite of classic HF digital modes (PSK31/63/125, RTTY, CW, MFSK16/8, Olivia/Contestia/RTTYM, Feld-Hell/FM-Hell, Throb/ThrobX, AX.25, RSID, and live waterfall) under a clean, modular Visual Studio 2008 architecture engineered for the real-world constraints of vintage WinCE devices, paving the way for fixed-point SSTV RX/TX.
+**WMSSTV** is an open-source (GPLv2) amateur digital radio and **SSTV (Slow-Scan Television)** transceiver targeting retro **Windows Mobile 6.x / Windows Mobile 5.0 / Windows CE 5.0 (`ARMV4I`)** handhelds as well as **Win32 (`x86`)** desktops, modernized from **PocketDigi 1.0.12**.
 
 ---
 
-## Key Engineering Highlights
+## Key Features
 
-- **Single Unified `ARMV4I` Binary Across WM6 / WM5 / CE5**:
-  - Built with Visual Studio 2008 (`VC++ 9.0`) and the Windows Mobile 6 Professional SDK while explicitly linking with `/SUBSYSTEM:WINDOWSCE,5.00`, allowing one EXE to run on CE 5.0 (`5.00`), WM 5.0 (`5.01`), and WM 6.x (`5.02`).
-  - **Static CRT (`/MT`) & Zero MFC**: No runtime dependency on `MSVCR90.dll` or `MFC90U.dll`.
-  - **Zero Static `aygshell.lib` / `imaging.lib` Imports**: All PocketPC/WM Shell, SIP, menu-bar, and gesture APIs go through [wm_shell_compat](src/platform/wm_shell_compat.cpp) via `LoadLibrary("aygshell.dll")` + `GetProcAddress` (with WM ABI ordinal fallback), degrading gracefully to standard `CommandBar` menus on pure WinCE 5.0.
-  - **Native High-DPI Rendering**: WinCE resources embed `HI_RES_AWARE CEUX { 1 }` for crisp 1:1 rendering on VGA (480×640) and WVGA (480×800) displays.
-- **32 MB Slot-0 Virtual Memory & 64 KiB Stack Safety**:
-  - Single allocations `>= 2 MB` (such as high-resolution SSTV TX source images) route through [large_alloc](src/platform/large_alloc.cpp), using `VirtualAlloc(NULL, size, MEM_RESERVE, PAGE_NOACCESS)` + `MEM_COMMIT` on WinCE so buffers land in the `0x42000000+` shared large-memory area outside the 32 MB Slot-0 heap.
-  - Large working buffers are kept off the 64 KiB ARMV4I thread stack.
-- **Pluggable Fixed-Point DSP HAL**:
-  - Main executable ships portable fixed-point `ARMV4I` reference kernels ([dsp_abi.h](src/dsp_hal/dsp_abi.h), [cpu_probe.cpp](src/dsp_hal/cpu_probe.cpp)).
-  - Prepared for optional dynamically loaded ISA acceleration DLLs (ARMv5TE/WMMX, VFPv2, experimental ARMv7) verified at runtime via `IsProcessorFeaturePresent` + Win32 SEH (`__try` / `__except`).
-
----
-
-## Current Status & Roadmap
-
-- **Milestone 1 (Complete)**: Upstream PocketDigi 1.0.12 import, licensing & audit, `AGENTS.md` & architecture docs, `compat_types` / `wm_shell_compat` / `large_alloc` / `dsp_hal` foundations, VS2008 dual-platform (`Win32` + `ARMV4I`) 0-error builds, `sstv_bench.exe` self-tests, and automated `dumpbin` PE compliance verification.
-- **Legacy Digital Modes Retained**: BPSK31/63/125, QPSK31, PSK63F/125F, RTTY, CW, MFSK16/8, Olivia, Contestia, RTTYM, Feld-Hell/FM-Hell, Throb/ThrobX, AX.25, and RSID.
-- **Milestone 2 (Planned)**: Refactor legacy `CALLBACK_WINDOW` audio to a dedicated high-priority `CALLBACK_EVENT` audio thread + lock-free SPSC ring buffers + strict half-duplex mutual exclusion; implement fixed-point SSTV RX/TX (Martin M1/M2, Scottie S1/S2, Robot 36, PD120) with automated WAV loopback regression tests in `sstv_bench.exe`.
-- **Milestone 3 (Planned)**: SSTV image viewer/transmitter UI, `stb_image` / `stb_image_write` integration over `large_alloc`, high-DPI/rotation layout polish, and optional hardware-accelerated DSP plugin DLLs.
+- **10-Mode Pure Fixed-Point SSTV Engine (`11025 Hz` default)**:
+  - **Martin**: `M1` (VIS 44), `M2` (VIS 40) — `320×256`
+  - **Scottie**: `S1` (VIS 60), `S2` (VIS 56) — `320×256`
+  - **Robot**: `Robot 36` (VIS 8), `Robot 72` (VIS 12) — `320×240`
+  - **PD (ISS-ready)**: `PD50` (VIS 93), `PD90` (VIS 99), `PD120` (VIS 95, `640×496`), `PD180` (VIS 96, `640×496`)
+  - Automatic VIS detection + manual forced mode, blind SNR-adaptive LPF, flywheel sync, and **±1.0% (±10,000 ppm) Auto Slant Correction** (`< 0.25 px` residual drift).
+- **All Legacy PocketDigi Digital Modes Retained**:
+  - PSK31/63/125, QPSK31, RTTY, CW, MFSK16/8, Olivia, Contestia, RTTYM, Feld-Hell, Throb/ThrobX, AX.25, and RSID, with one-click **SSTV ↔ Digi Modes** switching and strict half-duplex sound-card mutual exclusion.
+- **Real-Time Audio Engine, 32 MB Slot-0 Safety & Portable INI**:
+  - Dedicated `CALLBACK_EVENT` high-priority audio thread + lock-free SPSC ring buffer; sleep/backlight wake lock (`SystemIdleTimerReset` + dynamic `BKL1:` `D0`).
+  - `stb_image` / `stb_image_write` routed through [large_alloc](src/platform/large_alloc.cpp) (`>= 2 MB` allocated via `VirtualAlloc` into WinCE's `0x42000000+` shared region and freed immediately after scaling); built-in QSL test card, 8×8 bitmap callsign overlay, PNG auto-save to `<exe_dir>\SavedSSTV\`, and portable `<exe_dir>\wmsstv.ini`.
+- **High-DPI Portrait, Landscape (`480×272`), and Pure CE5 Adaptive UI**:
+  - Live `800–2600 Hz` FFT waterfall with `1200/1500/1900/2300 Hz` color markers & Peak/CLIP meter; automatic side-by-side landscape layout (`60%` canvas + right control pane); graceful pure CE5 `CommandBar` fallback when `aygshell.dll` is absent.
+- **Optional SEH-Guarded Hardware DSP Plugin DLLs (`COREDLL.dll`-only)**:
+  - `wmsstv_dsp_armv5te.dll` (`7.5 KB`, VS2008 `armasm.exe` `SMULBB`/`SMLABB`/`SMULWB`/`QADD`)
+  - `wmsstv_dsp_vfpv2.dll` (`12 KB`, VS2008 KB947894 `/QRfpe-`, strict `d0-d15`)
+  - `wmsstv_dsp_armv7.dll` (`9 KB`, CeGCC `-march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations`, strict `d0-d15`)
+  - Built-in `Tools → DSP Acceleration...` switcher & live A/B benchmark dialog; unsupported hardware cleanly caught via Win32 SEH with zero crashes.
 
 ---
 
-## Building & Verification
+## Platform Compatibility Matrix
 
-### Prerequisites
+| Platform | Binary / Subsystem | Shell Strategy | Recommended DSP |
+| :--- | :--- | :--- | :--- |
+| **Windows Mobile 6.0 / 6.1 / 6.5** | Unified `ARMV4I` (`/SUBSYSTEM:WINDOWSCE,5.00`) | Dynamic `aygshell.dll` + `HI_RES_AWARE` | `Auto` (ARMv7 / VFPv2 / ARMv5TE / Fixed Q15) |
+| **Windows Mobile 5.0** | Same `ARMV4I` EXE | Dynamic `aygshell.dll` + `HI_RES_AWARE` | `Auto` (ARMv5TE / Fixed Q15) |
+| **Windows CE 5.0** (e.g. `480×272` PNA) | Same `ARMV4I` EXE | Standard `CommandBar` fallback | `Auto` (ARMv5TE / Fixed Q15) |
+| **Win32 Desktop (`x86`)** | `x86` (`/MT`) | Native Win32 window | `Auto` (`wmsstv_dsp_x86_fp.dll` / Fixed Q15) |
 
-- **Visual Studio 2008 (VC++ 9.0)** — authoritative compiler (strict C89 / C++98)
-- **Windows Mobile 6 Professional SDK** — required for `ARMV4I` Smart Device builds
-- Windows PowerShell
+---
 
-### Build Scripts
+## Radio Interfacing Quick Start
+
+1. **Acoustic Coupling**: Place the handheld near the transceiver speaker/mic; use `SSTV → Load Test Card` and `Callsign & Overlay...` to test TX immediately.
+2. **Audio Cable + VOX**: Connect isolated line audio and enable transceiver VOX; keep input level below the red `CLIP` indicator on the waterfall meter.
+3. **Serial / Bluetooth COM PTT**: Configure COM port and RTS/DTR keying in `Tools → Setup → TRX Control` (shared by SSTV and Digi modes).
+4. **Offline WAV Decode**: Use `SSTV → Decode WAV File...` to decode 16-bit mono PCM recordings and save PNGs.
+
+---
+
+## Building, Testing & Packaging
+
+Requires **Visual Studio 2008 (`VC++ 9.0`)**, **Windows Mobile 6 Professional SDK**, and optionally WSL2 CeGCC (`/opt/cegcc/bin/arm-mingw32ce-gcc`).
 
 ```powershell
-# 1. Build Win32 (x86) WMSSTV + sstv_bench and run host self-tests
-.\scripts\build_x86.ps1 -Configuration Release -Action Rebuild
+# 1. Build Win32 (x86) + plugin & run full dual-backend 10+20 regression + INI/memory tests
+.\scripts\build_x86.ps1 -Configuration Release -Action Build
 
-# 2. Build Windows Mobile 6 Professional SDK (ARMV4I) and run dumpbin compliance gate
-.\scripts\build_wm_arm.ps1 -Configuration Release -Action Rebuild
-```
+# 2. Build WM6 ARMV4I EXE + arm_bench + ARMv5TE/VFPv2 plugins & run dumpbin PE compliance gate
+.\scripts\build_wm_arm.ps1 -Configuration Release -Action Build
 
-`build_wm_arm.ps1` automatically verifies `build\out\ARMV4I\<Config>\WMSSTV.exe` using `dumpbin /headers` and `dumpbin /imports`:
-- Machine: `1C2 (Thumb)` / ARM
-- Subsystem: `Windows CE GUI`, version **`5.00`**
-- Imports: `commctrl.dll` and `COREDLL.dll` only (**no** `AYGSHELL.dll`, `IMAGING.dll`, `MSVCR90.dll`, or `MFC90U.dll`)
+# 3. (Optional, WSL2) Build CeGCC ARMv7 VFPv3-D16 plugin
+wsl -e sh scripts/build_plugins_cegcc.sh
 
----
+# 4. Package Microsoft .CAB installer, portable .ZIPs & SHA256SUMS.txt into build\release\
+.\scripts\build_release.ps1 -Version v1.0.0
 
-## Repository Layout
-
-```text
-WMSSTV/
-├── AGENTS.md                   # Engineering red lines & contributor contract
-├── LICENSE                     # GNU GPLv2 license
-├── THIRD_PARTY_NOTICES.md      # Upstream & third-party attribution
-├── build/vs2008/               # Authoritative VS2008 solution & projects
-├── docs/                       # Architecture, toolchain report, & PocketDigi audit
-├── scripts/                    # Automated build & dumpbin verification scripts
-├── src/
-│   ├── common/                 # VC9/GCC fixed-width types & macros (compat_types.h)
-│   ├── platform/               # Dynamic aygshell shim & >=2 MB VirtualAlloc wrapper
-│   ├── dsp_hal/                # Pure C DSP vtable ABI, SEH CPU probe, & Q15 baseline
-│   ├── audio/                  # Sound I/O & sample-rate calibration
-│   ├── modems/legacy/          # Adapted PocketDigi 1.0.12 modems & fixed-point DSP
-│   └── ui/                     # Win32 / WinCE UI, waterfall, & HI_RES_AWARE resources
-├── tests/sstv_bench/           # Win32 x86 host self-test & benchmark harness
-├── third_party/                # PicoSSTV (MIT) & stb_image / stb_image_write
-└── upstream/pocketdigi-1.0.12/ # Verbatim PocketDigi 1.0.12 reference archive
+# 5. Automated WM6 Emulator / Device verification (RAPI 1):
+.\scripts\run_arm_bench.ps1     # Device benchmark + 3-plugin SEH guard check
+.\scripts\run_wm_smoke.ps1      # WMSSTV.exe end-to-end WAV decode & TX card smoke
+.\scripts\run_wm_gui_gate.ps1   # Portrait, 480x272 Landscape & pure CE5 screenshot gate
+.\scripts\test_cab_wm.ps1       # wceload.exe CAB install & installed-path smoke
 ```
 
 ---
 
-## Documentation
+## Documentation & License
 
-- [AGENTS.md](AGENTS.md) — Compiler, WM5/WM6/CE5 binary compatibility, memory/stack, and build rules
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Layered architecture and compatibility strategy
-- [docs/pocketdigi_audit.md](docs/pocketdigi_audit.md) — Technical audit of upstream PocketDigi 1.0.12
-- [docs/toolchain_detected.md](docs/toolchain_detected.md) — Detected host VS2008 & SDK toolchain inventory
-
----
-
-## License & Acknowledgments
-
-Licensed under the **GNU General Public License v2.0 (GPLv2)** — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-Credits:
-- **Vojtech Bubnik (OK1IAK)** — Original author of PocketDigi 1.0.12
-- **Tomi Manninen (OH2BNS)** & gMFSK contributors
-- **Jonathan Dawson (`dawsonjon`)** — PicoSSTV (MIT) fixed-point SSTV reference
-- **Sean Barrett** — `stb_image.h` / `stb_image_write.h` (MIT / Public Domain)
+- [AGENTS.md](AGENTS.md) | [Architecture](docs/ARCHITECTURE.md) | [Release Notes](docs/RELEASE_NOTES_v1.0.md) | [PocketDigi Audit](docs/pocketdigi_audit.md) | [Toolchain Report](docs/toolchain_detected.md)
+- Licensed under **GNU GPLv2** (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Credits: Vojtech Bubnik (OK1IAK), Tomi Manninen (OH2BNS), Jonathan Dawson (PicoSSTV), and Sean Barrett (`stb`).

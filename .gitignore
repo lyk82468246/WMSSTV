@@ -2,6 +2,8 @@
 bin/
 obj/
 build/out/
+build/release/
+*.zip
 build/vs2008/Debug/
 build/vs2008/Release/
 build/vs2008/Windows Mobile 6 Professional SDK (ARMV4I)/
