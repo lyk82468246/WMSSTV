@@ -10,6 +10,7 @@
 #include "sstv_rx.h"
 #include "../../audio/audio_engine.h"
 #include "../../platform/power_lock.h"
+#include "../../dsp_hal/cpu_probe.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -75,67 +76,14 @@ struct wmsstv_sstv_session_t {
 	wchar_t                last_saved_path[MAX_PATH];
 };
 
-static int16_t g_fft_cos[SSTV_SESS_FFT_N / 2];
-static int16_t g_fft_sin[SSTV_SESS_FFT_N / 2];
-static int16_t g_fft_win[SSTV_SESS_FFT_N];
-static int     g_fft_tables_ready = 0;
-
-static void init_fft_tables(void)
-{
-	int i;
-	if (g_fft_tables_ready) return;
-	for (i = 0; i < SSTV_SESS_FFT_N / 2; ++i) {
-		double ang = -6.28318530717958647692 * (double)i / (double)SSTV_SESS_FFT_N;
-		g_fft_cos[i] = (int16_t)(cos(ang) * 32767.0);
-		g_fft_sin[i] = (int16_t)(sin(ang) * 32767.0);
-	}
-	for (i = 0; i < SSTV_SESS_FFT_N; ++i) {
-		double w = 0.5 * (1.0 - cos(6.28318530717958647692 * (double)i / (double)(SSTV_SESS_FFT_N - 1)));
-		g_fft_win[i] = (int16_t)(w * 32767.0);
-	}
-	g_fft_tables_ready = 1;
-}
-
 static void compute_spectrum_row(wmsstv_sstv_session_t *s, const int16_t *pcm, uint32_t sr)
 {
-	int i, j, len, half, step, b;
+	int b;
 	uint32_t mag[SSTV_SESS_FFT_N / 2];
+	const wmsstv_dsp_vtable_t *vt = wmsstv_dsp_get_vtable();
 
-	init_fft_tables();
-	for (i = 0; i < SSTV_SESS_FFT_N; ++i) {
-		s->fft_re[i] = ((int32_t)pcm[i] * (int32_t)g_fft_win[i]) >> 15;
-		s->fft_im[i] = 0;
-	}
-	for (i = 1, j = 0; i < SSTV_SESS_FFT_N; ++i) {
-		int bit = SSTV_SESS_FFT_N >> 1;
-		for (; j & bit; bit >>= 1) j ^= bit;
-		j ^= bit;
-		if (i < j) {
-			int32_t tr = s->fft_re[i]; s->fft_re[i] = s->fft_re[j]; s->fft_re[j] = tr;
-		}
-	}
-	for (len = 2; len <= SSTV_SESS_FFT_N; len <<= 1) {
-		half = len >> 1;
-		step = SSTV_SESS_FFT_N / len;
-		for (i = 0; i < SSTV_SESS_FFT_N; i += len) {
-			for (j = 0; j < half; ++j) {
-				int idx = j * step;
-				int32_t wr = g_fft_cos[idx], wi = g_fft_sin[idx];
-				int32_t ur = s->fft_re[i + j], ui = s->fft_im[i + j];
-				int32_t vr = (s->fft_re[i + j + half] * wr - s->fft_im[i + j + half] * wi) >> 15;
-				int32_t vi = (s->fft_re[i + j + half] * wi + s->fft_im[i + j + half] * wr) >> 15;
-				s->fft_re[i + j]        = (ur + vr) >> 1;
-				s->fft_im[i + j]        = (ui + vi) >> 1;
-				s->fft_re[i + j + half] = (ur - vr) >> 1;
-				s->fft_im[i + j + half] = (ui - vi) >> 1;
-			}
-		}
-	}
-	for (i = 0; i < SSTV_SESS_FFT_N / 2; ++i) {
-		int32_t ar = s->fft_re[i] < 0 ? -s->fft_re[i] : s->fft_re[i];
-		int32_t ai = s->fft_im[i] < 0 ? -s->fft_im[i] : s->fft_im[i];
-		mag[i] = (uint32_t)((ar > ai) ? (ar + (ai >> 1)) : (ai + (ar >> 1)));
-	}
+	if (!vt || !vt->fft256_mag) return;
+	vt->fft256_mag(pcm, mag);
 
 	EnterCriticalSection(&s->cs);
 	for (b = 0; b < WMSSTV_SPEC_BINS; ++b) {

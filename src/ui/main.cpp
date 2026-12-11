@@ -22,7 +22,9 @@
 #include "platform/wm_shell_compat.h"
 #include "platform/power_lock.h"
 #include "dsp_hal/cpu_probe.h"
+#include "dsp_hal/plugin_loader.h"
 #include "sstv_view.h"
+#include "dsp_dialog.h"
 
 #ifdef _WIN32_WCE
 	#include "WinCE-Defines.h"
@@ -890,6 +892,7 @@ LRESULT OnCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 
 	if (wmId == ID_WORKSPACE_SSTV) { SwitchWorkspace(TRUE);  return 0; }
 	if (wmId == ID_WORKSPACE_DIGI) { SwitchWorkspace(FALSE); return 0; }
+	if (wmId == ID_TOOLS_DSP_BENCH) { wmsstv_show_dsp_dialog(hWnd, g_hInst); return 0; }
 	if (wmId >= ID_SSTV_START_RX && wmId <= ID_SSTV_OPT_BACKLIGHT) {
 		if (!s_bSstvWorkspace) SwitchWorkspace(TRUE);
 		if (s_pSstvView) {
@@ -1758,6 +1761,7 @@ static void CreateMainMenuBar(HWND hWnd, TBBUTTON *aButtons, int nButtons)
 	AppendMenu(s_hMenuTools, MF_POPUP     | nEnabledOnRX, (UINT_PTR)s_hMenuWaterfall, _T("&Waterfall"));
 	AppendMenu(s_hMenuTools, MF_ENABLED   | MF_STRING, ID_TXVOLUME,		_T("TX &Volume"));
 	AppendMenu(s_hMenuTools, MF_ENABLED   | MF_SEPARATOR, 0, 0);	
+	AppendMenu(s_hMenuTools, MF_ENABLED   | MF_STRING, ID_TOOLS_DSP_BENCH, _T("&DSP Acceleration..."));
 	AppendMenu(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_TOOLS_ABOUT, _T("&About"));
 	AppendMenu(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_TOOLS_EXIT,  _T("E&xit"));
 
@@ -1935,7 +1939,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	case WM_COMMAND:
 		return OnCommand(hWnd, wParam, lParam);
 	case WM_CREATE:
-		wmsstv_dsp_init();
+		wmsstv_dsp_loader_init();
 #ifdef _WIN32_WCE
 #ifdef WIN32_PLATFORM_PSPC
 		memset(&sai, 0, sizeof(SHACTIVATEINFO));

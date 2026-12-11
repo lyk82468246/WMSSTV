@@ -536,6 +536,69 @@ extern "C" void wmsstv_fm_demod_state_reset(wmsstv_fm_demod_state_t *state)
 	memset(state->hist_q, 0, sizeof(state->hist_q));
 }
 
+static int16_t g_fft256_cos[128];
+static int16_t g_fft256_sin[128];
+static int16_t g_fft256_win[256];
+static int     g_fft256_ready = 0;
+
+static void init_generic_fft256_tables(void)
+{
+	int i;
+	if (g_fft256_ready) return;
+	for (i = 0; i < 128; ++i) {
+		double a = -6.28318530717958647692 * (double)i / 256.0;
+		g_fft256_cos[i] = (int16_t)(cos(a) * 32767.0);
+		g_fft256_sin[i] = (int16_t)(sin(a) * 32767.0);
+	}
+	for (i = 0; i < 256; ++i) {
+		double w = 0.5 * (1.0 - cos(6.28318530717958647692 * (double)i / 255.0));
+		g_fft256_win[i] = (int16_t)(w * 32767.0);
+	}
+	g_fft256_ready = 1;
+}
+
+static void generic_fft256_mag(const int16_t *pcm_256, uint32_t *mag_128)
+{
+	int32_t re[256];
+	int32_t im[256];
+	int i, j, len, half, step;
+
+	if (!pcm_256 || !mag_128) return;
+	init_generic_fft256_tables();
+	for (i = 0; i < 256; ++i) {
+		re[i] = ((int32_t)pcm_256[i] * (int32_t)g_fft256_win[i]) >> 15;
+		im[i] = 0;
+	}
+	for (i = 1, j = 0; i < 256; ++i) {
+		int bit = 128;
+		for (; j & bit; bit >>= 1) j ^= bit;
+		j ^= bit;
+		if (i < j) { int32_t t = re[i]; re[i] = re[j]; re[j] = t; }
+	}
+	for (len = 2; len <= 256; len <<= 1) {
+		half = len >> 1;
+		step = 256 / len;
+		for (i = 0; i < 256; i += len) {
+			for (j = 0; j < half; ++j) {
+				int idx = j * step;
+				int32_t wr = g_fft256_cos[idx], wi = g_fft256_sin[idx];
+				int32_t ur = re[i + j], ui = im[i + j];
+				int32_t vr = (re[i + j + half] * wr - im[i + j + half] * wi) >> 15;
+				int32_t vi = (re[i + j + half] * wi + im[i + j + half] * wr) >> 15;
+				re[i + j]        = (ur + vr) >> 1;
+				im[i + j]        = (ui + vi) >> 1;
+				re[i + j + half] = (ur - vr) >> 1;
+				im[i + j + half] = (ui - vi) >> 1;
+			}
+		}
+	}
+	for (i = 0; i < 128; ++i) {
+		int32_t ar = re[i] < 0 ? -re[i] : re[i];
+		int32_t ai = im[i] < 0 ? -im[i] : im[i];
+		mag_128[i] = (uint32_t)((ar > ai) ? (ar + (ai >> 1)) : (ai + (ar >> 1)));
+	}
+}
+
 static const wmsstv_dsp_vtable_t g_generic_vtable = {
 	WMSSTV_DSP_ABI_VERSION,
 	(uint32_t)sizeof(wmsstv_dsp_vtable_t),
@@ -547,7 +610,8 @@ static const wmsstv_dsp_vtable_t g_generic_vtable = {
 	generic_fm_demod_q15,
 	generic_dds_sine_q15,
 	generic_cordic_atan2,
-	generic_sstv_fm_demod
+	generic_sstv_fm_demod,
+	generic_fft256_mag
 };
 
 /* =========================================================================
@@ -678,63 +742,166 @@ extern "C" const wmsstv_dsp_vtable_t *wmsstv_dsp_get_generic_vtable(void)
 	return &g_generic_vtable;
 }
 
+static char g_last_reason[64] = "OK";
+static char g_loaded_dll[64]  = "(built-in)";
+
+static void set_last_reason(const char *r)
+{
+	strncpy(g_last_reason, r ? r : "", sizeof(g_last_reason) - 1);
+	g_last_reason[sizeof(g_last_reason) - 1] = '\0';
+}
+
+static void set_loaded_dll_w(const wchar_t *path)
+{
+	const wchar_t *base = path;
+	size_t i;
+	if (!path || !path[0]) {
+		strcpy(g_loaded_dll, "(built-in)");
+		return;
+	}
+	if (wcsrchr(path, L'\\') != NULL) base = wcsrchr(path, L'\\') + 1;
+	for (i = 0; i < sizeof(g_loaded_dll) - 1 && base[i]; ++i) {
+		g_loaded_dll[i] = (base[i] < 128) ? (char)base[i] : '?';
+	}
+	g_loaded_dll[i] = '\0';
+}
+
+static int run_seh_call(wmsstv_dsp_self_test_fn fn, int *out_exc_code)
+{
+	int res = 0;
+	if (out_exc_code) *out_exc_code = 0;
+	if (!fn) return 1;
+#if WMSSTV_COMPILER_MSVC
+	__try {
+		res = fn();
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		if (out_exc_code) *out_exc_code = (int)GetExceptionCode();
+		res = -1;
+	}
+#else
+	res = fn();
+#endif
+	return res;
+}
+
+static int run_seh_query(wmsstv_dsp_query_plugin_fn fn, WmsstvDspPluginInfo *info, int *out_exc_code)
+{
+	int res = 0;
+	if (out_exc_code) *out_exc_code = 0;
+	if (!fn || !info) return 0;
+#if WMSSTV_COMPILER_MSVC
+	__try {
+		res = fn(info);
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		if (out_exc_code) *out_exc_code = (int)GetExceptionCode();
+		res = -1;
+	}
+#else
+	res = fn(info);
+#endif
+	return res;
+}
+
+extern "C" void wmsstv_dsp_unload_plugin(void)
+{
+	if (g_plugin_module != NULL) {
+		FreeLibrary(g_plugin_module);
+		g_plugin_module = NULL;
+	}
+	g_active_vtable = g_generic_vtable;
+	strcpy(g_loaded_dll, "(built-in)");
+}
+
+extern "C" const char *wmsstv_dsp_get_last_reason(void) { return g_last_reason; }
+extern "C" const char *wmsstv_dsp_get_loaded_dll(void)  { return g_loaded_dll; }
+
 extern "C" int wmsstv_dsp_try_load_plugin(const wchar_t *dll_path)
 {
 	HMODULE                    hMod = NULL;
-	wmsstv_dsp_plugin_query_fn query_fn = NULL;
-	wmsstv_dsp_vtable_t        candidate;
+	wmsstv_dsp_query_plugin_fn query_fn = NULL;
+	WmsstvDspPluginInfo        info;
+	wmsstv_dsp_vtable_t        merged;
+	int                        rc, exc_code = 0;
 
-	if (!g_dsp_initialized) {
-		wmsstv_dsp_init();
-	}
+	if (!g_dsp_initialized) wmsstv_dsp_init();
 	if (dll_path == NULL || dll_path[0] == 0) {
+		set_last_reason("INVALID_PATH");
 		return 0;
 	}
 
 	hMod = LoadLibraryW(dll_path);
 	if (hMod == NULL) {
+		set_last_reason("DLL_NOT_FOUND");
 		return 0;
 	}
 
 #if WMSSTV_PLATFORM_WINCE
-	query_fn = (wmsstv_dsp_plugin_query_fn)GetProcAddress(hMod, L"wmsstv_dsp_plugin_query");
+	query_fn = (wmsstv_dsp_query_plugin_fn)GetProcAddressW(hMod, L"wmsstv_dsp_query_plugin");
 #else
-	query_fn = (wmsstv_dsp_plugin_query_fn)GetProcAddress(hMod, WMSSTV_DSP_PLUGIN_EXPORT_NAME);
+	query_fn = (wmsstv_dsp_query_plugin_fn)GetProcAddress(hMod, WMSSTV_DSP_QUERY_EXPORT_NAME);
 #endif
 	if (query_fn == NULL) {
 		FreeLibrary(hMod);
+		set_last_reason("EXPORT_MISSING");
 		return 0;
 	}
 
-	memset(&candidate, 0, sizeof(candidate));
-	if (!query_fn(&candidate)) {
+	memset(&info, 0, sizeof(info));
+	rc = run_seh_query(query_fn, &info, &exc_code);
+	if (rc <= 0) {
 		FreeLibrary(hMod);
+		set_last_reason((exc_code == (int)EXCEPTION_ILLEGAL_INSTRUCTION) ? "SEH_ILLEGAL_INSTRUCTION" :
+			(rc < 0 ? "SEH_QUERY_EXCEPTION" : "QUERY_FAILED"));
 		return 0;
 	}
 
-	if (candidate.abi_version != WMSSTV_DSP_ABI_VERSION ||
-	    candidate.struct_size != (uint32_t)sizeof(wmsstv_dsp_vtable_t) ||
-	    candidate.backend_name == NULL ||
-	    candidate.fir_q15 == NULL ||
-	    candidate.goertzel_q15 == NULL ||
-	    candidate.nco_mix_q15 == NULL ||
-	    candidate.fm_demod_q15 == NULL ||
-	    candidate.dds_sine_q15 == NULL ||
-	    candidate.cordic_atan2 == NULL ||
-	    candidate.sstv_fm_demod == NULL) {
+	if (info.abi_version != WMSSTV_DSP_ABI_VERSION ||
+	    info.struct_size != (uint32_t)sizeof(WmsstvDspPluginInfo) ||
+	    info.backend_name == NULL ||
+	    info.vtable.abi_version != WMSSTV_DSP_ABI_VERSION ||
+	    info.vtable.struct_size != (uint32_t)sizeof(wmsstv_dsp_vtable_t)) {
 		FreeLibrary(hMod);
+		set_last_reason("ABI_MISMATCH");
 		return 0;
 	}
 
-	if ((candidate.required_features & g_cpu_info.features) != candidate.required_features) {
+	/* SEH-guarded execution probe of target ISA/FPU instructions inside plugin */
+	rc = run_seh_call(info.self_test, &exc_code);
+	if (rc != 1) {
 		FreeLibrary(hMod);
+		if (rc < 0 && exc_code == (int)EXCEPTION_ILLEGAL_INSTRUCTION) {
+			set_last_reason("SEH_ILLEGAL_INSTRUCTION");
+		} else if (rc < 0) {
+			set_last_reason("SEH_EXCEPTION");
+		} else {
+			set_last_reason("SELF_TEST_MISMATCH");
+		}
 		return 0;
 	}
+
+	/* Record SEH-verified ISA capability bits */
+	g_cpu_info.seh_verified_mask |= info.required_features;
+	g_cpu_info.features |= info.required_features;
+
+	/* Merge partial overrides on top of generic baseline */
+	merged = g_generic_vtable;
+	merged.backend_name      = info.backend_name;
+	merged.required_features = info.required_features;
+	if (info.vtable.fir_q15)       merged.fir_q15       = info.vtable.fir_q15;
+	if (info.vtable.goertzel_q15)  merged.goertzel_q15  = info.vtable.goertzel_q15;
+	if (info.vtable.nco_mix_q15)   merged.nco_mix_q15   = info.vtable.nco_mix_q15;
+	if (info.vtable.fm_demod_q15)  merged.fm_demod_q15  = info.vtable.fm_demod_q15;
+	if (info.vtable.dds_sine_q15)  merged.dds_sine_q15  = info.vtable.dds_sine_q15;
+	if (info.vtable.cordic_atan2)  merged.cordic_atan2  = info.vtable.cordic_atan2;
+	if (info.vtable.sstv_fm_demod) merged.sstv_fm_demod = info.vtable.sstv_fm_demod;
+	if (info.vtable.fft256_mag)    merged.fft256_mag    = info.vtable.fft256_mag;
 
 	if (g_plugin_module != NULL) {
 		FreeLibrary(g_plugin_module);
 	}
 	g_plugin_module = hMod;
-	g_active_vtable = candidate;
+	g_active_vtable = merged;
+	set_loaded_dll_w(dll_path);
+	set_last_reason("OK");
 	return 1;
 }

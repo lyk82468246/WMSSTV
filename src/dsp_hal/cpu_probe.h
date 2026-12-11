@@ -36,9 +36,16 @@ const wmsstv_dsp_vtable_t *wmsstv_dsp_get_vtable(void);
 const wmsstv_dsp_vtable_t *wmsstv_dsp_get_generic_vtable(void);
 
 /* Attempt to load an optional DSP acceleration plugin DLL.
- * Validates ABI version, struct size, non-NULL function pointers, and required
- * CPU feature bits before activating. Returns 1 on success, 0 on rejection. */
+ * Validates ABI version, struct size, SEH self_test, and merges vtable with
+ * generic baseline. Returns 1 on success, 0 on rejection (unloads DLL). */
 int wmsstv_dsp_try_load_plugin(const wchar_t *dll_path);
+
+/* Unload any active plugin DLL and revert to built-in generic_fixed_q15. */
+void wmsstv_dsp_unload_plugin(void);
+
+/* Diagnostic info from most recent try_load_plugin() / active plugin. */
+const char *wmsstv_dsp_get_last_reason(void);
+const char *wmsstv_dsp_get_loaded_dll(void);
 
 WMSSTV_EXTERN_C_END
 

@@ -19,7 +19,7 @@
 
 WMSSTV_EXTERN_C_BEGIN
 
-#define WMSSTV_DSP_ABI_VERSION 2U
+#define WMSSTV_DSP_ABI_VERSION 3U
 
 /* CPU / ISA capability bitmask */
 #define WMSSTV_CPU_FEAT_NONE      0x00000000U
@@ -102,6 +102,11 @@ typedef void (*wmsstv_dsp_sstv_fm_demod_fn)(
 	int32_t                 *freq_out_q8,
 	int32_t                  num_samples);
 
+/* 256-point Hann-windowed real FFT magnitude spectrum (128 positive-freq bins). */
+typedef void (*wmsstv_dsp_fft256_mag_fn)(
+	const int16_t *pcm_256,
+	uint32_t      *mag_128);
+
 /* Versioned DSP dispatch table */
 typedef struct wmsstv_dsp_vtable_t {
 	uint32_t                    abi_version;
@@ -115,7 +120,20 @@ typedef struct wmsstv_dsp_vtable_t {
 	wmsstv_dsp_dds_sine_q15_fn  dds_sine_q15;
 	wmsstv_dsp_cordic_atan2_fn  cordic_atan2;
 	wmsstv_dsp_sstv_fm_demod_fn sstv_fm_demod;
+	wmsstv_dsp_fft256_mag_fn    fft256_mag;
 } wmsstv_dsp_vtable_t;
+
+/* SEH-guarded self-test exported by plugin DLL (returns 1 if target ISA works & result matches). */
+typedef int (*wmsstv_dsp_self_test_fn)(void);
+
+typedef struct WmsstvDspPluginInfo {
+	uint32_t                abi_version;
+	uint32_t                struct_size;
+	uint32_t                required_features;
+	const char             *backend_name;
+	wmsstv_dsp_self_test_fn self_test;
+	wmsstv_dsp_vtable_t     vtable;
+} WmsstvDspPluginInfo;
 
 /* Helper to initialize a wmsstv_fm_demod_state_t with a Blackman-windowed LPF
  * tuned for SSTV (center_freq_hz = 1700, passband covering 1000..2400 Hz). */
@@ -128,9 +146,9 @@ void wmsstv_fm_demod_state_init(
 void wmsstv_fm_demod_state_reset(wmsstv_fm_demod_state_t *state);
 
 /* Plugin DLL entry point signature: returns 1 on success, 0 on incompatible/error. */
-typedef int (*wmsstv_dsp_plugin_query_fn)(wmsstv_dsp_vtable_t *out_table);
+typedef int (*wmsstv_dsp_query_plugin_fn)(WmsstvDspPluginInfo *out_info);
 
-#define WMSSTV_DSP_PLUGIN_EXPORT_NAME "wmsstv_dsp_plugin_query"
+#define WMSSTV_DSP_QUERY_EXPORT_NAME "wmsstv_dsp_query_plugin"
 
 WMSSTV_EXTERN_C_END
 
