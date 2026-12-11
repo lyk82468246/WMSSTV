@@ -119,6 +119,23 @@ if ($failures.Count -gt 0) {
     throw "ARM binary compliance check FAILED ($($failures.Count) violation(s))."
 }
 
+foreach ($plugName in @("wmsstv_dsp_armv5te.dll", "wmsstv_dsp_vfpv2.dll")) {
+    $plugPath = Join-Path $outDir $plugName
+    if (-not (Test-Path $plugPath)) { throw "Missing expected ARM plugin DLL: $plugPath" }
+    $ph = (& $dumpbin /headers $plugPath | Out-String)
+    $pi = (& $dumpbin /imports $plugPath | Out-String)
+    $pm = ($ph -split "`r?`n" | Select-String -Pattern "machine \(" | Select-Object -First 1).ToString().Trim()
+    $pv = ($ph -split "`r?`n" | Select-String -Pattern "subsystem version" | Select-Object -First 1).ToString().Trim()
+    $pdlls = @()
+    foreach ($line in ($pi -split "`r?`n")) {
+        if ($line -match '^\s+([A-Za-z0-9_\-\.]+\.dll)\s*$') { $pdlls += $Matches[1] }
+    }
+    Write-Host ("  Plugin {0} ({1} B): {2} | {3} | Imports: {4}" -f $plugName, (Get-Item $plugPath).Length, $pm, $pv, ($pdlls -join ", "))
+    if ($pm -notmatch "(Thumb|ARM)") { throw "Plugin $plugName wrong machine: $pm" }
+    if ($pv -notmatch "5\.00\s+subsystem version") { throw "Plugin $plugName subsystem != 5.00: $pv" }
+    if ($pdlls.Count -ne 1 -or $pdlls[0] -ine "COREDLL.dll") { throw "Plugin $plugName must import COREDLL.dll only, got: $($pdlls -join ', ')" }
+}
+
 Write-Host ""
 Write-Host "=== WM ARMV4I build & compliance verification PASSED ==="
 exit 0

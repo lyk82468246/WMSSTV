@@ -152,6 +152,16 @@ try {
     }
     Write-Host "Uploading $LocalExe -> $remoteExe ..."
     Copy-ToDevice $LocalExe $remoteExe
+    $remotePlugins = @()
+    foreach ($pname in @("wmsstv_dsp_armv5te.dll", "wmsstv_dsp_vfpv2.dll")) {
+        $lp = Join-Path (Split-Path $LocalExe -Parent) $pname
+        if (Test-Path $lp) {
+            $rp = "$remoteDir\$pname"
+            Write-Host "Uploading $pname ($((Get-Item $lp).Length) B) -> $rp ..."
+            Copy-ToDevice $lp $rp
+            $remotePlugins += $rp
+        }
+    }
 
     $pi = New-Object WmsstvRapi+PROCESS_INFORMATION
     if (-not [WmsstvRapi]::CeCreateProcess($remoteExe, "", [IntPtr]::Zero, [IntPtr]::Zero, $false, 0, [IntPtr]::Zero, $null, [IntPtr]::Zero, [ref]$pi)) {
@@ -189,6 +199,7 @@ try {
 } finally {
     Start-Sleep -Milliseconds 500
     [void][WmsstvRapi]::CeDeleteFile($remoteLog)
+    foreach ($rp in $remotePlugins) { [void][WmsstvRapi]::CeDeleteFile($rp) }
     [void][WmsstvRapi]::CeDeleteFile($remoteExe)
     [void][WmsstvRapi]::CeRemoveDirectory($remoteDir)
     [void][WmsstvRapi]::CeRapiUninit()

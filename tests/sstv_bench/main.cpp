@@ -22,6 +22,7 @@
 #include "platform/power_lock.h"
 #include "dsp_hal/dsp_abi.h"
 #include "dsp_hal/cpu_probe.h"
+#include "dsp_hal/plugin_loader.h"
 #include "modems/sstv/sstv_image.h"
 #include "modems/sstv/sstv_session.h"
 
@@ -300,6 +301,47 @@ static int test_m3_image_power_session(void)
 	return 0;
 }
 
+static int test_m4_dsp_plugins(void)
+{
+	wmsstv_dsp_bench_result_t b_gen, b_fp;
+	const wmsstv_dsp_vtable_t *vt;
+
+	printf("\n=== Milestone 4: DSP Plugin ABI, Fallback & Dual-Backend Regression ===\n");
+	wmsstv_dsp_init();
+	wmsstv_dsp_unload_plugin();
+
+	/* 1. Missing DLL fallback & reason check */
+	BENCH_CHECK(wmsstv_dsp_try_load_plugin(L"nonexistent_plugin_1234.dll") == 0, "missing plugin rejected");
+	BENCH_CHECK(strcmp(wmsstv_dsp_get_last_reason(), "DLL_NOT_FOUND") == 0, "missing reason == DLL_NOT_FOUND");
+	BENCH_CHECK(strcmp(wmsstv_dsp_get_vtable()->backend_name, "generic_fixed_q15") == 0, "fallback built-in");
+
+	/* 2. Micro-benchmark built-in Q15 baseline */
+	BENCH_CHECK(wmsstv_dsp_run_microbench(wmsstv_dsp_get_generic_vtable(), 44U, &b_gen) == 1, "bench generic");
+
+	/* 3. Load sibling wmsstv_dsp_x86_fp.dll and verify full 10+20 SSTV suite */
+	BENCH_CHECK(wmsstv_dsp_loader_apply(WMSSTV_DSP_PREF_X86_FP, 0) == 1, "load wmsstv_dsp_x86_fp.dll");
+	vt = wmsstv_dsp_get_vtable();
+	BENCH_CHECK(strcmp(vt->backend_name, "x86_fp_plugin") == 0, "active backend is x86_fp_plugin");
+	BENCH_CHECK(wmsstv_dsp_run_microbench(vt, 44U, &b_fp) == 1, "bench x86_fp_plugin");
+
+	printf("[PASS] Plugin microbench (%.1fs): Q15 demod=%lu ms fft=%lu ms | x86_fp demod=%lu ms fft=%lu ms\n",
+		b_gen.audio_sec, (unsigned long)b_gen.demod_ms, (unsigned long)b_gen.fft_ms,
+		(unsigned long)b_fp.demod_ms, (unsigned long)b_fp.fft_ms);
+
+	printf("\n--- Running Full 10-Mode + 20 Harsh-Channel Suite on [x86_fp_plugin] ---\n");
+	if (bench_run_sstv_tests() != 0) {
+		fprintf(stderr, "[FAIL] x86_fp_plugin failed SSTV regression suite\n");
+		wmsstv_dsp_unload_plugin();
+		return 1;
+	}
+
+	/* 4. Unload plugin and verify clean reversion to built-in */
+	BENCH_CHECK(wmsstv_dsp_loader_apply(WMSSTV_DSP_PREF_BUILTIN, 0) == 1, "revert to builtin");
+	BENCH_CHECK(strcmp(wmsstv_dsp_get_vtable()->backend_name, "generic_fixed_q15") == 0, "reverted backend");
+	printf("[PASS] DSP plugin lifecycle, ABI check & dual-backend regression\n");
+	return 0;
+}
+
 int main(int argc, char **argv)
 {
 	const char *export_dir = NULL;
@@ -342,6 +384,9 @@ int main(int argc, char **argv)
 	if (test_m3_image_power_session() != 0) {
 		return 7;
 	}
-	printf("\n=== ALL MILESTONE 1 + 2 + 3 SELF-TESTS PASSED ===\n");
+	if (test_m4_dsp_plugins() != 0) {
+		return 8;
+	}
+	printf("\n=== ALL MILESTONE 1 + 2 + 3 + 4 SELF-TESTS PASSED ===\n");
 	return 0;
 }

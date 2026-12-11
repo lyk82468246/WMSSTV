@@ -117,6 +117,8 @@
 			<File RelativePath="..\..\src\dsp_hal\dsp_abi.h" />
 			<File RelativePath="..\..\src\dsp_hal\cpu_probe.h" />
 			<File RelativePath="..\..\src\dsp_hal\cpu_probe.cpp" />
+			<File RelativePath="..\..\src\dsp_hal\plugin_loader.h" />
+			<File RelativePath="..\..\src\dsp_hal\plugin_loader.cpp" />
 		</Filter>
 		<Filter Name="Audio">
 			<File RelativePath="..\..\src\audio\spsc_ringbuf.h" />

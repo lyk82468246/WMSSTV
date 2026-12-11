@@ -19,6 +19,7 @@
 #include "platform/wm_shell_compat.h"
 #include "platform/large_alloc.h"
 #include "dsp_hal/cpu_probe.h"
+#include "dsp_hal/plugin_loader.h"
 #include "audio/spsc_ringbuf.h"
 #include "modems/sstv/sstv_modes.h"
 #include "modems/sstv/sstv_tx.h"
@@ -267,7 +268,7 @@ static void make_pattern(uint8_t *rgb, uint16_t w, uint16_t h)
 	}
 }
 
-static int bench_mode(wmsstv_sstv_mode_id_t mode_id)
+static int bench_mode_ex(wmsstv_sstv_mode_id_t mode_id, double *out_psnr, DWORD *out_rx_ms)
 {
 	const wmsstv_sstv_mode_spec_t *desc = wmsstv_sstv_get_mode_spec(mode_id);
 	const uint32_t sr = 11025U;
@@ -339,14 +340,84 @@ static int bench_mode(wmsstv_sstv_mode_id_t mode_id)
 		(sink.vis_mode == mode_id) ? "OK" : "MISS",
 		(unsigned)sink.lines_rx, (unsigned)desc->height, psnr);
 
+	if (out_psnr) *out_psnr = psnr;
+	if (out_rx_ms) *out_rx_ms = rx_ms;
 	free(ref_rgb); free(dec_rgb); free(chunk);
 	wmsstv_sstv_tx_destroy(tx); wmsstv_sstv_rx_destroy(rx);
 	return (sink.vis_mode == mode_id && psnr >= 26.0) ? 0 : 1;
 }
 
+static int bench_mode(wmsstv_sstv_mode_id_t mode_id)
+{
+	return bench_mode_ex(mode_id, NULL, NULL);
+}
+
+static int run_m4_plugin_ab_tests(double base_m1_psnr, DWORD base_m1_rx, double base_pd_psnr, DWORD base_pd_rx)
+{
+	wmsstv_dsp_bench_result_t b_gen, b_v5;
+	int errs = 0, loaded_vfp, loaded_v5;
+	double v5_m1_psnr = 0.0, v5_pd_psnr = 0.0;
+	DWORD v5_m1_rx = 0, v5_pd_rx = 0;
+
+	log_printf("\n=== Milestone 4: DSP Plugin SEH Guard & A/B Benchmark ===\n");
+
+	/* Baseline 10.03s microbench (includes FFT256) */
+	wmsstv_dsp_unload_plugin();
+	wmsstv_dsp_run_microbench(wmsstv_dsp_get_generic_vtable(), 108U, &b_gen);
+	log_printf("  [Baseline generic_fixed_q15] (%.2fs): dds=%lu ms | demod=%lu ms (%.2fx RTF) | fft256=%lu ms\n",
+		b_gen.audio_sec, (unsigned long)b_gen.dds_ms, (unsigned long)b_gen.demod_ms,
+		b_gen.demod_rtf, (unsigned long)b_gen.fft_ms);
+
+	/* Scenario A: Probe wmsstv_dsp_vfpv2.dll under SEH guard */
+	loaded_vfp = wmsstv_dsp_loader_apply(WMSSTV_DSP_PREF_VFPV2, 0);
+	log_printf("  [Scenario A: wmsstv_dsp_vfpv2.dll] loaded=%d, reason=%s, active=%s\n",
+		loaded_vfp, wmsstv_dsp_get_last_reason(), wmsstv_dsp_get_vtable()->backend_name);
+	if (loaded_vfp) {
+		wmsstv_dsp_bench_result_t b_vfp;
+		wmsstv_dsp_run_microbench(wmsstv_dsp_get_vtable(), 108U, &b_vfp);
+		log_printf("  [VFPv2 active] dds=%lu ms | demod=%lu ms (%.2fx RTF) | fft256=%lu ms\n",
+			(unsigned long)b_vfp.dds_ms, (unsigned long)b_vfp.demod_ms, b_vfp.demod_rtf, (unsigned long)b_vfp.fft_ms);
+		wmsstv_dsp_unload_plugin();
+	} else {
+		log_printf("  [PASS] VFPv2 safely rejected without crash (reason=%s)\n", wmsstv_dsp_get_last_reason());
+	}
+
+	/* Scenario B: Load wmsstv_dsp_armv5te.dll and run A/B vs built-in Q15 */
+	loaded_v5 = wmsstv_dsp_loader_apply(WMSSTV_DSP_PREF_ARMV5TE, 0);
+	log_printf("  [Scenario B: wmsstv_dsp_armv5te.dll] loaded=%d, reason=%s, active=%s\n",
+		loaded_v5, wmsstv_dsp_get_last_reason(), wmsstv_dsp_get_vtable()->backend_name);
+	if (loaded_v5) {
+		wmsstv_dsp_run_microbench(wmsstv_dsp_get_vtable(), 108U, &b_v5);
+		log_printf("  [Plugin armv5te_asm_dsp]    (%.2fs): dds=%lu ms | demod=%lu ms (%.2fx RTF) | fft256=%lu ms\n",
+			b_v5.audio_sec, (unsigned long)b_v5.dds_ms, (unsigned long)b_v5.demod_ms,
+			b_v5.demod_rtf, (unsigned long)b_v5.fft_ms);
+		log_printf("  [Microbench Speedup] demod=%.2fx | fft256=%.2fx\n",
+			(b_v5.demod_ms > 0) ? ((double)b_gen.demod_ms / (double)b_v5.demod_ms) : 0.0,
+			(b_v5.fft_ms   > 0) ? ((double)b_gen.fft_ms   / (double)b_v5.fft_ms)   : 0.0);
+
+		log_printf("  --- End-to-End SSTV on [armv5te_asm_dsp] ---\n");
+		errs += bench_mode_ex(WMSSTV_MODE_MARTIN_M1, &v5_m1_psnr, &v5_m1_rx);
+		errs += bench_mode_ex(WMSSTV_MODE_PD_120,    &v5_pd_psnr, &v5_pd_rx);
+		log_printf("  [A/B Martin M1] base_rx=%lu ms vs v5_rx=%lu ms (%.2fx) | dPSNR=%.3f dB\n",
+			(unsigned long)base_m1_rx, (unsigned long)v5_m1_rx,
+			v5_m1_rx ? ((double)base_m1_rx / (double)v5_m1_rx) : 0.0, fabs(v5_m1_psnr - base_m1_psnr));
+		log_printf("  [A/B PD120    ] base_rx=%lu ms vs v5_rx=%lu ms (%.2fx) | dPSNR=%.3f dB\n",
+			(unsigned long)base_pd_rx, (unsigned long)v5_pd_rx,
+			v5_pd_rx ? ((double)base_pd_rx / (double)v5_pd_rx) : 0.0, fabs(v5_pd_psnr - base_pd_psnr));
+		if (fabs(v5_m1_psnr - base_m1_psnr) >= 0.1 || fabs(v5_pd_psnr - base_pd_psnr) >= 0.1) {
+			log_printf("  [FAIL] PSNR delta >= 0.1 dB\n");
+			errs++;
+		}
+		wmsstv_dsp_unload_plugin();
+	}
+	return errs;
+}
+
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPTSTR lpCmdLine, int nShow)
 {
 	int errs = 0;
+	double m1_psnr = 0.0, pd_psnr = 0.0;
+	DWORD m1_rx = 0, pd_rx = 0;
 	DWORD t_start = GetTickCount();
 	(void)hInst; (void)hPrev; (void)lpCmdLine; (void)nShow;
 
@@ -354,11 +425,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPTSTR lpCmdLine, int nShow
 	if (g_log == NULL) return 2;
 	errs += run_platform_and_dsp_checks();
 
-	log_printf("\n--- End-to-End Streaming SSTV TX/RX Benchmark (11025 Hz, Pure ARMV4I) ---\n");
+	log_printf("\n--- End-to-End Streaming SSTV TX/RX Benchmark (11025 Hz, Built-in Q15) ---\n");
 	errs += bench_mode(WMSSTV_MODE_ROBOT_36);
-	errs += bench_mode(WMSSTV_MODE_MARTIN_M1);
+	errs += bench_mode_ex(WMSSTV_MODE_MARTIN_M1, &m1_psnr, &m1_rx);
 	errs += bench_mode(WMSSTV_MODE_SCOTTIE_S1);
-	errs += bench_mode(WMSSTV_MODE_PD_120);
+	errs += bench_mode_ex(WMSSTV_MODE_PD_120, &pd_psnr, &pd_rx);
+	errs += run_m4_plugin_ab_tests(m1_psnr, m1_rx, pd_psnr, pd_rx);
 
 	log_printf("\nTotal elapsed: %lu ms\n", (unsigned long)(GetTickCount() - t_start));
 	log_printf("%s\n", (errs == 0) ? "ARM_BENCH_PASS" : "ARM_BENCH_FAIL");

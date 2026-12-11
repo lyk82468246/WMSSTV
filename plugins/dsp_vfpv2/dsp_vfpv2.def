@@ -1,0 +1,3 @@
+LIBRARY wmsstv_dsp_vfpv2
+EXPORTS
+    wmsstv_dsp_query_plugin
