@@ -4,6 +4,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "WMSSTV", "WMSSTV.vcproj", "
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sstv_bench", "sstv_bench.vcproj", "{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "arm_bench", "arm_bench.vcproj", "{E5A1B2C3-9D4E-4F13-8C47-3D8E0F2A6B33}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
@@ -26,6 +28,12 @@ Global
 		{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}.Release|Win32.ActiveCfg = Release|Win32
 		{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}.Release|Win32.Build.0 = Release|Win32
 		{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}.Release|Windows Mobile 6 Professional SDK (ARMV4I).ActiveCfg = Release|Win32
+		{E5A1B2C3-9D4E-4F13-8C47-3D8E0F2A6B33}.Debug|Win32.ActiveCfg = Debug|Windows Mobile 6 Professional SDK (ARMV4I)
+		{E5A1B2C3-9D4E-4F13-8C47-3D8E0F2A6B33}.Debug|Windows Mobile 6 Professional SDK (ARMV4I).ActiveCfg = Debug|Windows Mobile 6 Professional SDK (ARMV4I)
+		{E5A1B2C3-9D4E-4F13-8C47-3D8E0F2A6B33}.Debug|Windows Mobile 6 Professional SDK (ARMV4I).Build.0 = Debug|Windows Mobile 6 Professional SDK (ARMV4I)
+		{E5A1B2C3-9D4E-4F13-8C47-3D8E0F2A6B33}.Release|Win32.ActiveCfg = Release|Windows Mobile 6 Professional SDK (ARMV4I)
+		{E5A1B2C3-9D4E-4F13-8C47-3D8E0F2A6B33}.Release|Windows Mobile 6 Professional SDK (ARMV4I).ActiveCfg = Release|Windows Mobile 6 Professional SDK (ARMV4I)
+		{E5A1B2C3-9D4E-4F13-8C47-3D8E0F2A6B33}.Release|Windows Mobile 6 Professional SDK (ARMV4I).Build.0 = Release|Windows Mobile 6 Professional SDK (ARMV4I)
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
