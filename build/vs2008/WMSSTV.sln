@@ -1,0 +1,33 @@
+Microsoft Visual Studio Solution File, Format Version 10.00
+# Visual Studio 2008
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "WMSSTV", "WMSSTV.vcproj", "{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sstv_bench", "sstv_bench.vcproj", "{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Debug|Windows Mobile 6 Professional SDK (ARMV4I) = Debug|Windows Mobile 6 Professional SDK (ARMV4I)
+		Release|Win32 = Release|Win32
+		Release|Windows Mobile 6 Professional SDK (ARMV4I) = Release|Windows Mobile 6 Professional SDK (ARMV4I)
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}.Debug|Win32.ActiveCfg = Debug|Win32
+		{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}.Debug|Win32.Build.0 = Debug|Win32
+		{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}.Debug|Windows Mobile 6 Professional SDK (ARMV4I).ActiveCfg = Debug|Windows Mobile 6 Professional SDK (ARMV4I)
+		{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}.Debug|Windows Mobile 6 Professional SDK (ARMV4I).Build.0 = Debug|Windows Mobile 6 Professional SDK (ARMV4I)
+		{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}.Release|Win32.ActiveCfg = Release|Win32
+		{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}.Release|Win32.Build.0 = Release|Win32
+		{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}.Release|Windows Mobile 6 Professional SDK (ARMV4I).ActiveCfg = Release|Windows Mobile 6 Professional SDK (ARMV4I)
+		{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}.Release|Windows Mobile 6 Professional SDK (ARMV4I).Build.0 = Release|Windows Mobile 6 Professional SDK (ARMV4I)
+		{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}.Debug|Win32.ActiveCfg = Debug|Win32
+		{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}.Debug|Win32.Build.0 = Debug|Win32
+		{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}.Debug|Windows Mobile 6 Professional SDK (ARMV4I).ActiveCfg = Debug|Win32
+		{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}.Release|Win32.ActiveCfg = Release|Win32
+		{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}.Release|Win32.Build.0 = Release|Win32
+		{D9E2F3B4-8A4C-4F02-8B36-2C7D9E1F5A22}.Release|Windows Mobile 6 Professional SDK (ARMV4I).ActiveCfg = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

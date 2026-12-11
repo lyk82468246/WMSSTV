@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="9.00"
+	Name="WMSSTV"
+	ProjectGUID="{C4B8E1A2-7D3F-4E91-9A25-1B6C8D0E4F11}"
+	RootNamespace="WMSSTV"
+	Keyword="Win32Proj"
+	TargetFrameworkVersion="131072"
+	>
+	<Platforms>
+		<Platform Name="Win32" />
+		<Platform Name="Windows Mobile 6 Professional SDK (ARMV4I)" />
+	</Platforms>
+	<ToolFiles />
+	<Configurations>
+		<Configuration
+			Name="Debug|Win32"
+			OutputDirectory="..\..\build\out\Win32\$(ConfigurationName)"
+			IntermediateDirectory="..\..\build\out\obj\WMSSTV\Win32\$(ConfigurationName)"
+			ConfigurationType="1"
+			CharacterSet="2"
+			>
+			<Tool Name="VCPreBuildEventTool" />
+			<Tool Name="VCCustomBuildTool" />
+			<Tool Name="VCXMLDataGeneratorTool" />
+			<Tool Name="VCWebServiceProxyGeneratorTool" />
+			<Tool Name="VCMIDLTool" />
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\src;..\..\src\ui;..\..\src\audio;..\..\src\modems\legacy"
+				PreprocessorDefinitions="WIN32;_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS"
+				MinimalRebuild="true"
+				BasicRuntimeChecks="3"
+				RuntimeLibrary="1"
+				UsePrecompiledHeader="0"
+				WarningLevel="3"
+				DebugInformationFormat="3"
+			/>
+			<Tool Name="VCManagedResourceCompilerTool" />
+			<Tool
+				Name="VCResourceCompilerTool"
+				AdditionalIncludeDirectories="..\..\src\ui"
+			/>
+			<Tool Name="VCPreLinkEventTool" />
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="winmm.lib comctl32.lib"
+				OutputFile="$(OutDir)\WMSSTV.exe"
+				LinkIncremental="2"
+				GenerateDebugInformation="true"
+				ProgramDatabaseFile="$(OutDir)\WMSSTV.pdb"
+				SubSystem="2"
+				RandomizedBaseAddress="1"
+				DataExecutionPrevention="0"
+				TargetMachine="1"
+			/>
+			<Tool Name="VCALinkTool" />
+			<Tool Name="VCManifestTool" />
+			<Tool Name="VCXDCMakeTool" />
+			<Tool Name="VCBscMakeTool" />
+			<Tool Name="VCFxCopTool" />
+			<Tool Name="VCAppVerifierTool" />
+			<Tool Name="VCPostBuildEventTool" />
+		</Configuration>
+		<Configuration
+			Name="Release|Win32"
+			OutputDirectory="..\..\build\out\Win32\$(ConfigurationName)"
+			IntermediateDirectory="..\..\build\out\obj\WMSSTV\Win32\$(ConfigurationName)"
+			ConfigurationType="1"
+			CharacterSet="2"
+			>
+			<Tool Name="VCPreBuildEventTool" />
+			<Tool Name="VCCustomBuildTool" />
+			<Tool Name="VCXMLDataGeneratorTool" />
+			<Tool Name="VCWebServiceProxyGeneratorTool" />
+			<Tool Name="VCMIDLTool" />
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="2"
+				AdditionalIncludeDirectories="..\..\src;..\..\src\ui;..\..\src\audio;..\..\src\modems\legacy"
+				PreprocessorDefinitions="WIN32;NDEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS"
+				RuntimeLibrary="0"
+				UsePrecompiledHeader="0"
+				WarningLevel="3"
+				DebugInformationFormat="3"
+			/>
+			<Tool Name="VCManagedResourceCompilerTool" />
+			<Tool
+				Name="VCResourceCompilerTool"
+				AdditionalIncludeDirectories="..\..\src\ui"
+			/>
+			<Tool Name="VCPreLinkEventTool" />
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="winmm.lib comctl32.lib"
+				OutputFile="$(OutDir)\WMSSTV.exe"
+				LinkIncremental="1"
+				GenerateDebugInformation="true"
+				ProgramDatabaseFile="$(OutDir)\WMSSTV.pdb"
+				SubSystem="2"
+				OptimizeReferences="2"
+				EnableCOMDATFolding="2"
+				RandomizedBaseAddress="1"
+				DataExecutionPrevention="0"
+				TargetMachine="1"
+			/>
+			<Tool Name="VCALinkTool" />
+			<Tool Name="VCManifestTool" />
+			<Tool Name="VCXDCMakeTool" />
+			<Tool Name="VCBscMakeTool" />
+			<Tool Name="VCFxCopTool" />
+			<Tool Name="VCAppVerifierTool" />
+			<Tool Name="VCPostBuildEventTool" />
+		</Configuration>
+		<Configuration
+			Name="Debug|Windows Mobile 6 Professional SDK (ARMV4I)"
+			OutputDirectory="..\..\build\out\ARMV4I\$(ConfigurationName)"
+			IntermediateDirectory="..\..\build\out\obj\WMSSTV\ARMV4I\$(ConfigurationName)"
+			ConfigurationType="1"
+			CharacterSet="1"
+			>
+			<Tool Name="VCPreBuildEventTool" />
+			<Tool Name="VCCustomBuildTool" />
+			<Tool Name="VCXMLDataGeneratorTool" />
+			<Tool Name="VCWebServiceProxyGeneratorTool" />
+			<Tool Name="VCMIDLTool" />
+			<Tool
+				Name="VCCLCompilerTool"
+				ExecutionBucket="7"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\src;..\..\src\ui;..\..\src\audio;..\..\src\modems\legacy"
+				PreprocessorDefinitions="_DEBUG;_WIN32_WCE=$(CEVER);UNDER_CE;$(PLATFORMDEFINES);WINCE;DEBUG;_WINDOWS;$(ARCHFAM);$(_ARCHFAM_);_UNICODE;UNICODE;_CRT_SECURE_NO_WARNINGS"
+				MinimalRebuild="true"
+				RuntimeLibrary="1"
+				UsePrecompiledHeader="0"
+				WarningLevel="3"
+				DebugInformationFormat="3"
+			/>
+			<Tool Name="VCManagedResourceCompilerTool" />
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG;_WIN32_WCE=$(CEVER);UNDER_CE;$(PLATFORMDEFINES);_UNICODE;UNICODE"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\src\ui"
+			/>
+			<Tool Name="VCPreLinkEventTool" />
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="commctrl.lib coredll.lib"
+				AdditionalOptions=" /subsystem:windowsce,5.00"
+				OutputFile="$(OutDir)\WMSSTV.exe"
+				LinkIncremental="2"
+				DelayLoadDLLs="$(NOINHERIT)"
+				GenerateDebugInformation="true"
+				ProgramDatabaseFile="$(OutDir)\WMSSTV.pdb"
+				SubSystem="0"
+				StackReserveSize="65536"
+				StackCommitSize="4096"
+				RandomizedBaseAddress="1"
+				DataExecutionPrevention="0"
+			/>
+			<Tool Name="VCALinkTool" />
+			<Tool Name="VCXDCMakeTool" />
+			<Tool Name="VCBscMakeTool" />
+			<Tool Name="VCFxCopTool" />
+			<Tool Name="VCCodeSignTool" />
+			<Tool Name="VCPostBuildEventTool" />
+			<DeploymentTool
+				ForceDirty="-1"
+				RemoteDirectory="\Program Files\WMSSTV"
+				RegisterOutput="0"
+				AdditionalFiles=""
+			/>
+			<DebuggerTool />
+		</Configuration>
+		<Configuration
+			Name="Release|Windows Mobile 6 Professional SDK (ARMV4I)"
+			OutputDirectory="..\..\build\out\ARMV4I\$(ConfigurationName)"
+			IntermediateDirectory="..\..\build\out\obj\WMSSTV\ARMV4I\$(ConfigurationName)"
+			ConfigurationType="1"
+			CharacterSet="1"
+			>
+			<Tool Name="VCPreBuildEventTool" />
+			<Tool Name="VCCustomBuildTool" />
+			<Tool Name="VCXMLDataGeneratorTool" />
+			<Tool Name="VCWebServiceProxyGeneratorTool" />
+			<Tool Name="VCMIDLTool" />
+			<Tool
+				Name="VCCLCompilerTool"
+				ExecutionBucket="7"
+				Optimization="2"
+				FavorSizeOrSpeed="2"
+				AdditionalIncludeDirectories="..\..\src;..\..\src\ui;..\..\src\audio;..\..\src\modems\legacy"
+				PreprocessorDefinitions="NDEBUG;_WIN32_WCE=$(CEVER);UNDER_CE;$(PLATFORMDEFINES);WINCE;_WINDOWS;$(ARCHFAM);$(_ARCHFAM_);_UNICODE;UNICODE;_CRT_SECURE_NO_WARNINGS"
+				RuntimeLibrary="0"
+				UsePrecompiledHeader="0"
+				WarningLevel="3"
+				DebugInformationFormat="3"
+			/>
+			<Tool Name="VCManagedResourceCompilerTool" />
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG;_WIN32_WCE=$(CEVER);UNDER_CE;$(PLATFORMDEFINES);_UNICODE;UNICODE"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\src\ui"
+			/>
+			<Tool Name="VCPreLinkEventTool" />
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="commctrl.lib coredll.lib"
+				AdditionalOptions=" /subsystem:windowsce,5.00"
+				OutputFile="$(OutDir)\WMSSTV.exe"
+				LinkIncremental="1"
+				DelayLoadDLLs="$(NOINHERIT)"
+				GenerateDebugInformation="true"
+				ProgramDatabaseFile="$(OutDir)\WMSSTV.pdb"
+				SubSystem="0"
+				StackReserveSize="65536"
+				StackCommitSize="4096"
+				OptimizeReferences="2"
+				EnableCOMDATFolding="2"
+				RandomizedBaseAddress="1"
+				DataExecutionPrevention="0"
+			/>
+			<Tool Name="VCALinkTool" />
+			<Tool Name="VCXDCMakeTool" />
+			<Tool Name="VCBscMakeTool" />
+			<Tool Name="VCFxCopTool" />
+			<Tool Name="VCCodeSignTool" />
+			<Tool Name="VCPostBuildEventTool" />
+			<DeploymentTool
+				ForceDirty="-1"
+				RemoteDirectory="\Program Files\WMSSTV"
+				RegisterOutput="0"
+				AdditionalFiles=""
+			/>
+			<DebuggerTool />
+		</Configuration>
+	</Configurations>
+	<References />
+	<Files>
+		<Filter Name="Common &amp; Platform">
+			<File RelativePath="..\..\src\common\compat_types.h" />
+			<File RelativePath="..\..\src\platform\wm_shell_compat.h" />
+			<File RelativePath="..\..\src\platform\wm_shell_compat.cpp" />
+			<File RelativePath="..\..\src\platform\large_alloc.h" />
+			<File RelativePath="..\..\src\platform\large_alloc.cpp" />
+		</Filter>
+		<Filter Name="DSP HAL">
+			<File RelativePath="..\..\src\dsp_hal\dsp_abi.h" />
+			<File RelativePath="..\..\src\dsp_hal\cpu_probe.h" />
+			<File RelativePath="..\..\src\dsp_hal\cpu_probe.cpp" />
+		</Filter>
+		<Filter Name="Audio">
+			<File RelativePath="..\..\src\audio\samplerate.h" />
+			<File RelativePath="..\..\src\audio\samplerate.c" />
+			<File RelativePath="..\..\src\audio\sndmodem.h" />
+			<File RelativePath="..\..\src\audio\sndmodem.c" />
+		</Filter>
+		<Filter Name="UI">
+			<File RelativePath="..\..\src\ui\about.c" />
+			<File RelativePath="..\..\src\ui\ColorTable.c" />
+			<File RelativePath="..\..\src\ui\devinfo.c" />
+			<File RelativePath="..\..\src\ui\dlggen.c" />
+			<File RelativePath="..\..\src\ui\dxinfo.c" />
+			<File RelativePath="..\..\src\ui\log.c" />
+			<File RelativePath="..\..\src\ui\macro.c" />
+			<File RelativePath="..\..\src\ui\main.cpp" />
+			<File RelativePath="..\..\src\ui\qsodata.c" />
+			<File RelativePath="..\..\src\ui\rxview.c">
+				<FileConfiguration Name="Debug|Windows Mobile 6 Professional SDK (ARMV4I)" ExcludedFromBuild="true">
+					<Tool Name="VCCLCompilerTool" />
+				</FileConfiguration>
+				<FileConfiguration Name="Release|Windows Mobile 6 Professional SDK (ARMV4I)" ExcludedFromBuild="true">
+					<Tool Name="VCCLCompilerTool" />
+				</FileConfiguration>
+			</File>
+			<File RelativePath="..\..\src\ui\sliderpopup.c" />
+			<File RelativePath="..\..\src\ui\stninfo.c" />
+			<File RelativePath="..\..\src\ui\waterfall.c" />
+			<File RelativePath="..\..\src\ui\PocketDigiWin32.cpp">
+				<FileConfiguration Name="Debug|Windows Mobile 6 Professional SDK (ARMV4I)" ExcludedFromBuild="true">
+					<Tool Name="VCCLCompilerTool" />
+				</FileConfiguration>
+				<FileConfiguration Name="Release|Windows Mobile 6 Professional SDK (ARMV4I)" ExcludedFromBuild="true">
+					<Tool Name="VCCLCompilerTool" />
+				</FileConfiguration>
+			</File>
+		</Filter>
+		<Filter Name="Modems - Core">
+			<File RelativePath="..\..\src\modems\legacy\cat.c" />
+			<File RelativePath="..\..\src\modems\legacy\trx.c" />
+			<File RelativePath="..\..\src\modems\legacy\trxctrl.c" />
+		</Filter>
+		<Filter Name="Modems - AX25">
+			<File RelativePath="..\..\src\modems\legacy\ax25\ax25.c" />
+			<File RelativePath="..\..\src\modems\legacy\ax25\ax25rx.c" />
+			<File RelativePath="..\..\src\modems\legacy\ax25\ax25tx.c" />
+		</Filter>
+		<Filter Name="Modems - CW">
+			<File RelativePath="..\..\src\modems\legacy\cw\cw.c" />
+			<File RelativePath="..\..\src\modems\legacy\cw\cwrx.c" />
+			<File RelativePath="..\..\src\modems\legacy\cw\cwtx.c" />
+			<File RelativePath="..\..\src\modems\legacy\cw\morse.c" />
+		</Filter>
+		<Filter Name="Modems - Feld">
+			<File RelativePath="..\..\src\modems\legacy\feld\feld.c" />
+			<File RelativePath="..\..\src\modems\legacy\feld\feldrx.c" />
+			<File RelativePath="..\..\src\modems\legacy\feld\feldtx.c" />
+		</Filter>
+		<Filter Name="Modems - MFSK">
+			<File RelativePath="..\..\src\modems\legacy\mfsk\interleave.c" />
+			<File RelativePath="..\..\src\modems\legacy\mfsk\mfsk.c" />
+			<File RelativePath="..\..\src\modems\legacy\mfsk\mfskrx.c" />
+			<File RelativePath="..\..\src\modems\legacy\mfsk\mfsktx.c" />
+			<File RelativePath="..\..\src\modems\legacy\mfsk\mfskvaricode.c" />
+		</Filter>
+		<Filter Name="Modems - Olivia">
+			<File RelativePath="..\..\src\modems\legacy\olivia\olivia.cpp" />
+			<File RelativePath="..\..\src\modems\legacy\olivia\oliviarx.cpp" />
+			<File RelativePath="..\..\src\modems\legacy\olivia\oliviatx.cpp" />
+			<File RelativePath="..\..\src\modems\legacy\olivia\rttym.c" />
+		</Filter>
+		<Filter Name="Modems - PSK31">
+			<File RelativePath="..\..\src\modems\legacy\psk31\coeff.c" />
+			<File RelativePath="..\..\src\modems\legacy\psk31\psk31.c" />
+			<File RelativePath="..\..\src\modems\legacy\psk31\psk31rx.c" />
+			<File RelativePath="..\..\src\modems\legacy\psk31\psk31tx.c" />
+			<File RelativePath="..\..\src\modems\legacy\psk31\varicode.c" />
+		</Filter>
+		<Filter Name="Modems - RTTY">
+			<File RelativePath="..\..\src\modems\legacy\rtty\baudot.c" />
+			<File RelativePath="..\..\src\modems\legacy\rtty\rtty.c" />
+			<File RelativePath="..\..\src\modems\legacy\rtty\rttypar.c" />
+			<File RelativePath="..\..\src\modems\legacy\rtty\rttyrx.c" />
+			<File RelativePath="..\..\src\modems\legacy\rtty\rttytx.c" />
+		</Filter>
+		<Filter Name="Modems - Throb">
+			<File RelativePath="..\..\src\modems\legacy\throb\tab.c" />
+			<File RelativePath="..\..\src\modems\legacy\throb\throb.c" />
+			<File RelativePath="..\..\src\modems\legacy\throb\throbrx.c" />
+			<File RelativePath="..\..\src\modems\legacy\throb\throbtx.c" />
+		</Filter>
+		<Filter Name="Modems - Misc &amp; Resample">
+			<File RelativePath="..\..\src\modems\legacy\misc\crc32.c" />
+			<File RelativePath="..\..\src\modems\legacy\misc\dxcclookup.c" />
+			<File RelativePath="..\..\src\modems\legacy\misc\filter.c" />
+			<File RelativePath="..\..\src\modems\legacy\misc\fixedpoint.c" />
+			<File RelativePath="..\..\src\modems\legacy\misc\int_fft.c" />
+			<File RelativePath="..\..\src\modems\legacy\misc\mixer.c" />
+			<File RelativePath="..\..\src\modems\legacy\misc\rsid.c" />
+			<File RelativePath="..\..\src\modems\legacy\misc\viterbi.c" />
+			<File RelativePath="..\..\src\modems\legacy\misc\winsupport.c" />
+			<File RelativePath="..\..\src\modems\legacy\resample\filterkit.c" />
+			<File RelativePath="..\..\src\modems\legacy\resample\resample.c" />
+		</Filter>
+		<Filter Name="Resources">
+			<File RelativePath="..\..\src\ui\resource.h" />
+			<File RelativePath="..\..\src\ui\wmsstv_win32.rc">
+				<FileConfiguration Name="Debug|Windows Mobile 6 Professional SDK (ARMV4I)" ExcludedFromBuild="true">
+					<Tool Name="VCResourceCompilerTool" />
+				</FileConfiguration>
+				<FileConfiguration Name="Release|Windows Mobile 6 Professional SDK (ARMV4I)" ExcludedFromBuild="true">
+					<Tool Name="VCResourceCompilerTool" />
+				</FileConfiguration>
+			</File>
+			<File RelativePath="..\..\src\ui\wmsstv_ce.rc">
+				<FileConfiguration Name="Debug|Win32" ExcludedFromBuild="true">
+					<Tool Name="VCResourceCompilerTool" />
+				</FileConfiguration>
+				<FileConfiguration Name="Release|Win32" ExcludedFromBuild="true">
+					<Tool Name="VCResourceCompilerTool" />
+				</FileConfiguration>
+			</File>
+		</Filter>
+	</Files>
+	<Globals />
+</VisualStudioProject>

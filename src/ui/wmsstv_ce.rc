@@ -1,0 +1,424 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "newres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_TRACKSTYLUS         ICON    DISCARDABLE     "res\\PocketDigi.ICO"
+
+// Native VGA / WVGA High-DPI rendering on Windows Mobile 5.0 / 6.x
+HI_RES_AWARE CEUX
+BEGIN
+    1
+END
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""newres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Accelerator
+//
+
+IDC_TRACKSTYLUS ACCELERATORS DISCARDABLE 
+BEGIN
+    "/",            IDM_HELP_ABOUT,         ASCII,  ALT, NOINVERT
+    VK_F4,          IDM_FILE_EXIT,          VIRTKEY, ALT, NOINVERT
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menubar
+//
+
+IDR_MB_POCKETPC MENU DISCARDABLE 
+BEGIN
+    POPUP "Tools"
+    BEGIN
+        MENUITEM "dummy",                       ID_TOOLS_DUMMY
+    END
+    POPUP "Chnls"
+    BEGIN
+        MENUITEM "Dummy",                       ID_CHANNELS_DUMMY
+    END
+    POPUP "Modem"
+    BEGIN
+        MENUITEM "Dummy",                       ID_MODEM_DUMMY
+    END
+    POPUP "mAcro"
+    BEGIN
+        MENUITEM "Dummy",                       ID_MACROS_DUMMY
+    END
+    POPUP "CAT"
+    BEGIN
+        MENUITEM "Dummy",                       ID_MACROS_DUMMY
+    END
+END
+
+IDR_MB_PPC_DEVINFO MENU DISCARDABLE 
+BEGIN
+    MENUITEM "Export to file",              ID_EXPORTTOFILE
+END
+
+IDR_MB_PPC_QSO MENU DISCARDABLE 
+BEGIN
+    MENUITEM "MobileLog2",                  ID_MOBILELOG2
+    MENUITEM "DX Info",                     ID_DXINFO
+END
+
+IDR_MB_HPC MENU DISCARDABLE 
+BEGIN
+    POPUP "&Tools"
+    BEGIN
+        MENUITEM "dummy",                       ID_TOOLS_DUMMY
+    END
+    POPUP "&Channels"
+    BEGIN
+        MENUITEM "Dummy",                       ID_CHANNELS_DUMMY
+    END
+    POPUP "&Modem"
+    BEGIN
+        MENUITEM "Dummy",                       ID_MODEM_DUMMY
+    END
+    POPUP "M&acros"
+    BEGIN
+        MENUITEM "Dummy",                       ID_MACROS_DUMMY
+    END
+    POPUP "C&AT"
+    BEGIN
+        MENUITEM "Dummy",                       ID_MACROS_DUMMY
+    END
+END
+
+IDR_MB_SPHONE MENU DISCARDABLE 
+BEGIN
+    POPUP "Channel"
+    BEGIN
+        MENUITEM "Dummy",                       ID_CHANNELS_DUMMY
+    END
+    POPUP "Macros"
+    BEGIN
+        MENUITEM "Dummy",                       ID_MACROS_DUMMY
+    END
+END
+
+IDR_MB_SPHONE_DEVINFO MENU DISCARDABLE 
+BEGIN
+    MENUITEM "OK",                          IDCANCEL
+    MENUITEM "Export to file",              ID_EXPORTTOFILE
+END
+
+IDR_MB_SPHONE_OKCANCEL MENU DISCARDABLE 
+BEGIN
+    MENUITEM "OK",                          IDOK
+    MENUITEM "Cancel",                      IDCANCEL
+END
+
+IDR_MB_SPHONE_OK MENU DISCARDABLE 
+BEGIN
+    MENUITEM "OK",                          IDOK
+END
+
+IDR_MB_SPHONE_OKNEXT MENU DISCARDABLE 
+BEGIN
+    MENUITEM "OK",                          IDOK
+    MENUITEM "Next Page",                   ID_NEXT_PAGE
+END
+
+IDR_MB_SPHONE_OKMENU MENU DISCARDABLE 
+BEGIN
+    MENUITEM "OK",                          IDOK
+    POPUP "More"
+    BEGIN
+        MENUITEM "Dummy Item",                  ID_MENU_DUMMYITEM
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Data
+//
+
+IDR_MB_POCKETPC SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_POCKETPC, 5,
+    I_IMAGENONE, IDM_MAIN_MENUITEM2, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_PPC_CAP_TOOLS, 0, 0,
+    I_IMAGENONE, IDM_MAIN_MENUITEM3, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_PPC_CAP_CHANNELS, 0, 1,
+    I_IMAGENONE, IDM_MAIN_MENUITEM6, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_CAP_THIS, 0, 2,
+    I_IMAGENONE, IDM_MAIN_MENUITEM4, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_PPC_CAP_MACROS, 0, 3,
+    I_IMAGENONE, IDM_MAIN_MENUITEM5, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_PPC_CAP_CAT, 0, 4,
+END
+
+IDR_MB_PPC_DEVINFO SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_PPC_DEVINFO, 1,
+    I_IMAGENONE, ID_EXPORTTOFILE, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, 
+    IDS_CAP_EXPORTTOFILE, 0, NOMENU,
+END
+
+IDR_MB_PPC_QSO SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_PPC_QSO, 2,
+    I_IMAGENONE, ID_MOBILELOG2, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, 
+    IDS_CAP_MOBILELOG2, 0, NOMENU,
+    I_IMAGENONE, ID_DXINFO, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, 
+    IDS_CAP_DXINFO, 0, NOMENU,
+END
+
+IDR_MB_HPC SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_HPC, 5,
+    I_IMAGENONE, IDM_MAIN_MENUITEM2, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_HPC_CAP_TOOLS, 0, 0,
+    I_IMAGENONE, IDM_MAIN_MENUITEM3, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_HPC_CAP_CHANNELS, 0, 1,
+    I_IMAGENONE, IDM_MAIN_MENUITEM6, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_CAP_MODEM, 0, 2,
+    I_IMAGENONE, IDM_MAIN_MENUITEM4, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_HPC_CAP_MACROS, 0, 3,
+    I_IMAGENONE, IDM_MAIN_MENUITEM5, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_MPC_CAP_CAT, 0, 4,
+END
+
+IDR_MENUBAR3 RCDATA DISCARDABLE 
+BEGIN
+    0x008d, 0x0004, 0xfffe, 0x8030, 0x0004, 0x0010, 0x800f, 0x0000, 0xffff, 
+    0xfffe, 0x8032, 0x0004, 0x0010, 0x8015, 0x0000, 0xffff, 0xfffe, 0x8034, 
+    0x0004, 0x0010, 0x801f, 0x0000, 0xffff, 0xfffe, 0x8036, 0x0004, 0x0010, 
+    0x802f, 0x0000, 0xffff
+END
+
+IDR_MB_SPHONE SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_SPHONE, 2,
+    I_IMAGENONE, IDM_MAIN_MENUITEM3, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_SPH_CAP_CHANNELS, 0, 0,
+    I_IMAGENONE, IDM_MAIN_MENUITEM4, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_SPH_CAP_MACROS, 0, 1,
+END
+
+IDR_MB_SPHONE_DEVINFO SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_SPHONE_DEVINFO, 2,
+    I_IMAGENONE, IDCANCEL, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, IDS_CAP_CLOSE, 
+    0, NOMENU,
+    I_IMAGENONE, ID_EXPORTTOFILE, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, 
+    IDS_CAP_EXPORTTOFILE, 0, NOMENU,
+END
+
+IDR_MB_SPHONE_OKCANCEL SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_SPHONE_OKCANCEL, 2,
+    I_IMAGENONE, IDOK, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, IDS_CAP_OK, IDOK, 
+    NOMENU,
+    I_IMAGENONE, IDCANCEL, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, IDS_CAP_CANCEL, 
+    0, NOMENU,
+END
+
+IDR_MB_SPHONE_OK SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_SPHONE_OK, 1,
+    I_IMAGENONE, IDOK, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, IDS_CAP_OK, IDOK, 
+    NOMENU,
+END
+
+IDR_MB_SPHONE_OKNEXT SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_SPHONE_OKNEXT, 2,
+    I_IMAGENONE, IDOK, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, IDS_CAP_OK, IDOK, 
+    NOMENU,
+    I_IMAGENONE, ID_NEXT_PAGE, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, 
+    IDS_CAP_NEXTPAGE, 0, NOMENU,
+END
+
+IDR_MB_SPHONE_OKMENU SHMENUBAR DISCARDABLE 
+BEGIN
+    IDR_MB_SPHONE_OKMENU, 2,
+    I_IMAGENONE, IDOK, TBSTATE_ENABLED, TBSTYLE_AUTOSIZE, IDS_CAP_OK, IDOK, 
+    NOMENU,
+    I_IMAGENONE, ID_MENU, TBSTATE_ENABLED, 
+    TBSTYLE_DROPDOWN | TBSTYLE_AUTOSIZE, IDS_CAP_MENU, 0, 1,
+END
+
+IDR_DXCCDATA            RCDATA  MOVEABLE PURE   "res\\dxccdata.bin"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDB_MENUBAR             BITMAP  DISCARDABLE     "res\\Toolbar.bmp"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_DIALOG_GENERIC DIALOG DISCARDABLE  0, 0, 186, 95
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Dialog"
+FONT 8, "System"
+BEGIN
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_DIALOG_GENERIC, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 179
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 88
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_APP_TITLE           "PocketDigi"
+    IDC_POCKETDIGI          "POCKETDIGI"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_MAIN_MENUITEM1      "File"
+    IDS_MAIN_MENUITEM2      "Options"
+    IDS_MAIN_MENUITEM3      "Help"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_CAP_MENUITEM32776   "dummy"
+    IDS_CAP_MENUITEM32778   "FFT"
+    IDS_CAP_MAIN_MENUITEM1  "FFT"
+    IDS_CAP_TOOLS           "&Tools"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_CAP_MAIN_MENUITEM2  "Tools"
+    IDS_CAP_MAIN_MENUITEM3  "Channels"
+    IDS_CAP_CHANNELS        "&Channels"
+    IDS_CAP_FFT             "FFT"
+    IDS_CAP_MACROS          "&Macros"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_CAP_EXPORTTOFILE    "Export to file"
+    IDS_CAP_MOBILELOG2      "MobileLog2"
+    IDS_CAP_CAT             "C&AT"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_HPC_CAP_TOOLS       "&Tools"
+    IDS_HPC_CAP_CHANNELS    "&Channels"
+    IDS_HPC_CAP_MACROS      "M&acros"
+    IDS_MPC_CAP_CAT         "C&AT"
+    IDS_PPC_CAP_TOOLS       "Tools"
+    IDS_PPC_CAP_CHANNELS    "Chnls"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_PPC_CAP_MACROS      "mAcro"
+    IDS_PPC_CAP_CAT         "CAT"
+    IDS_SPH_CAP_CHANNELS    "Channel"
+    IDS_SPH_CAP_MACROS      "Macros"
+    IDS_CAP_CLOSE           "OK"
+    IDS_CAP_OK              "OK"
+    IDS_CAP_CANCEL          "Cancel"
+    IDS_CAP_NEXTPAGE        "Next Page"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_CAP_MENU            "More"
+    IDS_CAP_THIS            "Modem"
+    IDS_CAP_MODEM           "&Modem"
+    IDS_CAP_DXINFO          "DX Info"
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

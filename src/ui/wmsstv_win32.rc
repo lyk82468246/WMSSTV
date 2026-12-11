@@ -1,0 +1,53 @@
+#include "Resource.h"
+#include <Windows.h>
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDR_MAINFRAME           ICON                    "res\\PocketDigi.ico"
+IDB_TOOLBAR             BITMAP                  "res\\Toolbar.bmp"
+
+IDD_DIALOG_SLIDER DIALOGEX 0, 0, 119, 134
+STYLE DS_SETFONT | DS_3DLOOK | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_SLIDER1,"msctls_trackbar32",TBS_VERT | WS_TABSTOP,
+                    37,27,36,100
+END
+
+IDD_DIALOG_GENERIC DIALOGEX 0, 0, 186, 95
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Dialog"
+FONT 8, "Tahoma", 400, 0, 0x0
+BEGIN
+END
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,12,0
+ PRODUCTVERSION 1,0,12,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904e4"
+        BEGIN
+            VALUE "CompanyName", "OK1IAK"
+            VALUE "FileDescription", "Terminal for Shortwave Digital Modes"
+            VALUE "FileVersion", "1.0.12"
+            VALUE "InternalName", "PocketDigi.exe"
+            VALUE "LegalCopyright", "GPL"
+            VALUE "OriginalFilename", "PocketDigi.exe"
+            VALUE "ProductName", "PocketDigi"
+            VALUE "ProductVersion", "1.0.12"
+        END
+    END
+END
+
+IDR_DXCCDATA             RCDATA                  "res\\dxccdata.bin"

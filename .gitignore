@@ -1,0 +1,35 @@
+# Build outputs and VS2008 artifacts
+bin/
+obj/
+build/out/
+build/vs2008/Debug/
+build/vs2008/Release/
+build/vs2008/Windows Mobile 6 Professional SDK (ARMV4I)/
+build/vs2008/*.ncb
+build/vs2008/*.suo
+build/vs2008/*.user
+build/vs2008/*.aps
+build/vs2008/*.log
+*.obj
+*.o
+*.pdb
+*.ilk
+*.idb
+*.exp
+*.lib
+*.exe
+*.dll
+*.cab
+*.res
+*.pch
+*.sbr
+*.bsc
+*.dep
+*.htm
+BuildLog.htm
+
+# Local logs & scratch
+tmp/
+*.log
+.DS_Store
+Thumbs.db

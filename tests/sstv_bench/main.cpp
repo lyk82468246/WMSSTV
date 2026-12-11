@@ -1,0 +1,221 @@
+/*
+ * tests/sstv_bench/main.cpp -- Win32 x86 host self-test & benchmark harness
+ *
+ * Verifies Milestone 1 infrastructure:
+ *   1. compat_types.h fixed-width types and platform macros
+ *   2. large_alloc (< 2 MB heap path and >= 2 MB VirtualAlloc path)
+ *   3. wm_shell_compat desktop stub behavior
+ *   4. dsp_hal CPU probe, generic fixed-point vtable, and plugin rejection
+ *
+ * Strictly C++98/03 for Visual Studio 2008 (VC++ 9.0).
+ * Part of WMSSTV (GPLv2).
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#include "common/compat_types.h"
+#include "platform/large_alloc.h"
+#include "platform/wm_shell_compat.h"
+#include "dsp_hal/dsp_abi.h"
+#include "dsp_hal/cpu_probe.h"
+
+#define BENCH_CHECK(cond, msg) \
+	do { \
+		if (!(cond)) { \
+			fprintf(stderr, "[FAIL] %s (line %d)\n", (msg), __LINE__); \
+			return 1; \
+		} \
+	} while (0)
+
+static int test_compat_types(void)
+{
+	int8_t   i8  = -128;
+	uint8_t  u8  = 255U;
+	int16_t  i16 = -32768;
+	uint16_t u16 = 65535U;
+	int32_t  i32 = -2147483647 - 1;
+	uint32_t u32 = 0xFFFFFFFFU;
+	int64_t  i64 = INT64_MIN;
+	uint64_t u64 = UINT64_MAX;
+
+	BENCH_CHECK(sizeof(i8) == 1 && i8 == INT8_MIN, "int8_t width/min");
+	BENCH_CHECK(sizeof(u8) == 1 && u8 == UINT8_MAX, "uint8_t width/max");
+	BENCH_CHECK(sizeof(i16) == 2 && i16 == INT16_MIN, "int16_t width/min");
+	BENCH_CHECK(sizeof(u16) == 2 && u16 == UINT16_MAX, "uint16_t width/max");
+	BENCH_CHECK(sizeof(i32) == 4 && i32 == INT32_MIN, "int32_t width/min");
+	BENCH_CHECK(sizeof(u32) == 4 && u32 == UINT32_MAX, "uint32_t width/max");
+	BENCH_CHECK(sizeof(i64) == 8 && i64 < 0, "int64_t width/signed");
+	BENCH_CHECK(sizeof(u64) == 8 && u64 > 0, "uint64_t width/unsigned");
+	BENCH_CHECK(sizeof(uintptr_t) == sizeof(void *), "uintptr_t pointer width");
+	BENCH_CHECK(WMSSTV_PLATFORM_WIN32 == 1 && WMSSTV_PLATFORM_WINCE == 0, "Win32 host platform macros");
+
+	printf("[PASS] compat_types\n");
+	return 0;
+}
+
+static int test_large_alloc(void)
+{
+	wmsstv_large_alloc_stats_t stats;
+	uint8_t *small_buf = NULL;
+	uint8_t *large_buf_2m = NULL;
+	uint8_t *large_buf_4m = NULL;
+	size_t   q_size = 0;
+	int      q_virt = -1;
+	const size_t sz_small = 64U * 1024U;
+	const size_t sz_2m    = 2U * 1024U * 1024U;
+	const size_t sz_4m    = 4U * 1024U * 1024U;
+	size_t   i;
+
+	/* Zero-size allocation must return NULL */
+	BENCH_CHECK(wmsstv_large_alloc(0) == NULL, "zero alloc returns NULL");
+
+	/* Small (< 2 MB) allocation should use heap path */
+	small_buf = (uint8_t *)wmsstv_large_alloc(sz_small);
+	BENCH_CHECK(small_buf != NULL, "small alloc succeeded");
+	BENCH_CHECK(wmsstv_large_alloc_query(small_buf, &q_size, &q_virt) == 1, "small query found");
+	BENCH_CHECK(q_size == sz_small && q_virt == 0, "small alloc uses heap path");
+	BENCH_CHECK(small_buf[0] == 0 && small_buf[sz_small - 1] == 0, "small alloc zeroed");
+
+	/* Exactly 2 MB allocation must use VirtualAlloc path */
+	large_buf_2m = (uint8_t *)wmsstv_large_alloc(sz_2m);
+	BENCH_CHECK(large_buf_2m != NULL, "2 MB alloc succeeded");
+	BENCH_CHECK(wmsstv_large_alloc_query(large_buf_2m, &q_size, &q_virt) == 1, "2 MB query found");
+	BENCH_CHECK(q_size == sz_2m && q_virt == 1, "2 MB alloc uses VirtualAlloc");
+
+	/* 4 MB allocation (e.g. high-res SSTV TX image buffer) */
+	large_buf_4m = (uint8_t *)wmsstv_large_alloc(sz_4m);
+	BENCH_CHECK(large_buf_4m != NULL, "4 MB alloc succeeded");
+	BENCH_CHECK(wmsstv_large_alloc_query(large_buf_4m, &q_size, &q_virt) == 1, "4 MB query found");
+	BENCH_CHECK(q_size == sz_4m && q_virt == 1, "4 MB alloc uses VirtualAlloc");
+
+	/* Verify zero-init and read/write across page boundaries */
+	for (i = 0; i < sz_4m; i += 4096U) {
+		BENCH_CHECK(large_buf_4m[i] == 0, "4 MB page initially zero");
+		large_buf_4m[i] = (uint8_t)((i >> 12) & 0xFFU);
+	}
+	for (i = 0; i < sz_4m; i += 4096U) {
+		BENCH_CHECK(large_buf_4m[i] == (uint8_t)((i >> 12) & 0xFFU), "4 MB page pattern verified");
+	}
+
+	wmsstv_large_alloc_get_stats(&stats);
+	BENCH_CHECK(stats.active_count == 3U, "active_count == 3");
+	BENCH_CHECK(stats.virtual_alloc_count == 2U, "virtual_alloc_count == 2");
+	BENCH_CHECK(stats.heap_alloc_count == 1U, "heap_alloc_count == 1");
+	BENCH_CHECK(stats.active_bytes == (sz_small + sz_2m + sz_4m), "active_bytes exact");
+
+	wmsstv_large_free(large_buf_4m);
+	wmsstv_large_free(large_buf_2m);
+	wmsstv_large_free(small_buf);
+	wmsstv_large_free(NULL);
+
+	wmsstv_large_alloc_get_stats(&stats);
+	BENCH_CHECK(stats.active_count == 0U && stats.active_bytes == 0U, "all large_alloc freed cleanly");
+
+	printf("[PASS] large_alloc (threshold=%u bytes)\n", (unsigned int)WMSSTV_LARGE_ALLOC_THRESHOLD);
+	return 0;
+}
+
+static int test_wm_shell_compat(void)
+{
+	BENCH_CHECK(wmsstv_sh_is_aygshell_available() == FALSE, "desktop has no aygshell");
+	wmsstv_sh_shutdown();
+	printf("[PASS] wm_shell_compat\n");
+	return 0;
+}
+
+static int test_dsp_hal(void)
+{
+	const wmsstv_cpu_info_t   *cpu = NULL;
+	const wmsstv_dsp_vtable_t *vt = NULL;
+	int16_t  fir_in[8];
+	int16_t  fir_taps[4];
+	int16_t  fir_out[5];
+	int16_t  tone_1200[256];
+	int16_t  mix_i[64];
+	int16_t  mix_q[64];
+	int16_t  fm_out[64];
+	int16_t  prev_i = 0;
+	int16_t  prev_q = 0;
+	uint32_t phase = 0;
+	int32_t  g_1200;
+	int32_t  g_1900;
+	int32_t  coeff_1200;
+	int32_t  coeff_1900;
+	int      i;
+	const double pi = 3.14159265358979323846;
+
+	wmsstv_dsp_init();
+	cpu = wmsstv_cpu_get_info();
+	vt = wmsstv_dsp_get_vtable();
+
+	BENCH_CHECK(cpu != NULL && cpu->arch_name[0] != '\0', "cpu info populated");
+	BENCH_CHECK(vt != NULL, "dsp vtable non-NULL");
+	BENCH_CHECK(vt->abi_version == WMSSTV_DSP_ABI_VERSION, "dsp ABI version matches");
+	BENCH_CHECK(vt->struct_size == (uint32_t)sizeof(wmsstv_dsp_vtable_t), "dsp vtable size matches");
+	BENCH_CHECK(vt->backend_name != NULL && strcmp(vt->backend_name, "generic_fixed_q15") == 0, "default generic backend active");
+	BENCH_CHECK(vt->fir_q15 != NULL && vt->goertzel_q15 != NULL && vt->nco_mix_q15 != NULL && vt->fm_demod_q15 != NULL, "all dsp pointers non-NULL");
+
+	/* 1. FIR identity/averaging check */
+	for (i = 0; i < 8; ++i) {
+		fir_in[i] = 16000;
+	}
+	for (i = 0; i < 4; ++i) {
+		fir_taps[i] = 8192; /* 0.25 in Q15 -> sum = 1.0 */
+	}
+	vt->fir_q15(fir_in, fir_taps, 4, fir_out, 5);
+	for (i = 0; i < 5; ++i) {
+		BENCH_CHECK(fir_out[i] >= 15998 && fir_out[i] <= 16002, "FIR DC unity gain");
+	}
+
+	/* 2. Goertzel tone selectivity: 1200 Hz SSTV sync vs 1900 Hz leader @ 11025 Hz */
+	for (i = 0; i < 256; ++i) {
+		double s = sin(2.0 * pi * 1200.0 * (double)i / 11025.0);
+		tone_1200[i] = (int16_t)(s * 20000.0);
+	}
+	coeff_1200 = (int32_t)(2.0 * cos(2.0 * pi * 1200.0 / 11025.0) * 16384.0 + 0.5);
+	coeff_1900 = (int32_t)(2.0 * cos(2.0 * pi * 1900.0 / 11025.0) * 16384.0 + 0.5);
+	g_1200 = vt->goertzel_q15(tone_1200, 256, coeff_1200);
+	g_1900 = vt->goertzel_q15(tone_1200, 256, coeff_1900);
+	BENCH_CHECK(g_1200 > g_1900 * 20, "Goertzel 1200 Hz strongly exceeds 1900 Hz");
+
+	/* 3. NCO mixer + FM discriminator smoke test */
+	vt->nco_mix_q15(tone_1200, 64, &phase, (uint32_t)(1200.0 / 11025.0 * 4294967296.0), mix_i, mix_q);
+	BENCH_CHECK(phase != 0U, "NCO phase accumulator advanced");
+	vt->fm_demod_q15(mix_i, mix_q, 64, &prev_i, &prev_q, fm_out);
+
+	/* 4. Missing plugin DLL must fail gracefully and keep generic vtable */
+	BENCH_CHECK(wmsstv_dsp_try_load_plugin(L"nonexistent_wmsstv_dsp_plugin.dll") == 0, "missing plugin rejected");
+	BENCH_CHECK(wmsstv_dsp_get_vtable()->fir_q15 == wmsstv_dsp_get_generic_vtable()->fir_q15, "generic vtable preserved");
+
+	printf("[PASS] dsp_hal (arch=%s, feat=0x%08X, backend=%s, g1200=%ld, g1900=%ld)\n",
+		cpu->arch_name,
+		(unsigned int)cpu->features,
+		vt->backend_name,
+		(long)g_1200,
+		(long)g_1900);
+
+	wmsstv_dsp_shutdown();
+	return 0;
+}
+
+int main(void)
+{
+	printf("=== WMSSTV Milestone 1 Host Self-Test (sstv_bench) ===\n");
+	if (test_compat_types() != 0) {
+		return 1;
+	}
+	if (test_large_alloc() != 0) {
+		return 2;
+	}
+	if (test_wm_shell_compat() != 0) {
+		return 3;
+	}
+	if (test_dsp_hal() != 0) {
+		return 4;
+	}
+	printf("=== ALL MILESTONE 1 SELF-TESTS PASSED ===\n");
+	return 0;
+}
