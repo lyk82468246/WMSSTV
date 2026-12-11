@@ -6,6 +6,7 @@
  */
 
 #include "plugin_loader.h"
+#include "../common/ini_config.h"
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,57 +29,22 @@ extern "C" int wmsstv_dsp_build_sibling_path_w(const wchar_t *filename, wchar_t 
 	return 1;
 }
 
-static const char *pref_to_str(wmsstv_dsp_pref_t p)
-{
-	switch (p) {
-	case WMSSTV_DSP_PREF_BUILTIN: return "builtin";
-	case WMSSTV_DSP_PREF_ARMV5TE: return "armv5te";
-	case WMSSTV_DSP_PREF_VFPV2:   return "vfpv2";
-	case WMSSTV_DSP_PREF_ARMV7:   return "armv7";
-	case WMSSTV_DSP_PREF_X86_FP:  return "x86_fp";
-	default:                      return "auto";
-	}
-}
-
-static wmsstv_dsp_pref_t str_to_pref(const char *s)
-{
-	if (!s) return WMSSTV_DSP_PREF_AUTO;
-	if (strstr(s, "builtin")) return WMSSTV_DSP_PREF_BUILTIN;
-	if (strstr(s, "armv5te")) return WMSSTV_DSP_PREF_ARMV5TE;
-	if (strstr(s, "vfpv2"))   return WMSSTV_DSP_PREF_VFPV2;
-	if (strstr(s, "armv7"))   return WMSSTV_DSP_PREF_ARMV7;
-	if (strstr(s, "x86_fp"))  return WMSSTV_DSP_PREF_X86_FP;
-	return WMSSTV_DSP_PREF_AUTO;
-}
-
 static wmsstv_dsp_pref_t load_pref_ini(void)
 {
-	wchar_t path[MAX_PATH];
-	HANDLE hf;
-	char buf[256];
-	DWORD got = 0;
-	if (!wmsstv_dsp_build_sibling_path_w(L"wmsstv.ini", path, MAX_PATH)) return WMSSTV_DSP_PREF_AUTO;
-	hf = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hf == INVALID_HANDLE_VALUE) return WMSSTV_DSP_PREF_AUTO;
-	memset(buf, 0, sizeof(buf));
-	ReadFile(hf, buf, sizeof(buf) - 1, &got, NULL);
-	CloseHandle(hf);
-	return str_to_pref(buf);
+	wmsstv_app_config_t cfg;
+	wmsstv_config_load_w(&cfg, NULL);
+	if (cfg.preferred_backend >= 0 && cfg.preferred_backend <= 5) {
+		return (wmsstv_dsp_pref_t)cfg.preferred_backend;
+	}
+	return WMSSTV_DSP_PREF_AUTO;
 }
 
 static void save_pref_ini(wmsstv_dsp_pref_t pref)
 {
-	wchar_t path[MAX_PATH];
-	HANDLE hf;
-	char buf[128];
-	DWORD wr = 0;
-	if (!wmsstv_dsp_build_sibling_path_w(L"wmsstv.ini", path, MAX_PATH)) return;
-	hf = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hf == INVALID_HANDLE_VALUE) return;
-	_snprintf(buf, sizeof(buf) - 1, "[DSP]\r\nBackend=%s\r\n", pref_to_str(pref));
-	buf[sizeof(buf) - 1] = '\0';
-	WriteFile(hf, buf, (DWORD)strlen(buf), &wr, NULL);
-	CloseHandle(hf);
+	wmsstv_app_config_t cfg;
+	wmsstv_config_load_w(&cfg, NULL);
+	cfg.preferred_backend = (int)pref;
+	wmsstv_config_save_w(&cfg, NULL);
 }
 
 static int try_named_plugin(const wchar_t *dll_name)

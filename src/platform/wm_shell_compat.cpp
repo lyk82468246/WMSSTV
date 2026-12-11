@@ -6,6 +6,21 @@
 
 #include "wm_shell_compat.h"
 
+static int g_force_ce5_shell = 0;
+
+extern "C" void wmsstv_sh_set_force_ce5(int force)
+{
+	g_force_ce5_shell = force ? 1 : 0;
+	if (g_force_ce5_shell) {
+		wmsstv_sh_shutdown();
+	}
+}
+
+extern "C" int wmsstv_sh_is_force_ce5(void)
+{
+	return g_force_ce5_shell;
+}
+
 #if WMSSTV_PLATFORM_WINCE
 
 typedef BOOL  (WINAPI *pfn_SHCreateMenuBar_t)(SHMENUBARINFO *);
@@ -55,6 +70,9 @@ static void ensure_shell_loaded(void)
 		return;
 	}
 	g_shell.initialized = 1;
+	if (g_force_ce5_shell) {
+		return;
+	}
 	g_shell.hModule = LoadLibraryW(L"aygshell.dll");
 	if (g_shell.hModule == NULL) {
 		return;

@@ -298,3 +298,100 @@ extern "C" int sstv_view_try_cli_smoke(const wchar_t *cmd_line, int *out_exit)
 	if (matched && out_exit) *out_exit = rc;
 	return matched;
 }
+
+extern "C" int wmsstv_capture_hwnd_to_png_w(HWND hWnd, const wchar_t *out_png_path)
+{
+	RECT rc;
+	int w, h, x, y, stride;
+	HDC wdc, mdc;
+	BITMAPINFO bmi;
+	HBITMAP bmp, oldb;
+	void *bits = NULL;
+	uint8_t *rgb;
+	int ok = 0;
+
+	if (!hWnd || !out_png_path) return 0;
+	if (!GetClientRect(hWnd, &rc)) return 0;
+	w = rc.right - rc.left;
+	h = rc.bottom - rc.top;
+	if (w <= 0 || h <= 0 || w > 2048 || h > 2048) return 0;
+
+	wdc = GetDC(hWnd);
+	if (!wdc) return 0;
+	mdc = CreateCompatibleDC(wdc);
+	memset(&bmi, 0, sizeof(bmi));
+	bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+	bmi.bmiHeader.biWidth = w;
+	bmi.bmiHeader.biHeight = -h;
+	bmi.bmiHeader.biPlanes = 1;
+	bmi.bmiHeader.biBitCount = 24;
+	bmi.bmiHeader.biCompression = BI_RGB;
+	bmp = CreateDIBSection(mdc, &bmi, DIB_RGB_COLORS, &bits, NULL, 0);
+	if (mdc && bmp && bits) {
+		oldb = (HBITMAP)SelectObject(mdc, bmp);
+		BitBlt(mdc, 0, 0, w, h, wdc, 0, 0, SRCCOPY);
+		SelectObject(mdc, oldb);
+
+		stride = ((w * 3) + 3) & ~3;
+		rgb = (uint8_t *)malloc((size_t)w * (size_t)h * 3U);
+		if (rgb) {
+			const uint8_t *src = (const uint8_t *)bits;
+			for (y = 0; y < h; ++y) {
+				const uint8_t *sr = src + (size_t)y * (size_t)stride;
+				uint8_t *dr = rgb + (size_t)y * (size_t)w * 3U;
+				for (x = 0; x < w; ++x) {
+					dr[x * 3 + 0] = sr[x * 3 + 2];
+					dr[x * 3 + 1] = sr[x * 3 + 1];
+					dr[x * 3 + 2] = sr[x * 3 + 0];
+				}
+			}
+			ok = wmsstv_img_save_png_w(out_png_path, rgb, (uint16_t)w, (uint16_t)h);
+			free(rgb);
+		}
+		DeleteObject(bmp);
+	}
+	if (mdc) DeleteDC(mdc);
+	ReleaseDC(hWnd, wdc);
+	return ok;
+}
+
+extern "C" void wmsstv_show_about_dialog(HWND hParent, HINSTANCE hInst)
+{
+	const wmsstv_cpu_info_t *ci = wmsstv_cpu_get_info();
+	const wmsstv_dsp_vtable_t *vt = wmsstv_dsp_get_vtable();
+	MEMORYSTATUS ms;
+	wchar_t arch_w[32], be_w[48], dll_w[64], msg[640];
+	size_t i;
+	(void)hInst;
+
+	memset(&ms, 0, sizeof(ms));
+	ms.dwLength = sizeof(ms);
+	GlobalMemoryStatus(&ms);
+
+	for (i = 0; i < 31 && ci->arch_name[i]; ++i) arch_w[i] = (wchar_t)ci->arch_name[i];
+	arch_w[i] = L'\0';
+	for (i = 0; i < 47 && vt->backend_name[i]; ++i) be_w[i] = (wchar_t)vt->backend_name[i];
+	be_w[i] = L'\0';
+	{
+		const char *dn = wmsstv_dsp_get_loaded_dll();
+		for (i = 0; i < 63 && dn[i]; ++i) dll_w[i] = (wchar_t)dn[i];
+		dll_w[i] = L'\0';
+	}
+
+	_snwprintf(msg, 639,
+		L"WMSSTV v1.0.0 (GPLv2)\r\n"
+		L"All-Mode Digital Radio & 10-Mode SSTV Transceiver\r\n\r\n"
+		L"Credits: PocketDigi (OK1IAK / OH2BNS), PicoSSTV, nothings/stb\r\n\r\n"
+		L"CPU / ISA: %s  (OS=0x%08X, SEH=0x%08X)\r\n"
+		L"DSP Backend: %s  [%s]\r\n"
+		L"Shell: %s\r\n"
+		L"Phys RAM: %lu / %lu KB free\r\n"
+		L"Slot-0 Virt: %lu / %lu KB free",
+		arch_w, (unsigned)ci->os_reported_mask, (unsigned)ci->seh_verified_mask,
+		be_w, dll_w,
+		wmsstv_sh_is_aygshell_available() ? L"WM AygShell (dynamic)" : L"CE5 / Standard CommandBar",
+		(unsigned long)(ms.dwAvailPhys / 1024U), (unsigned long)(ms.dwTotalPhys / 1024U),
+		(unsigned long)(ms.dwAvailVirtual / 1024U), (unsigned long)(ms.dwTotalVirtual / 1024U));
+	msg[639] = L'\0';
+	MessageBoxW(hParent, msg, L"About WMSSTV", MB_OK | MB_ICONINFORMATION);
+}

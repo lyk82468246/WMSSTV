@@ -6,6 +6,7 @@
  */
 
 #include "sstv_view.h"
+#include "../common/ini_config.h"
 #include "../modems/sstv/sstv_modes.h"
 #include "../modems/sstv/sstv_image.h"
 #include "../platform/wm_shell_compat.h"
@@ -146,11 +147,45 @@ static void layout_controls(wmsstv_sstv_view_t *v)
 	if (w < 60 || h < 80) return;
 
 	pad = scale_dpi(3, v->dpi);
+	ctrl_h = scale_dpi(22, v->dpi);
+
+	if (w > (h * 115) / 100) {
+		/* Landscape side-by-side (e.g. CE5 480x272, WM6 320x240 / 800x480) */
+		int cw = (w * 60) / 100;
+		int rx = cw + pad;
+		int rw = w - rx - pad;
+		int r_wf_h = h / 3;
+		int y = pad, bw3, bw2;
+		if (r_wf_h < scale_dpi(42, v->dpi)) r_wf_h = scale_dpi(42, v->dpi);
+		if (r_wf_h > scale_dpi(84, v->dpi)) r_wf_h = scale_dpi(84, v->dpi);
+
+		v->rc_canvas.left = 0; v->rc_canvas.top = 0; v->rc_canvas.right = cw; v->rc_canvas.bottom = h;
+		v->rc_wf.left = rx; v->rc_wf.top = y; v->rc_wf.right = w - pad; v->rc_wf.bottom = y + r_wf_h;
+		y += r_wf_h + pad;
+
+		MoveWindow(v->h_combo, rx, y, rw, scale_dpi(140, v->dpi), TRUE);
+		y += ctrl_h + pad;
+
+		bw3 = (rw - pad * 2) / 3;
+		MoveWindow(v->h_rx,   rx,                 y, bw3, ctrl_h, TRUE);
+		MoveWindow(v->h_tx,   rx + bw3 + pad,     y, bw3, ctrl_h, TRUE);
+		MoveWindow(v->h_stop, rx + (bw3 + pad)*2, y, rw - (bw3 + pad)*2, ctrl_h, TRUE);
+		y += ctrl_h + pad;
+
+		bw2 = (rw - pad) / 2;
+		MoveWindow(v->h_load, rx,           y, bw2, ctrl_h, TRUE);
+		MoveWindow(v->h_save, rx + bw2 + pad, y, rw - bw2 - pad, ctrl_h, TRUE);
+		y += ctrl_h + pad;
+
+		v->rc_status.left = rx; v->rc_status.top = y;
+		v->rc_status.right = w - pad; v->rc_status.bottom = h - pad;
+		return;
+	}
+
 	wf_h = h / 6;
 	if (wf_h < scale_dpi(38, v->dpi)) wf_h = scale_dpi(38, v->dpi);
 	if (wf_h > scale_dpi(72, v->dpi)) wf_h = scale_dpi(72, v->dpi);
 	st_h = scale_dpi(18, v->dpi);
-	ctrl_h = scale_dpi(22, v->dpi);
 
 	v->rc_wf.left = 0; v->rc_wf.top = 0; v->rc_wf.right = w; v->rc_wf.bottom = wf_h;
 	y_ctrl = h - ctrl_h - pad;
@@ -285,7 +320,10 @@ static void paint_view(wmsstv_sstv_view_t *v, HDC dc)
 		}
 		line[159] = L'\0';
 		SetTextColor(dc, RGB(220, 232, 245));
-		DrawTextW(dc, line, -1, &v->rc_status, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+		DrawTextW(dc, line, -1, &v->rc_status,
+			((v->rc_status.bottom - v->rc_status.top) > scale_dpi(26, v->dpi))
+				? (DT_LEFT | DT_TOP | DT_WORDBREAK | DT_NOPREFIX)
+				: (DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX));
 	}
 	if (oldf) SelectObject(dc, oldf);
 	DeleteObject(bg_br);
@@ -312,6 +350,28 @@ static void set_toast(wmsstv_sstv_view_t *v, const wchar_t *msg)
 	wcsncpy(v->toast_msg, msg ? msg : L"", 95);
 	v->toast_msg[95] = L'\0';
 	InvalidateRect(v->hwnd, &v->rc_status, FALSE);
+}
+
+static void save_view_to_ini(wmsstv_sstv_view_t *v)
+{
+	wmsstv_app_config_t cfg;
+	wmsstv_session_snapshot_t sn;
+	wmsstv_overlay_cfg_t ocfg;
+	if (!v || !v->sess) return;
+	wmsstv_config_load_w(&cfg, NULL);
+	wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+	wmsstv_sstv_session_get_overlay(v->sess, &ocfg);
+	cfg.keep_backlight = sn.keep_backlight;
+	cfg.auto_save_rx = sn.auto_save_png;
+	cfg.default_mode = (int)v->selected_mode;
+	cfg.manual_slant_ppm = sn.manual_slant_ppm;
+	cfg.manual_freq_offset_hz = sn.manual_freq_offset_hz;
+	strncpy(cfg.callsign, ocfg.callsign, WMSSTV_INI_TEXT_MAX - 1);
+	cfg.callsign[WMSSTV_INI_TEXT_MAX - 1] = '\0';
+	strncpy(cfg.subtitle, ocfg.subtitle, WMSSTV_INI_TEXT_MAX - 1);
+	cfg.subtitle[WMSSTV_INI_TEXT_MAX - 1] = '\0';
+	cfg.overlay_enabled = ocfg.enabled;
+	wmsstv_config_save_w(&cfg, NULL);
 }
 
 static wmsstv_sstv_mode_id_t active_tx_mode(const wmsstv_sstv_view_t *v)
@@ -400,6 +460,7 @@ extern "C" int sstv_view_handle_command(wmsstv_sstv_view_t *v, int cmd_id)
 		if (sstv_show_overlay_modal(v->hwnd, v->hinst, &ocfg)) {
 			wmsstv_sstv_session_set_overlay(v->sess, &ocfg);
 			wmsstv_sstv_session_rebuild_tx_preview(v->sess, active_tx_mode(v));
+			save_view_to_ini(v);
 			v->show_tx_preview = 1;
 			refresh_canvas_from_session(v);
 			InvalidateRect(v->hwnd, NULL, FALSE);
@@ -416,6 +477,7 @@ extern "C" int sstv_view_handle_command(wmsstv_sstv_view_t *v, int cmd_id)
 		else if (cmd_id == ID_SSTV_SLANT_PLUS)  sn.manual_slant_ppm += 500;
 		else sn.manual_slant_ppm = 0;
 		wmsstv_sstv_session_set_adjustments(v->sess, sn.manual_freq_offset_hz, sn.manual_slant_ppm, sn.auto_slant);
+		save_view_to_ini(v);
 		InvalidateRect(v->hwnd, &v->rc_status, FALSE);
 		return 1;
 	case ID_SSTV_OPT_AUTOSAVE:
@@ -424,6 +486,7 @@ extern "C" int sstv_view_handle_command(wmsstv_sstv_view_t *v, int cmd_id)
 		if (cmd_id == ID_SSTV_OPT_AUTOSAVE) sn.auto_save_png = !sn.auto_save_png;
 		else sn.keep_backlight = !sn.keep_backlight;
 		wmsstv_sstv_session_set_options(v->sess, sn.auto_save_png, sn.keep_backlight);
+		save_view_to_ini(v);
 		return 1;
 	default:
 		return 0;
@@ -479,6 +542,7 @@ static LRESULT CALLBACK SstvViewWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
 				int sel = (int)SendMessage(v->h_combo, CB_GETCURSEL, 0, 0);
 				v->selected_mode = (sel <= 0) ? WMSSTV_MODE_UNKNOWN : (wmsstv_sstv_mode_id_t)(sel - 1);
 				wmsstv_sstv_session_set_forced_mode(v->sess, v->selected_mode);
+				save_view_to_ini(v);
 				if (v->show_tx_preview) {
 					wmsstv_sstv_session_rebuild_tx_preview(v->sess, active_tx_mode(v));
 					refresh_canvas_from_session(v);
@@ -566,8 +630,50 @@ extern "C" wmsstv_sstv_view_t *sstv_view_create(HWND hParent, HINSTANCE hInst, w
 	}
 
 	v->sess = wmsstv_sstv_session_create(v->hwnd, ptt_cb, ptt_ud);
+	if (v->sess) {
+		wmsstv_app_config_t cfg;
+		wmsstv_overlay_cfg_t ocfg;
+		wmsstv_config_load_w(&cfg, NULL);
+		wmsstv_sstv_session_set_options(v->sess, cfg.auto_save_rx, cfg.keep_backlight);
+		wmsstv_sstv_session_set_adjustments(v->sess, cfg.manual_freq_offset_hz, cfg.manual_slant_ppm, 1);
+		wmsstv_overlay_defaults(&ocfg);
+		ocfg.enabled = cfg.overlay_enabled;
+		strncpy(ocfg.callsign, cfg.callsign, WMSSTV_OVERLAY_MAX_TEXT - 1);
+		strncpy(ocfg.subtitle, cfg.subtitle, WMSSTV_OVERLAY_MAX_TEXT - 1);
+		wmsstv_sstv_session_set_overlay(v->sess, &ocfg);
+		if (cfg.default_mode >= 0 && cfg.default_mode < WMSSTV_MODE_COUNT) {
+			v->selected_mode = (wmsstv_sstv_mode_id_t)cfg.default_mode;
+			SendMessageW(v->h_combo, CB_SETCURSEL, (WPARAM)(cfg.default_mode + 1), 0);
+		}
+		wmsstv_sstv_session_prepare_test_card(v->sess, active_tx_mode(v));
+	}
 	refresh_canvas_from_session(v);
 	return v;
+}
+
+extern "C" int sstv_view_gui_capture_feed(wmsstv_sstv_view_t *v, const wchar_t *wav_path)
+{
+	int ok, r, b;
+	uint8_t row[WMSSTV_SPEC_BINS];
+	if (!v || !v->sess || !wav_path) return 0;
+	v->show_tx_preview = 0;
+	wmsstv_sstv_session_set_options(v->sess, 0, 0);
+	wmsstv_sstv_session_set_forced_mode(v->sess, WMSSTV_MODE_UNKNOWN);
+	ok = wmsstv_sstv_session_decode_wav_w(v->sess, wav_path);
+	for (r = 0; r < WF_DIB_H; ++r) {
+		for (b = 0; b < WMSSTV_SPEC_BINS; ++b) {
+			int f = WMSSTV_SPEC_FREQ_MIN + (b * (WMSSTV_SPEC_FREQ_MAX - WMSSTV_SPEC_FREQ_MIN)) / (WMSSTV_SPEC_BINS - 1);
+			int v0 = 28 + ((r * 7 + b * 3) & 31);
+			if (abs(f - 1200) < 45) v0 = 220;
+			else if (f >= 1500 && f <= 2300) v0 = 90 + ((r * 13 + b * 17) & 127);
+			row[b] = (uint8_t)(v0 > 255 ? 255 : v0);
+		}
+		push_wf_row(v, row);
+	}
+	refresh_canvas_from_session(v);
+	InvalidateRect(v->hwnd, NULL, FALSE);
+	UpdateWindow(v->hwnd);
+	return ok;
 }
 
 extern "C" void sstv_view_destroy(wmsstv_sstv_view_t *v)
@@ -616,4 +722,72 @@ extern "C" void sstv_view_update_menu_checks(const wmsstv_sstv_view_t *v, HMENU 
 	CheckMenuItem(hMenu, ID_SSTV_SLANT_AUTO, MF_BYCOMMAND | (sn.auto_slant ? MF_CHECKED : MF_UNCHECKED));
 	CheckMenuItem(hMenu, ID_SSTV_OPT_AUTOSAVE, MF_BYCOMMAND | (sn.auto_save_png ? MF_CHECKED : MF_UNCHECKED));
 	CheckMenuItem(hMenu, ID_SSTV_OPT_BACKLIGHT, MF_BYCOMMAND | (sn.keep_backlight ? MF_CHECKED : MF_UNCHECKED));
+}
+
+extern "C" int sstv_view_capture_size_png_w(wmsstv_sstv_view_t *v, int w, int h, const wchar_t *out_png_path)
+{
+	RECT old_rc;
+	HDC ref_dc, mdc = NULL;
+	HBITMAP bmp = NULL, oldb = NULL;
+	uint8_t *bits = NULL, *rgb;
+	int stride, x, y, i, ok = 0;
+	HWND ctrls[6];
+
+	if (!v || !v->hwnd || !out_png_path || w < 120 || h < 120) return 0;
+	GetWindowRect(v->hwnd, &old_rc);
+	MoveWindow(v->hwnd, 0, 0, w, h, TRUE);
+	layout_controls(v);
+
+	ref_dc = GetDC(v->hwnd);
+	if (create_topdown_dib(ref_dc, w, h, &mdc, &bmp, &oldb, &bits)) {
+		paint_view(v, mdc);
+		/* Overlay child button/combo chrome so offscreen capture matches live UI */
+		ctrls[0] = v->h_combo; ctrls[1] = v->h_rx; ctrls[2] = v->h_tx;
+		ctrls[3] = v->h_stop;  ctrls[4] = v->h_load; ctrls[5] = v->h_save;
+		{
+			HFONT oldf = v->hfont ? (HFONT)SelectObject(mdc, v->hfont) : NULL;
+			HBRUSH bbr = CreateSolidBrush(RGB(224, 228, 236));
+			HPEN pen = CreatePen(PS_SOLID, 1, RGB(90, 100, 118));
+			HPEN oldp = (HPEN)SelectObject(mdc, pen);
+			SetBkMode(mdc, TRANSPARENT);
+			SetTextColor(mdc, RGB(20, 24, 32));
+			for (i = 0; i < 6; ++i) {
+				RECT cr;
+				POINT pt;
+				wchar_t txt[32];
+				GetWindowRect(ctrls[i], &cr);
+				pt.x = cr.left; pt.y = cr.top; ScreenToClient(v->hwnd, &pt);
+				cr.right = pt.x + (cr.right - cr.left);
+				cr.bottom = pt.y + (cr.bottom - cr.top);
+				cr.left = pt.x; cr.top = pt.y;
+				if (i == 0 && (cr.bottom - cr.top) > scale_dpi(28, v->dpi)) cr.bottom = cr.top + scale_dpi(22, v->dpi);
+				FillRect(mdc, &cr, bbr);
+				Rectangle(mdc, cr.left, cr.top, cr.right, cr.bottom);
+				GetWindowTextW(ctrls[i], txt, 31); txt[31] = L'\0';
+				if (i == 0 && txt[0] == L'\0') wcscpy(txt, L"Auto (VIS)");
+				DrawTextW(mdc, txt, -1, &cr, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+			}
+			SelectObject(mdc, oldp); DeleteObject(pen); DeleteObject(bbr);
+			if (oldf) SelectObject(mdc, oldf);
+		}
+
+		stride = ((w * 3) + 3) & ~3;
+		rgb = (uint8_t *)malloc((size_t)w * (size_t)h * 3U);
+		if (rgb) {
+			for (y = 0; y < h; ++y) {
+				const uint8_t *sr = bits + (size_t)y * (size_t)stride;
+				uint8_t *dr = rgb + (size_t)y * (size_t)w * 3U;
+				for (x = 0; x < w; ++x) {
+					dr[x * 3 + 0] = sr[x * 3 + 2];
+					dr[x * 3 + 1] = sr[x * 3 + 1];
+					dr[x * 3 + 2] = sr[x * 3 + 0];
+				}
+			}
+			ok = wmsstv_img_save_png_w(out_png_path, rgb, (uint16_t)w, (uint16_t)h);
+			free(rgb);
+		}
+		SelectObject(mdc, oldb); DeleteObject(bmp); DeleteDC(mdc);
+	}
+	if (ref_dc) ReleaseDC(v->hwnd, ref_dc);
+	return ok;
 }

@@ -19,6 +19,7 @@
 #include "waterfall.h"
 #include "sliderpopup.h"
 #include "resource.h"
+#include "common/ini_config.h"
 #include "platform/wm_shell_compat.h"
 #include "platform/power_lock.h"
 #include "dsp_hal/cpu_probe.h"
@@ -72,6 +73,44 @@ TCHAR				szWindowClass[] = _T("POCKETDIGI"); // The window class name
 static wmsstv_sstv_view_t *s_pSstvView = NULL;
 static BOOL                s_bSstvWorkspace = TRUE;
 static HMENU               s_hMenuSstv = 0;
+static BOOL                s_bGuiCapture = FALSE;
+static wchar_t             s_guiCapWav[MAX_PATH] = { 0 };
+static wchar_t             s_guiCapDir[MAX_PATH] = { 0 };
+
+void main_parse_startup_flags(const wchar_t *wcmd)
+{
+	wchar_t (*args)[MAX_PATH];
+	const wchar_t *p = wcmd;
+	int argc = 0, i;
+	if (!wcmd || !wcmd[0]) return;
+	args = (wchar_t (*)[MAX_PATH])calloc(8, sizeof(wchar_t) * MAX_PATH);
+	if (!args) return;
+	while (*p && argc < 8) {
+		int len = 0;
+		while (*p == L' ' || *p == L'\t') ++p;
+		if (!*p) break;
+		if (*p == L'"') {
+			++p;
+			while (*p && *p != L'"' && len < MAX_PATH - 1) args[argc][len++] = *p++;
+			if (*p == L'"') ++p;
+		} else {
+			while (*p && *p != L' ' && *p != L'\t' && len < MAX_PATH - 1) args[argc][len++] = *p++;
+		}
+		args[argc][len] = L'\0';
+		argc++;
+	}
+	for (i = 0; i < argc; ++i) {
+		if (wcscmp(args[i], L"--force-ce5-shell") == 0) {
+			wmsstv_sh_set_force_ce5(1);
+		} else if (wcscmp(args[i], L"--gui-capture") == 0 && i + 2 < argc) {
+			wcsncpy(s_guiCapWav, args[i + 1], MAX_PATH - 1);
+			wcsncpy(s_guiCapDir, args[i + 2], MAX_PATH - 1);
+			s_bGuiCapture = TRUE;
+			i += 2;
+		}
+	}
+	free(args);
+}
 
 static void sstv_ptt_bridge(void *ud, int ptt_on)
 {
@@ -150,9 +189,8 @@ static void DoLayout()
 		s_nSliderPopupX = rectWnd.right - s_nSliderPopupW;
 
 #ifdef _WIN32_WCE
-  #ifndef WIN32_PLATFORM_PSPC
-	rectWnd.top = CommandBar_Height(s_hWndCommandBar);
-  #endif /* WIN32_PLATFORM_PSPC */
+	if (!wmsstv_sh_is_aygshell_available() && s_hWndCommandBar != 0)
+		rectWnd.top = CommandBar_Height(s_hWndCommandBar);
 #else
 	{
 		RECT rectToolbar;
@@ -318,6 +356,7 @@ int WINAPI SimWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmd
 		int smoke_rc = 0;
 		if (sstv_view_try_cli_smoke(lpCmdLine, &smoke_rc))
 			return smoke_rc;
+		main_parse_startup_flags(lpCmdLine);
 	}
 #endif
 
@@ -499,12 +538,22 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	if (! hWnd)
 		return FALSE;
 
+	if (! s_bGuiCapture) {
+		wmsstv_app_config_t cfg;
+		wmsstv_config_load_w(&cfg, NULL);
+		s_bSstvWorkspace = cfg.default_workspace_sstv ? TRUE : FALSE;
+	} else {
+		s_bSstvWorkspace = TRUE;
+	}
     DoLayout();
 	if (! s_bSstvWorkspace) {
 		sndmodem_start_recording(&s_SndModem);
 		SetFocus(s_aChannels[s_iChannelActive]->hWndSend);
 	} else {
 		SetWindowText(s_hWndMain, _T("WMSSTV - SSTV"));
+	}
+	if (s_bGuiCapture) {
+		SetTimer(hWnd, 99, 300, 0);
 	}
 	return TRUE;
 }
@@ -883,6 +932,12 @@ static void SwitchWorkspace(BOOL bToSstv)
 			SetFocus(s_aChannels[s_iChannelActive]->hWndSend);
 	}
 	if (s_hMenuSstv) PopulateSstvMenu(s_hMenuSstv);
+	{
+		wmsstv_app_config_t cfg;
+		wmsstv_config_load_w(&cfg, NULL);
+		cfg.default_workspace_sstv = s_bSstvWorkspace ? 1 : 0;
+		wmsstv_config_save_w(&cfg, NULL);
+	}
 }
 
 LRESULT OnCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
@@ -1004,7 +1059,7 @@ LRESULT OnCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 	}
 	case ID_TOOLS_ABOUT:
 	{
-		about_show();
+		wmsstv_show_about_dialog(hWnd, g_hInst);
 		break;
 	}
 //	case ID_SHOWDEVINFO:
@@ -2032,6 +2087,40 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 			sndmodem_kill_autocq(&s_SndModem);
 			if (iMacro != -1)
 				macro_send(trx, iMacro);
+			break;
+		}
+		if (wParam == 99 && s_bGuiCapture) {
+			wchar_t p1[MAX_PATH], p2[MAX_PATH], plog[MAX_PATH];
+			int ok_feed = 0, ok_p1 = 0, ok_p2 = 1;
+			FILE *fp;
+			KillTimer(hWnd, 99);
+			CreateDirectoryW(s_guiCapDir, NULL);
+			if (s_pSstvView) {
+				ok_feed = sstv_view_gui_capture_feed(s_pSstvView, s_guiCapWav);
+			}
+			UpdateWindow(hWnd);
+			Sleep(150);
+			_snwprintf(p1, MAX_PATH - 1, L"%s\\%s", s_guiCapDir,
+				wmsstv_sh_is_force_ce5() ? L"gui_ce5.png" : L"gui_portrait.png");
+			p1[MAX_PATH - 1] = L'\0';
+			ok_p1 = wmsstv_capture_hwnd_to_png_w(hWnd, p1);
+			if (!wmsstv_sh_is_force_ce5() && s_pSstvView) {
+				_snwprintf(p2, MAX_PATH - 1, L"%s\\gui_landscape_480x272.png", s_guiCapDir);
+				p2[MAX_PATH - 1] = L'\0';
+				ok_p2 = sstv_view_capture_size_png_w(s_pSstvView, 480, 272, p2);
+			}
+			_snwprintf(plog, MAX_PATH - 1, L"%s\\%s", s_guiCapDir,
+				wmsstv_sh_is_force_ce5() ? L"gui_ce5.log" : L"gui_gate.log");
+			plog[MAX_PATH - 1] = L'\0';
+			fp = _wfopen(plog, L"w");
+			if (fp) {
+				fprintf(fp, "=== WMSSTV GUI Capture Gate ===\n");
+				fprintf(fp, "ForceCE5=%d AygShell=%d Feed=%d CaptureMain=%d CaptureLand480x272=%d\n",
+					wmsstv_sh_is_force_ce5(), wmsstv_sh_is_aygshell_available() ? 1 : 0, ok_feed, ok_p1, ok_p2);
+				fprintf(fp, "%s\n", (ok_feed && ok_p1 && ok_p2) ? "GUI_GATE_PASS" : "GUI_GATE_FAIL");
+				fclose(fp);
+			}
+			PostMessage(hWnd, WM_CLOSE, 0, 0);
 			break;
 		}
 		if (wParam == 2) {

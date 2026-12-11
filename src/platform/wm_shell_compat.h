@@ -28,6 +28,10 @@ WMSSTV_EXTERN_C_BEGIN
 /* Returns non-zero if aygshell.dll was dynamically loaded at runtime. */
 BOOL  wmsstv_sh_is_aygshell_available(void);
 
+/* Force pure CE5 shell degradation (pretend aygshell.dll is absent; for testing/CE5). */
+void  wmsstv_sh_set_force_ce5(int force);
+int   wmsstv_sh_is_force_ce5(void);
+
 /* Releases cached aygshell.dll module handle on shutdown (optional). */
 void  wmsstv_sh_shutdown(void);
 

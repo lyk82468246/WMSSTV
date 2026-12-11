@@ -116,6 +116,7 @@
 	<References />
 	<Files>
 		<Filter Name="Sources">
+			<File RelativePath="..\..\src\common\ini_config.cpp" />
 			<File RelativePath="..\..\src\platform\wm_shell_compat.cpp" />
 			<File RelativePath="..\..\src\platform\large_alloc.cpp" />
 			<File RelativePath="..\..\src\dsp_hal\cpu_probe.cpp" />

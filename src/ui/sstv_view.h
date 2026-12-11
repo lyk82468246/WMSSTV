@@ -61,6 +61,18 @@ void sstv_view_update_menu_checks(const wmsstv_sstv_view_t *view, HMENU hMenu);
  * or 0 to proceed with normal GUI startup. */
 int  sstv_view_try_cli_smoke(const wchar_t *cmd_line, int *out_exit);
 
+/* Populate SSTV canvas from a WAV file + sample waterfall rows (for --gui-capture). */
+int  sstv_view_gui_capture_feed(wmsstv_sstv_view_t *view, const wchar_t *wav_path);
+
+/* Capture an HWND client/window area via GDI BitBlt and save as PNG. */
+int  wmsstv_capture_hwnd_to_png_w(HWND hWnd, const wchar_t *out_png_path);
+
+/* Resize SSTV view to target w x h (e.g. 480x272), render full layout to PNG (unclipped even on QVGA). */
+int  sstv_view_capture_size_png_w(wmsstv_sstv_view_t *view, int w, int h, const wchar_t *out_png_path);
+
+/* Enhanced WMSSTV v1.0.0 About dialog (version, GPLv2, credits, CPU/DSP, memory). */
+void wmsstv_show_about_dialog(HWND hParent, HINSTANCE hInst);
+
 WMSSTV_EXTERN_C_END
 
 #endif /* WMSSTV_SSTV_VIEW_H */

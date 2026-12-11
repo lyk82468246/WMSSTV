@@ -17,6 +17,7 @@
 #include <math.h>
 
 #include "common/compat_types.h"
+#include "common/ini_config.h"
 #include "platform/large_alloc.h"
 #include "platform/wm_shell_compat.h"
 #include "platform/power_lock.h"
@@ -342,6 +343,45 @@ static int test_m4_dsp_plugins(void)
 	return 0;
 }
 
+static int test_m5_ini_config(void)
+{
+	wmsstv_app_config_t a, b;
+	wchar_t tmp_dir[MAX_PATH], ini_path[MAX_PATH];
+
+	GetTempPathW(MAX_PATH - 40, tmp_dir);
+	_snwprintf(ini_path, MAX_PATH - 1, L"%swmsstv_test_cfg.ini", tmp_dir);
+	ini_path[MAX_PATH - 1] = L'\0';
+	DeleteFileW(ini_path);
+
+	/* 1. Missing file falls back to defaults */
+	BENCH_CHECK(wmsstv_config_load_w(&a, ini_path) == 0, "missing ini returns 0");
+	BENCH_CHECK(a.default_workspace_sstv == 1 && a.sample_rate == 11025 && a.overlay_enabled == 1, "defaults valid");
+
+	/* 2. Save custom config & reload roundtrip */
+	a.default_workspace_sstv = 0;
+	a.keep_backlight = 0;
+	a.auto_save_rx = 0;
+	a.default_mode = 8; /* PD120 */
+	a.sample_rate = 16000;
+	a.manual_slant_ppm = -1250;
+	a.manual_freq_offset_hz = 15;
+	strncpy(a.callsign, "BG7INI", WMSSTV_INI_TEXT_MAX - 1);
+	strncpy(a.subtitle, "GRID OL63", WMSSTV_INI_TEXT_MAX - 1);
+	a.overlay_enabled = 0;
+	a.preferred_backend = 2; /* ARMV5TE */
+	BENCH_CHECK(wmsstv_config_save_w(&a, ini_path) == 1, "save ini");
+
+	BENCH_CHECK(wmsstv_config_load_w(&b, ini_path) == 1, "reload ini");
+	BENCH_CHECK(b.default_workspace_sstv == 0 && b.keep_backlight == 0 && b.auto_save_rx == 0, "general roundtrip");
+	BENCH_CHECK(b.default_mode == 8 && b.sample_rate == 16000 && b.manual_slant_ppm == -1250 && b.manual_freq_offset_hz == 15, "sstv roundtrip");
+	BENCH_CHECK(strcmp(b.callsign, "BG7INI") == 0 && strcmp(b.subtitle, "GRID OL63") == 0 && b.overlay_enabled == 0, "overlay roundtrip");
+	BENCH_CHECK(b.preferred_backend == 2, "dsp backend roundtrip");
+	DeleteFileW(ini_path);
+
+	printf("[PASS] ini_config (defaults fallback + save/load roundtrip)\n");
+	return 0;
+}
+
 int main(int argc, char **argv)
 {
 	const char *export_dir = NULL;
@@ -387,6 +427,9 @@ int main(int argc, char **argv)
 	if (test_m4_dsp_plugins() != 0) {
 		return 8;
 	}
-	printf("\n=== ALL MILESTONE 1 + 2 + 3 + 4 SELF-TESTS PASSED ===\n");
+	if (test_m5_ini_config() != 0) {
+		return 9;
+	}
+	printf("\n=== ALL MILESTONE 1..5 SELF-TESTS PASSED ===\n");
 	return 0;
 }
