@@ -98,6 +98,7 @@ def check_cpp98_redlines():
         os.path.join(ROOT, "src", "audio", "spsc_ringbuf.h"),
         os.path.join(ROOT, "src", "ui", "sstv_*.*"),
         os.path.join(ROOT, "src", "ui", "dsp_dialog.*"),
+        os.path.join(ROOT, "src", "ui", "file_picker.*"),
     ]
     forbidden = [
         (r"#\s*include\s*<(?:cstdint|thread|atomic|chrono|array)>", "C++11 header"),
@@ -117,10 +118,44 @@ def check_cpp98_redlines():
     print("[AUDIT OK] VC++ 9.0 C++98 hygiene across %d core files" % checked)
 
 
+def check_docs():
+    doc_paths = [
+        os.path.join(ROOT, "README.md"),
+        os.path.join(ROOT, "README.en.md"),
+        os.path.join(ROOT, "AGENTS.md"),
+        os.path.join(ROOT, "THIRD_PARTY_NOTICES.md"),
+    ] + sorted(glob.glob(os.path.join(ROOT, "docs", "*.md")))
+    link_count = 0
+    for p in doc_paths:
+        if not os.path.isfile(p):
+            continue
+        rel = os.path.relpath(p, ROOT)
+        try:
+            txt = open(p, "r", encoding="utf-8").read()
+        except UnicodeDecodeError as ex:
+            fail("%s is not valid UTF-8: %s" % (rel, ex))
+            continue
+        # Strip fenced code blocks before checking markdown links
+        stripped = re.sub(r"```.*?```", "", txt, flags=re.S)
+        for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", stripped):
+            target = m.group(1).strip()
+            if not target or target.startswith(("#", "http://", "https://", "mailto:")):
+                continue
+            target_path = target.split("#", 1)[0]
+            if not target_path:
+                continue
+            resolved = os.path.normpath(os.path.join(os.path.dirname(p), target_path))
+            link_count += 1
+            if not os.path.exists(resolved):
+                fail("%s has broken relative link: %s" % (rel, target))
+    print("[AUDIT OK] Docs UTF-8 & relative links (%d files, %d links)" % (len(doc_paths), link_count))
+
+
 if __name__ == "__main__":
     check_vs2008_files()
     check_i18n()
     check_cpp98_redlines()
+    check_docs()
     if ERRORS:
         print("\nAUDIT FAILED (%d issue(s))" % len(ERRORS))
         sys.exit(1)

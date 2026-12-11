@@ -34,8 +34,8 @@
 
 | Platform | Binary / Subsystem | Shell Strategy | Recommended DSP |
 | :--- | :--- | :--- | :--- |
-| **Windows Mobile 6.0 / 6.1 / 6.5** | Unified `ARMV4I` (`/SUBSYSTEM:WINDOWSCE,5.00`) | Dynamic `aygshell.dll` + `HI_RES_AWARE` | `Auto` (ARMv7 / VFPv2 / ARMv5TE / Fixed Q15) |
-| **Windows Mobile 5.0** | Same `ARMV4I` EXE | Dynamic `aygshell.dll` + `HI_RES_AWARE` | `Auto` (ARMv5TE / Fixed Q15) |
+| **Windows Mobile 6.0 / 6.1 / 6.5 (Pro / Standard)** | Unified `ARMV4I` (`/SUBSYSTEM:WINDOWSCE,5.00`) | Dynamic `aygshell.dll` + `HI_RES_AWARE` | `Auto` (ARMv7 / VFPv2 / ARMv5TE / Fixed Q15) |
+| **Windows Mobile 5.0 (Pocket PC & Standard Smartphone)** | Same `ARMV4I` EXE | Dynamic `aygshell.dll` + 131 DPI 2-row keypad UI + built-in file picker | `Auto` (ARMv5TE / Fixed Q15) |
 | **Windows CE 5.0** (e.g. `480×272` PNA) | Same `ARMV4I` EXE | Standard `CommandBar` fallback | `Auto` (ARMv5TE / Fixed Q15) |
 | **Win32 Desktop (`x86`)** | `x86` (`/MT`) | Native Win32 window | `Auto` (`wmsstv_dsp_x86_fp.dll` / Fixed Q15) |
 
@@ -78,5 +78,15 @@ wsl -e sh scripts/build_plugins_cegcc.sh
 
 ## Documentation & License
 
-- [AGENTS.md](AGENTS.md) | [Architecture](docs/ARCHITECTURE.md) | [Release Notes](docs/RELEASE_NOTES_v1.0.md) | [PocketDigi Audit](docs/pocketdigi_audit.md) | [Toolchain Report](docs/toolchain_detected.md)
+In addition to source code, `WMSSTV` maintains reusable engineering guides for Windows Mobile / WinCE native C/C++ development, multi-ISA plugins, and RAPI automation:
+
+- **Docs Index**: [docs/README.md](docs/README.md)
+- **Architecture & Threading**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **WM6 Pro / WM5 Standard / Pure CE5 Platform Guide**: [docs/WM_CE_PLATFORM_GUIDE.md](docs/WM_CE_PLATFORM_GUIDE.md)
+- **Real-Time Audio, Fixed-Point SSTV & Multi-ISA Plugin ABI**: [docs/DSP_AND_PLUGINS.md](docs/DSP_AND_PLUGINS.md)
+- **Building & CAB Packaging**: [docs/BUILDING.md](docs/BUILDING.md)
+- **Testing & RAPI 1 Device Gates**: [docs/TESTING.md](docs/TESTING.md)
+- **Troubleshooting**: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
+- **Localization / i18n Extension Guide**: [docs/I18N_GUIDE.md](docs/I18N_GUIDE.md)
+- **Engineering Contract & Audits**: [AGENTS.md](AGENTS.md) | [docs/pocketdigi_audit.md](docs/pocketdigi_audit.md) | [docs/toolchain_detected.md](docs/toolchain_detected.md) | [docs/RELEASE_NOTES_v1.0.md](docs/RELEASE_NOTES_v1.0.md)
 - Licensed under **GNU GPLv2** (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Credits: Vojtech Bubnik (OK1IAK), Tomi Manninen (OH2BNS), Jonathan Dawson (PicoSSTV), and Sean Barrett (`stb`).

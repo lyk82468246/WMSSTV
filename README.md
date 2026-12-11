@@ -34,8 +34,8 @@
 
 | 目标平台 | 架构 / 子系统 | Shell 兼容 | 推荐后端 |
 | :--- | :--- | :--- | :--- |
-| **Windows Mobile 6.0 / 6.1 / 6.5** | `ARMV4I` (`/SUBSYSTEM:WINDOWSCE,5.00`) | 动态 `aygshell.dll` + `HI_RES_AWARE` | `Auto`（ARMv7 / VFPv2 / ARMv5TE / Fixed Q15） |
-| **Windows Mobile 5.0** | 同单一 `ARMV4I` EXE | 动态 `aygshell.dll` + `HI_RES_AWARE` | `Auto`（ARMv5TE / Fixed Q15） |
+| **Windows Mobile 6.0 / 6.1 / 6.5 (Pro / Standard)** | `ARMV4I` (`/SUBSYSTEM:WINDOWSCE,5.00`) | 动态 `aygshell.dll` + `HI_RES_AWARE` | `Auto`（ARMv7 / VFPv2 / ARMv5TE / Fixed Q15） |
+| **Windows Mobile 5.0 (Pocket PC & Standard 智能手机)** | 同单一 `ARMV4I` EXE | 动态 `aygshell.dll` + 131 DPI 双排按键 + 内置选图器 | `Auto`（ARMv5TE / Fixed Q15） |
 | **Windows CE 5.0**（含 480×272 导航仪） | 同单一 `ARMV4I` EXE | 无 `aygshell.dll` 自动降级 `CommandBar` | `Auto`（ARMv5TE / Fixed Q15） |
 | **Win32 Desktop (x86)** | `x86` (`/MT`) | 原生桌面窗口 | `Auto`（`wmsstv_dsp_x86_fp.dll` / Fixed Q15） |
 
@@ -83,7 +83,21 @@ wsl -e sh scripts/build_plugins_cegcc.sh
 
 ---
 
-## 文档与许可
+## 文档导航与开源许可
 
-- [AGENTS.md](AGENTS.md) | [架构设计](docs/ARCHITECTURE.md) | [发布说明](docs/RELEASE_NOTES_v1.0.md) | [PocketDigi 审计](docs/pocketdigi_audit.md) | [工具链探测](docs/toolchain_detected.md)
+本仓库不仅提供源码，也系统沉淀了复古 Windows Mobile / WinCE 原生开发、多 ISA 插件与自动化验证的完整工程参考文档（欢迎其他 WM/CE 项目直接借鉴）：
+
+| 文档 | 内容摘要 |
+| --- | --- |
+| [docs/README.md](docs/README.md) | 文档总索引与维护规范 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 分层架构、三线程模型、半双工声卡状态机与 32 MB Slot-0 内存契约 |
+| [docs/WM_CE_PLATFORM_GUIDE.md](docs/WM_CE_PLATFORM_GUIDE.md) | **WM6 Pro / WM5 Standard / 纯 CE5 通用开发实战手册**（131 DPI、无 `commdlg.dll` 选图器、原子 INI、无 `CP_UTF8` i18n、电源锁与生命周期） |
+| [docs/DSP_AND_PLUGINS.md](docs/DSP_AND_PLUGINS.md) | 无锁音频引擎、10 模式纯定点 SSTV 算法、MSVC + CeGCC 插件 ABI v3、KB947894 `/QRfpe-` 与 SEH 探针 |
+| [docs/BUILDING.md](docs/BUILDING.md) | VS2008 + WM6 SDK + WSL2 CeGCC 编译、`.res` 刷新、`dumpbin` 门禁与 `cabwiz.exe` 打包 |
+| [docs/TESTING.md](docs/TESTING.md) | 静态审计、宿主机双后端 10+20 回归实验室、32 位 RAPI 1 设备/模拟器门禁与 CLI 参数 |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | 编译、DLL 缓存、Smart Minimize、WM5 Standard、WMDC/RAPI 与电台音频排坑手册 |
+| [docs/I18N_GUIDE.md](docs/I18N_GUIDE.md) | 零重编译新增外部 `.lang` 语言包指南 |
+| [AGENTS.md](AGENTS.md) | 硬性工程契约（VC++ 9.0 / C++98 / 5.00 / Slot-0 / 64 KiB 栈 / VFP `d0-d15`） |
+| [docs/pocketdigi_audit.md](docs/pocketdigi_audit.md) / [docs/toolchain_detected.md](docs/toolchain_detected.md) / [docs/RELEASE_NOTES_v1.0.md](docs/RELEASE_NOTES_v1.0.md) | 上游 PocketDigi 审计、工具链探测与发布说明草稿 |
+
 - 开源协议：**GNU GPLv2**（详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）。致谢 Vojtech Bubnik (OK1IAK)、Tomi Manninen (OH2BNS)、Jonathan Dawson (PicoSSTV) 与 Sean Barrett (`stb`)。
