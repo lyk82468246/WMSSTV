@@ -46,6 +46,7 @@ struct wmsstv_sstv_view_t {
 
 	wmsstv_sstv_session_t *sess;
 	int                    show_tx_preview;
+	int                    is_smartphone;
 	wmsstv_sstv_mode_id_t  selected_mode; /* WMSSTV_MODE_UNKNOWN = Auto VIS */
 
 	HDC                    canvas_dc;
@@ -853,15 +854,28 @@ extern "C" int sstv_view_capture_size_png_w(wmsstv_sstv_view_t *v, int w, int h,
 }
 
 
+static void set_btn_label(HWND hBtn, int is_sph, wchar_t key_ch, wmsstv_str_id_t sid)
+{
+	wchar_t buf[32];
+	if (!hBtn) return;
+	if (is_sph && key_ch) {
+		_snwprintf(buf, 31, L"%c %s", key_ch, wmsstv_tr(sid));
+		buf[31] = L'\0';
+		SetWindowTextW(hBtn, buf);
+	} else {
+		SetWindowTextW(hBtn, wmsstv_tr(sid));
+	}
+}
+
 extern "C" void sstv_view_retranslate(wmsstv_sstv_view_t *v)
 {
 	int cur_sel;
 	if (!v) return;
-	if (v->h_rx)   SetWindowTextW(v->h_rx,   wmsstv_tr(STR_BTN_RX));
-	if (v->h_tx)   SetWindowTextW(v->h_tx,   wmsstv_tr(STR_BTN_TX));
-	if (v->h_stop) SetWindowTextW(v->h_stop, wmsstv_tr(STR_BTN_STOP));
-	if (v->h_load) SetWindowTextW(v->h_load, wmsstv_tr(STR_BTN_LOAD));
-	if (v->h_save) SetWindowTextW(v->h_save, wmsstv_tr(STR_BTN_SAVE));
+	set_btn_label(v->h_rx,   v->is_smartphone, L'1', STR_BTN_RX);
+	set_btn_label(v->h_tx,   v->is_smartphone, L'2', STR_BTN_TX);
+	set_btn_label(v->h_stop, v->is_smartphone, L'3', STR_BTN_STOP);
+	set_btn_label(v->h_load, v->is_smartphone, L'4', STR_BTN_LOAD);
+	set_btn_label(v->h_save, v->is_smartphone, L'5', STR_BTN_SAVE);
 	if (v->h_combo) {
 		cur_sel = (int)SendMessageW(v->h_combo, CB_GETCURSEL, 0, 0);
 		SendMessageW(v->h_combo, CB_DELETESTRING, 0, 0);
@@ -870,6 +884,13 @@ extern "C" void sstv_view_retranslate(wmsstv_sstv_view_t *v)
 	}
 	v->toast_msg[0] = L'\0';
 	if (v->hwnd) InvalidateRect(v->hwnd, NULL, TRUE);
+}
+
+extern "C" void sstv_view_set_smartphone_mode(wmsstv_sstv_view_t *v, int is_smartphone)
+{
+	if (!v) return;
+	v->is_smartphone = is_smartphone ? 1 : 0;
+	sstv_view_retranslate(v);
 }
 
 extern "C" void sstv_view_on_wakeup(wmsstv_sstv_view_t *v)

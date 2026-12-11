@@ -585,6 +585,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	waterfall_create(&s_Waterfall, WS_CHILD | WS_CLIPSIBLINGS | WS_VISIBLE, 0, 0, 240, 100, hWnd, hInstance);
 	sliderpopup_init(&s_SliderPopup);
 	s_pSstvView = sstv_view_create(hWnd, hInstance, sstv_ptt_bridge, NULL);
+	if (s_pSstvView) sstv_view_set_smartphone_mode(s_pSstvView, s_bIsSmartPhone ? 1 : 0);
 	SyncSstvCallsignFromStnInfo();
 
 #ifndef _WIN32_WCE
@@ -934,6 +935,18 @@ extern "C" void RsIdSetModeSubmodeFreq(trx_mode_t nModeNew, int nSubmodeNew, int
 	waterfall_draw_ruler(&s_Waterfall, 0);
 }
 
+static void AppendSstvItem(HMENU hMenu, UINT id, wmsstv_str_id_t sid, wchar_t sph_key)
+{
+	if (s_bIsSmartPhone && sph_key) {
+		wchar_t buf[64];
+		_snwprintf(buf, 63, L"[%c] %s", sph_key, wmsstv_tr(sid));
+		buf[63] = L'\0';
+		AppendMenuW(hMenu, MF_ENABLED | MF_STRING, id, buf);
+	} else {
+		AppendMenuW(hMenu, MF_ENABLED | MF_STRING, id, wmsstv_tr(sid));
+	}
+}
+
 static void PopulateSstvMenu(HMENU hMenu)
 {
 	if (!hMenu) return;
@@ -943,16 +956,16 @@ static void PopulateSstvMenu(HMENU hMenu)
 	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_WORKSPACE_SSTV,     wmsstv_tr(STR_SSTV_WS_SSTV));
 	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_WORKSPACE_DIGI,     wmsstv_tr(STR_SSTV_WS_DIGI));
 	AppendMenuW(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
-	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_START_RX,      wmsstv_tr(STR_SSTV_START_RX));
-	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_START_TX,      wmsstv_tr(STR_SSTV_START_TX));
-	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_STOP,          wmsstv_tr(STR_SSTV_STOP_AUDIO));
-	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_RESYNC,        wmsstv_tr(STR_SSTV_RESYNC));
+	AppendSstvItem(hMenu, ID_SSTV_START_RX,      STR_SSTV_START_RX,      L'1');
+	AppendSstvItem(hMenu, ID_SSTV_START_TX,      STR_SSTV_START_TX,      L'2');
+	AppendSstvItem(hMenu, ID_SSTV_STOP,          STR_SSTV_STOP_AUDIO,    L'3');
+	AppendSstvItem(hMenu, ID_SSTV_RESYNC,        STR_SSTV_RESYNC,        L'0');
 	AppendMenuW(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
-	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_LOAD_IMAGE,    wmsstv_tr(STR_SSTV_LOAD_IMAGE));
-	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_LOAD_TESTCARD, wmsstv_tr(STR_SSTV_LOAD_TESTCARD));
+	AppendSstvItem(hMenu, ID_SSTV_LOAD_IMAGE,    STR_SSTV_LOAD_IMAGE,    L'4');
+	AppendSstvItem(hMenu, ID_SSTV_SAVE_PNG,      STR_SSTV_SAVE_PNG,      L'5');
+	AppendSstvItem(hMenu, ID_SSTV_LOAD_TESTCARD, STR_SSTV_LOAD_TESTCARD, L'6');
+	AppendSstvItem(hMenu, ID_SSTV_OVERLAY_DLG,   STR_SSTV_OVERLAY,       L'7');
 	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_DECODE_WAV,    wmsstv_tr(STR_SSTV_DECODE_WAV));
-	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SAVE_PNG,      wmsstv_tr(STR_SSTV_SAVE_PNG));
-	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OVERLAY_DLG,   wmsstv_tr(STR_SSTV_OVERLAY));
 	AppendMenuW(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
 	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_AUTO,    wmsstv_tr(STR_SSTV_SLANT_AUTO));
 	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_MINUS,   wmsstv_tr(STR_SSTV_SLANT_MINUS));

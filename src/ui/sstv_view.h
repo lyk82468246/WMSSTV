@@ -56,6 +56,7 @@ void sstv_view_sync_callsign_from_stninfo(wmsstv_sstv_view_t *view, const wchar_
 int  sstv_view_handle_command(wmsstv_sstv_view_t *view, int cmd_id);
 void sstv_view_update_menu_checks(const wmsstv_sstv_view_t *view, HMENU hMenu);
 void sstv_view_retranslate(wmsstv_sstv_view_t *view);
+void sstv_view_set_smartphone_mode(wmsstv_sstv_view_t *view, int is_smartphone);
 int  sstv_view_pretranslate_msg(wmsstv_sstv_view_t *view, MSG *msg);
 
 /* Optional CLI headless smoke entrypoints:
