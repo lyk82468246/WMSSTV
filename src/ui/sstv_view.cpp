@@ -184,14 +184,44 @@ static void layout_controls(wmsstv_sstv_view_t *v)
 	}
 
 	wf_h = h / 6;
-	if (wf_h < scale_dpi(38, v->dpi)) wf_h = scale_dpi(38, v->dpi);
+	if (wf_h < scale_dpi(36, v->dpi)) wf_h = scale_dpi(36, v->dpi);
 	if (wf_h > scale_dpi(72, v->dpi)) wf_h = scale_dpi(72, v->dpi);
-	st_h = scale_dpi(18, v->dpi);
+	if (wf_h > h / 4) wf_h = h / 4;
+	st_h = scale_dpi(16, v->dpi);
+	if (h < 280 && st_h > 17) st_h = 17;
 
 	v->rc_wf.left = 0; v->rc_wf.top = 0; v->rc_wf.right = w; v->rc_wf.bottom = wf_h;
+
+	if (w < scale_dpi(260, v->dpi)) {
+		/* Compact 2-row control bar for 176x220 / 240x320 / 131-DPI WM5/WM6 Smartphone & QVGA */
+		int row_h = ctrl_h;
+		int y2, y1, avail = w - pad * 2, bw1, bw3;
+		if (h < 280 && row_h > 22) row_h = 22;
+		y2 = h - row_h - pad;
+		y1 = y2 - row_h - pad;
+		v->rc_status.left = pad; v->rc_status.top = y1 - st_h - pad;
+		v->rc_status.right = w - pad; v->rc_status.bottom = y1 - pad;
+		v->rc_canvas.left = 0; v->rc_canvas.top = wf_h;
+		v->rc_canvas.right = w; v->rc_canvas.bottom = v->rc_status.top;
+
+		combo_w = (avail * 48) / 100;
+		bw1 = (avail - combo_w - pad * 2) / 2;
+		x = pad;
+		MoveWindow(v->h_combo, x, y1, combo_w, scale_dpi(140, v->dpi), TRUE); x += combo_w + pad;
+		MoveWindow(v->h_rx,    x, y1, bw1, row_h, TRUE); x += bw1 + pad;
+		MoveWindow(v->h_tx,    x, y1, w - x - pad, row_h, TRUE);
+
+		bw3 = (avail - pad * 2) / 3;
+		x = pad;
+		MoveWindow(v->h_stop,  x, y2, bw3, row_h, TRUE); x += bw3 + pad;
+		MoveWindow(v->h_load,  x, y2, bw3, row_h, TRUE); x += bw3 + pad;
+		MoveWindow(v->h_save,  x, y2, w - x - pad, row_h, TRUE);
+		return;
+	}
+
 	y_ctrl = h - ctrl_h - pad;
-	v->rc_status.left = 0; v->rc_status.top = y_ctrl - st_h - pad;
-	v->rc_status.right = w; v->rc_status.bottom = y_ctrl - pad;
+	v->rc_status.left = pad; v->rc_status.top = y_ctrl - st_h - pad;
+	v->rc_status.right = w - pad; v->rc_status.bottom = y_ctrl - pad;
 	v->rc_canvas.left = 0; v->rc_canvas.top = wf_h;
 	v->rc_canvas.right = w; v->rc_canvas.bottom = v->rc_status.top;
 
@@ -620,7 +650,12 @@ extern "C" wmsstv_sstv_view_t *sstv_view_create(HWND hParent, HINSTANCE hInst, w
 	if (dc) ReleaseDC(hParent, dc);
 
 	memset(&lf, 0, sizeof(lf));
-	lf.lfHeight = -scale_dpi(11, v->dpi);
+	{
+		int fpx = scale_dpi(11, v->dpi);
+		int scr_w = GetSystemMetrics(SM_CXSCREEN);
+		if (scr_w > 0 && scr_w <= 240 && fpx > 12) fpx = 12;
+		lf.lfHeight = -fpx;
+	}
 	lf.lfWeight = FW_NORMAL;
 	lf.lfCharSet = DEFAULT_CHARSET;
 	wcsncpy(lf.lfFaceName, L"Tahoma", LF_FACESIZE - 1);
@@ -858,4 +893,48 @@ extern "C" void sstv_view_on_hibernate(wmsstv_sstv_view_t *v)
 	if (sn.state == WMSSTV_SESS_IDLE) {
 		wmsstv_sstv_session_stop(v->sess);
 	}
+}
+
+extern "C" int sstv_view_pretranslate_msg(wmsstv_sstv_view_t *v, MSG *msg)
+{
+	HWND ctrls[6];
+	int i, cur = -1;
+	if (!v || !v->hwnd || !msg || !IsWindowVisible(v->hwnd)) return 0;
+
+	ctrls[0] = v->h_combo; ctrls[1] = v->h_rx; ctrls[2] = v->h_tx;
+	ctrls[3] = v->h_stop;  ctrls[4] = v->h_load; ctrls[5] = v->h_save;
+
+	if (msg->message == WM_KEYDOWN) {
+		WPARAM vk = msg->wParam;
+		/* Smartphone one-handed numeric keypad shortcuts */
+		if (vk == '1') { sstv_view_handle_command(v, ID_SSTV_START_RX); return 1; }
+		if (vk == '2') { sstv_view_handle_command(v, ID_SSTV_START_TX); return 1; }
+		if (vk == '3') { sstv_view_handle_command(v, ID_SSTV_STOP); return 1; }
+		if (vk == '4') { sstv_view_handle_command(v, ID_SSTV_LOAD_IMAGE); return 1; }
+		if (vk == '5') { sstv_view_handle_command(v, ID_SSTV_SAVE_PNG); return 1; }
+		if (vk == '6') { sstv_view_handle_command(v, ID_SSTV_LOAD_TESTCARD); return 1; }
+		if (vk == '7') { sstv_view_handle_command(v, ID_SSTV_OVERLAY_DLG); return 1; }
+		if (vk == '0') { sstv_view_handle_command(v, ID_SSTV_RESYNC); return 1; }
+
+		for (i = 0; i < 6; ++i) {
+			if (GetFocus() == ctrls[i]) { cur = i; break; }
+		}
+		if (vk == VK_LEFT || vk == VK_RIGHT || vk == VK_UP || vk == VK_DOWN) {
+			/* Let combo box use UP/DOWN when dropped down */
+			if (cur == 0 && SendMessageW(v->h_combo, CB_GETDROPPEDSTATE, 0, 0) &&
+			    (vk == VK_UP || vk == VK_DOWN)) {
+				return 0;
+			}
+			if (cur < 0) cur = 0;
+			else if (vk == VK_RIGHT || vk == VK_DOWN) cur = (cur + 1) % 6;
+			else cur = (cur + 5) % 6;
+			if (ctrls[cur]) SetFocus(ctrls[cur]);
+			return 1;
+		}
+		if (vk == VK_RETURN && cur > 0 && ctrls[cur]) {
+			SendMessageW(ctrls[cur], BM_CLICK, 0, 0);
+			return 1;
+		}
+	}
+	return IsDialogMessageW(v->hwnd, msg) ? 1 : 0;
 }

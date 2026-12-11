@@ -77,6 +77,7 @@ static BOOL                s_bSstvWorkspace = TRUE;
 static HANDLE              s_hSingleMutex = NULL;
 static HMENU               s_hMenuSstv = 0;
 static HMENU               s_hMenuLang = 0;
+static void                PopulateSstvMenu(HMENU hMenu);
 static BOOL                s_bGuiCapture = FALSE;
 static wchar_t             s_guiCapWav[MAX_PATH] = { 0 };
 static wchar_t             s_guiCapDir[MAX_PATH] = { 0 };
@@ -652,7 +653,7 @@ extern "C" void UpdateMenuChannels()
 	// Remove all items
 
 	if (s_bIsSmartPhone) {
-		// Do not delete the two first items, which are Tools and CAT menus.
+		/* Detach persistent Tools & CAT submenus before deleting remaining items. */
 		for (i = 0; i < 2; ++ i)
 			RemoveMenu(s_hMenuChannels, 0, MF_BYPOSITION);
 	}
@@ -669,11 +670,14 @@ extern "C" void UpdateMenuChannels()
 		hMenuModem = hMenuChannels;
 
 	if (s_bIsSmartPhone) {
+		HMENU hMenuSstvSph = CreatePopupMenu();
+		PopulateSstvMenu(hMenuSstvSph);
 		hMenuChannels = CreatePopupMenu();
-		AppendMenu(s_hMenuChannels, MF_ENABLED | MF_STRING | MF_POPUP,  (UINT_PTR)s_hMenuTools,  _T("Tools"));
-		AppendMenu(s_hMenuChannels, MF_ENABLED | MF_STRING | MF_POPUP,  (UINT_PTR)s_hMenuCAT,	 _T("CAT"));
-		AppendMenu(s_hMenuChannels, MF_ENABLED | MF_STRING | MF_POPUP,  (UINT_PTR)hMenuChannels, _T("Channels"));
-		AppendMenu(s_hMenuChannels, MF_ENABLED   | MF_SEPARATOR, 0, 0);
+		AppendMenuW(s_hMenuChannels, MF_ENABLED | MF_STRING | MF_POPUP, (UINT_PTR)s_hMenuTools,  wmsstv_tr(STR_MENU_TOOLS_SHORT));
+		AppendMenuW(s_hMenuChannels, MF_ENABLED | MF_STRING | MF_POPUP, (UINT_PTR)s_hMenuCAT,    L"CAT");
+		AppendMenuW(s_hMenuChannels, MF_ENABLED | MF_STRING | MF_POPUP, (UINT_PTR)hMenuSstvSph,  L"SSTV");
+		AppendMenuW(s_hMenuChannels, MF_ENABLED | MF_STRING | MF_POPUP, (UINT_PTR)hMenuChannels, wmsstv_tr(STR_MENU_CHANNELS_SHORT));
+		AppendMenuW(s_hMenuChannels, MF_ENABLED | MF_SEPARATOR, 0, 0);
 	}
 
 	for (i = 0; i < CHANNELS_MAX; ++ i)
@@ -1806,20 +1810,24 @@ static void CreateMainMenuBar(HWND hWnd, TBBUTTON *aButtons, int nButtons)
 	tbButton.iString   = (int)_T("Channels");
 	CommandBar_InsertButton(s_hWndCommandBar, 2, &tbButton);
 */
-	if (!s_bIsSmartPhone && s_hWndCommandBar) {
+	if (s_hWndCommandBar) {
 		HMENU hTop = CommandBar_GetMenu(s_hWndCommandBar, 0);
 		if (hTop) {
-			static const wmsstv_str_id_t top_ids[4] = {
+			static const wmsstv_str_id_t ppc_ids[4] = {
 				STR_MENU_TOOLS_SHORT, STR_MENU_CHANNELS_SHORT, STR_MENU_MODEM_SHORT, STR_MENU_MACROS_SHORT
 			};
-			int ti;
-			for (ti = 0; ti < 4; ++ti) {
+			static const wmsstv_str_id_t sph_ids[2] = {
+				STR_MENU_TOOLS_SHORT, STR_MENU_MACROS_SHORT
+			};
+			const wmsstv_str_id_t *ids = s_bIsSmartPhone ? sph_ids : ppc_ids;
+			int cnt = s_bIsSmartPhone ? 2 : 4, ti;
+			for (ti = 0; ti < cnt; ++ti) {
 				MENUITEMINFOW mii;
 				memset(&mii, 0, sizeof(mii));
 				mii.cbSize = sizeof(mii);
 				mii.fMask = MIIM_TYPE;
 				mii.fType = MFT_STRING;
-				mii.dwTypeData = (LPWSTR)wmsstv_tr(top_ids[ti]);
+				mii.dwTypeData = (LPWSTR)wmsstv_tr(ids[ti]);
 				SetMenuItemInfoW(hTop, ti, TRUE, &mii);
 			}
 			CommandBar_DrawMenuBar(s_hWndCommandBar, 0);
@@ -1830,14 +1838,21 @@ static void CreateMainMenuBar(HWND hWnd, TBBUTTON *aButtons, int nButtons)
 			memset(&tbi, 0, sizeof(tbi));
 			tbi.cbSize = sizeof(tbi);
 			tbi.dwMask = TBIF_TEXT;
-			tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_TOOLS_SHORT);
-			SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM2, (LPARAM)&tbi);
-			tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_CHANNELS_SHORT);
-			SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM3, (LPARAM)&tbi);
-			tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_MODEM_SHORT);
-			SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM6, (LPARAM)&tbi);
-			tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_MACROS_SHORT);
-			SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM4, (LPARAM)&tbi);
+			if (s_bIsSmartPhone) {
+				tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_TOOLS_SHORT);
+				SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM3, (LPARAM)&tbi);
+				tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_MACROS_SHORT);
+				SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM4, (LPARAM)&tbi);
+			} else {
+				tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_TOOLS_SHORT);
+				SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM2, (LPARAM)&tbi);
+				tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_CHANNELS_SHORT);
+				SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM3, (LPARAM)&tbi);
+				tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_MODEM_SHORT);
+				SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM6, (LPARAM)&tbi);
+				tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_MACROS_SHORT);
+				SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM4, (LPARAM)&tbi);
+			}
 		}
 #endif
 	}
@@ -2257,6 +2272,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 extern "C" BOOL main_pretranslate_message(MSG *msg)
 {
+	if (s_bSstvWorkspace && s_pSstvView != NULL) {
+		if (sstv_view_pretranslate_msg(s_pSstvView, msg))
+			return TRUE;
+	}
 /*
 	static int nLagMsgCounter = 0;
 	if (++ nLagMsgCounter == 10) {

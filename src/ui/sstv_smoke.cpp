@@ -98,6 +98,11 @@ extern "C" int sstv_show_overlay_modal(HWND hParent, HINSTANCE hInst, wmsstv_ove
 	RegisterClassW(&wc);
 
 	w = ov_sc(228, dpi); h = ov_sc(178, dpi);
+	{
+		int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
+		if (sw > 40 && w > sw - 8) w = sw - 8;
+		if (sh > 60 && h > sh - 32) h = sh - 32;
+	}
 	if (hParent && GetWindowRect(hParent, &prc)) {
 		x = prc.left + ((prc.right - prc.left) - w) / 2;
 		y = prc.top + ((prc.bottom - prc.top) - h) / 2;
@@ -123,23 +128,37 @@ extern "C" int sstv_show_overlay_modal(HWND hParent, HINSTANCE hInst, wmsstv_ove
 	for (k = 0; k < WMSSTV_OVERLAY_MAX_TEXT - 1 && cfg->subtitle[k]; ++k) wsub[k] = (wchar_t)cfg->subtitle[k];
 	wsub[k] = L'\0';
 
-	ctrls[0] = CreateWindowW(L"STATIC", wmsstv_tr(STR_OV_CALLSIGN), WS_CHILD | WS_VISIBLE,
-		ov_sc(10, dpi), ov_sc(10, dpi), ov_sc(62, dpi), ov_sc(18, dpi), hDlg, NULL, hInst, NULL);
-	st.h_call = CreateWindowW(L"EDIT", wcall, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL,
-		ov_sc(76, dpi), ov_sc(8, dpi), ov_sc(136, dpi), ov_sc(22, dpi), hDlg, (HMENU)IDC_OV_CALL, hInst, NULL);
-	ctrls[1] = CreateWindowW(L"STATIC", wmsstv_tr(STR_OV_SUBTITLE), WS_CHILD | WS_VISIBLE,
-		ov_sc(10, dpi), ov_sc(38, dpi), ov_sc(62, dpi), ov_sc(18, dpi), hDlg, NULL, hInst, NULL);
-	st.h_sub = CreateWindowW(L"EDIT", wsub, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL,
-		ov_sc(76, dpi), ov_sc(36, dpi), ov_sc(136, dpi), ov_sc(22, dpi), hDlg, (HMENU)IDC_OV_SUB, hInst, NULL);
-	st.h_en = CreateWindowW(L"BUTTON", wmsstv_tr(STR_OV_ENABLE), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX,
-		ov_sc(10, dpi), ov_sc(66, dpi), ov_sc(196, dpi), ov_sc(20, dpi), hDlg, (HMENU)IDC_OV_EN, hInst, NULL);
-	st.h_banner = CreateWindowW(L"BUTTON", wmsstv_tr(STR_OV_BANNER), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX,
-		ov_sc(10, dpi), ov_sc(88, dpi), ov_sc(196, dpi), ov_sc(20, dpi), hDlg, (HMENU)IDC_OV_BANNER, hInst, NULL);
-	ctrls[2] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_OK), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
-		ov_sc(32, dpi), ov_sc(118, dpi), ov_sc(72, dpi), ov_sc(24, dpi), hDlg, (HMENU)IDC_OV_OK, hInst, NULL);
-	ctrls[3] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_CANCEL), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
-		ov_sc(116, dpi), ov_sc(118, dpi), ov_sc(72, dpi), ov_sc(24, dpi), hDlg, (HMENU)IDC_OV_CANCEL, hInst, NULL);
-	ctrls[4] = st.h_call; ctrls[5] = st.h_sub; ctrls[6] = st.h_en; ctrls[7] = st.h_banner;
+	{
+		RECT crc;
+		int pad = ov_sc(6, dpi), cw, lbl_w, ed_w, row_h = ov_sc(20, dpi), cy = pad, bw;
+		GetClientRect(hDlg, &crc);
+		cw = crc.right - pad * 2;
+		if (cw < 100) cw = 100;
+		lbl_w = (cw * 30) / 100;
+		ed_w = cw - lbl_w - pad;
+		bw = (cw - pad) / 2;
+		ctrls[0] = CreateWindowW(L"STATIC", wmsstv_tr(STR_OV_CALLSIGN), WS_CHILD | WS_VISIBLE,
+			pad, cy + 2, lbl_w, row_h, hDlg, NULL, hInst, NULL);
+		st.h_call = CreateWindowW(L"EDIT", wcall, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL,
+			pad + lbl_w + pad, cy, ed_w, row_h, hDlg, (HMENU)IDC_OV_CALL, hInst, NULL);
+		cy += row_h + pad;
+		ctrls[1] = CreateWindowW(L"STATIC", wmsstv_tr(STR_OV_SUBTITLE), WS_CHILD | WS_VISIBLE,
+			pad, cy + 2, lbl_w, row_h, hDlg, NULL, hInst, NULL);
+		st.h_sub = CreateWindowW(L"EDIT", wsub, WS_CHILD | WS_VISIBLE | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL,
+			pad + lbl_w + pad, cy, ed_w, row_h, hDlg, (HMENU)IDC_OV_SUB, hInst, NULL);
+		cy += row_h + pad;
+		st.h_en = CreateWindowW(L"BUTTON", wmsstv_tr(STR_OV_ENABLE), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX,
+			pad, cy, cw, row_h, hDlg, (HMENU)IDC_OV_EN, hInst, NULL);
+		cy += row_h + 2;
+		st.h_banner = CreateWindowW(L"BUTTON", wmsstv_tr(STR_OV_BANNER), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX,
+			pad, cy, cw, row_h, hDlg, (HMENU)IDC_OV_BANNER, hInst, NULL);
+		cy += row_h + pad;
+		ctrls[2] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_OK), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
+			pad, cy, bw, row_h + 2, hDlg, (HMENU)IDC_OV_OK, hInst, NULL);
+		ctrls[3] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_CANCEL), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+			pad + bw + pad, cy, cw - bw - pad, row_h + 2, hDlg, (HMENU)IDC_OV_CANCEL, hInst, NULL);
+		ctrls[4] = st.h_call; ctrls[5] = st.h_sub; ctrls[6] = st.h_en; ctrls[7] = st.h_banner;
+	}
 	if (hfont) for (i = 0; i < 8; ++i) SendMessage(ctrls[i], WM_SETFONT, (WPARAM)hfont, FALSE);
 
 	SendMessage(st.h_en, BM_SETCHECK, cfg->enabled ? BST_CHECKED : BST_UNCHECKED, 0);

@@ -30,6 +30,7 @@ public static class WmsstvCabRapi {
     [DllImport("rapi.dll", CharSet = CharSet.Unicode)] public static extern bool CeRemoveDirectory(string path);
     [DllImport("rapi.dll", CharSet = CharSet.Unicode)] public static extern bool CeDeleteFile(string path);
     [DllImport("rapi.dll", CharSet = CharSet.Unicode)] public static extern uint CeGetFileAttributes(string path);
+    [DllImport("rapi.dll", CharSet = CharSet.Unicode)] public static extern uint CeGetSpecialFolderPath(int nFolder, uint nBufLen, System.Text.StringBuilder lpBuf);
     [DllImport("rapi.dll", CharSet = CharSet.Unicode)] public static extern IntPtr CeCreateFile(string name, uint access, uint share, IntPtr sa, uint disp, uint flags, IntPtr tmpl);
     [DllImport("rapi.dll")] public static extern bool CeWriteFile(IntPtr h, byte[] buf, uint len, out uint written, IntPtr ovl);
     [DllImport("rapi.dll")] public static extern bool CeReadFile(IntPtr h, byte[] buf, uint len, out uint read, IntPtr ovl);
@@ -86,6 +87,12 @@ $rDir  = "\Temp\WMSSTV-cab-$stamp"
 $rCab  = "$rDir\WMSSTV_${Version}_ARMV4I.cab"
 $rWav  = "$rDir\cab_tx.wav"
 $rLog  = "$rDir\cab_tx.log"
+$sbProg = New-Object System.Text.StringBuilder 260
+$progLen = [WmsstvCabRapi]::CeGetSpecialFolderPath(0x0002, 260, $sbProg)
+if ($progLen -eq 0) {
+    $progLen = [WmsstvCabRapi]::CeGetSpecialFolderPath(0x000B, 260, $sbProg) # Smartphone Start Menu
+}
+$progDir = if ($progLen -gt 0) { $sbProg.ToString().TrimEnd('\') } else { "\Windows\Start Menu\Programs" }
 $expected = @(
     "\Program Files\WMSSTV\WMSSTV.exe",
     "\Program Files\WMSSTV\wmsstv_dsp_armv5te.dll",
@@ -93,7 +100,7 @@ $expected = @(
     "\Program Files\WMSSTV\wmsstv_dsp_armv7.dll",
     "\Program Files\WMSSTV\LICENSE.txt",
     "\Program Files\WMSSTV\THIRD_PARTY_NOTICES.txt",
-    "\Windows\Start Menu\Programs\WMSSTV.lnk"
+    "$progDir\WMSSTV.lnk"
 )
 
 try {

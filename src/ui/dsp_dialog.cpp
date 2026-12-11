@@ -151,6 +151,11 @@ extern "C" void wmsstv_show_dsp_dialog(HWND hParent, HINSTANCE hInst)
 	RegisterClassW(&wc);
 
 	w = sc_dpi(234, dpi); h = sc_dpi(246, dpi); pad = sc_dpi(6, dpi);
+	{
+		int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
+		if (sw > 40 && w > sw - 8) w = sw - 8;
+		if (sh > 60 && h > sh - 32) h = sh - 32;
+	}
 	if (hParent && GetWindowRect(hParent, &prc)) {
 		x = prc.left + ((prc.right - prc.left) - w) / 2;
 		y = prc.top + ((prc.bottom - prc.top) - h) / 2;
