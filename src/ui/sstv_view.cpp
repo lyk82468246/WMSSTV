@@ -6,6 +6,7 @@
  */
 
 #include "sstv_view.h"
+#include "file_picker.h"
 #include "../common/i18n.h"
 #include "../common/ini_config.h"
 #include "../modems/sstv/sstv_modes.h"
@@ -381,14 +382,23 @@ static void build_filter_w(wchar_t *dst, size_t cap, const wchar_t *lbl1, const 
 	dst[n] = L'\0';
 }
 
-static int pick_open_file_w(HWND hOwner, const wchar_t *filter, const wchar_t *title, wchar_t *out_path, DWORD max_chars)
+static int pick_open_file_w(wmsstv_sstv_view_t *v, const wchar_t *filter, const wchar_t *exts, const wchar_t *title, wchar_t *out_path, DWORD max_chars)
 {
 	OPENFILENAMEW ofn;
-	if (!out_path || max_chars < 4) return 0;
+	if (!v || !out_path || max_chars < 4) return 0;
 	out_path[0] = L'\0';
+#ifdef _WIN32_WCE
+	/* WM5/WM6 Standard (Smartphone) and stripped CE5 lack \Windows\commdlg.dll;
+	 * use our built-in D-Pad/touch file browser directly. */
+	if (v->is_smartphone || GetFileAttributesW(L"\\Windows\\commdlg.dll") == 0xFFFFFFFFUL) {
+		return wmsstv_pick_file_builtin_w(v->hwnd, v->hinst, title, exts, out_path, max_chars);
+	}
+#else
+	(void)exts;
+#endif
 	memset(&ofn, 0, sizeof(ofn));
 	ofn.lStructSize = sizeof(ofn);
-	ofn.hwndOwner = hOwner;
+	ofn.hwndOwner = v->hwnd;
 	ofn.lpstrFilter = filter;
 	ofn.lpstrFile = out_path;
 	ofn.nMaxFile = max_chars;
@@ -467,7 +477,7 @@ extern "C" int sstv_view_handle_command(wmsstv_sstv_view_t *v, int cmd_id)
 	case ID_SSTV_LOAD_IMAGE: {
 		wchar_t flt[192];
 		build_filter_w(flt, 192, wmsstv_tr(STR_FILTER_IMAGES), L"*.jpg;*.jpeg;*.png;*.bmp", wmsstv_tr(STR_FILTER_ALL));
-		if (pick_open_file_w(v->hwnd, flt, wmsstv_tr(STR_DLG_PICK_IMG), path, MAX_PATH)) {
+		if (pick_open_file_w(v, flt, L"jpg;jpeg;png;bmp", wmsstv_tr(STR_DLG_PICK_IMG), path, MAX_PATH)) {
 			if (wmsstv_sstv_session_load_tx_image_w(v->sess, path, active_tx_mode(v))) {
 				v->show_tx_preview = 1;
 				refresh_canvas_from_session(v);
@@ -496,7 +506,7 @@ extern "C" int sstv_view_handle_command(wmsstv_sstv_view_t *v, int cmd_id)
 	case ID_SSTV_DECODE_WAV: {
 		wchar_t flt[192];
 		build_filter_w(flt, 192, wmsstv_tr(STR_FILTER_WAV), L"*.wav", wmsstv_tr(STR_FILTER_ALL));
-		if (pick_open_file_w(v->hwnd, flt, wmsstv_tr(STR_DLG_PICK_WAV), path, MAX_PATH)) {
+		if (pick_open_file_w(v, flt, L"wav", wmsstv_tr(STR_DLG_PICK_WAV), path, MAX_PATH)) {
 			v->show_tx_preview = 0;
 			wmsstv_sstv_session_set_forced_mode(v->sess, v->selected_mode);
 			if (wmsstv_sstv_session_decode_wav_w(v->sess, path)) {
@@ -927,15 +937,15 @@ extern "C" int sstv_view_pretranslate_msg(wmsstv_sstv_view_t *v, MSG *msg)
 
 	if (msg->message == WM_KEYDOWN) {
 		WPARAM vk = msg->wParam;
-		/* Smartphone one-handed numeric keypad shortcuts */
-		if (vk == '1') { sstv_view_handle_command(v, ID_SSTV_START_RX); return 1; }
-		if (vk == '2') { sstv_view_handle_command(v, ID_SSTV_START_TX); return 1; }
-		if (vk == '3') { sstv_view_handle_command(v, ID_SSTV_STOP); return 1; }
-		if (vk == '4') { sstv_view_handle_command(v, ID_SSTV_LOAD_IMAGE); return 1; }
-		if (vk == '5') { sstv_view_handle_command(v, ID_SSTV_SAVE_PNG); return 1; }
-		if (vk == '6') { sstv_view_handle_command(v, ID_SSTV_LOAD_TESTCARD); return 1; }
-		if (vk == '7') { sstv_view_handle_command(v, ID_SSTV_OVERLAY_DLG); return 1; }
-		if (vk == '0') { sstv_view_handle_command(v, ID_SSTV_RESYNC); return 1; }
+		/* Smartphone one-handed numeric keypad shortcuts (accept both '0'..'7' and VK_NUMPAD0..7) */
+		if (vk == '1' || vk == VK_NUMPAD1) { sstv_view_handle_command(v, ID_SSTV_START_RX); return 1; }
+		if (vk == '2' || vk == VK_NUMPAD2) { sstv_view_handle_command(v, ID_SSTV_START_TX); return 1; }
+		if (vk == '3' || vk == VK_NUMPAD3) { sstv_view_handle_command(v, ID_SSTV_STOP); return 1; }
+		if (vk == '4' || vk == VK_NUMPAD4) { sstv_view_handle_command(v, ID_SSTV_LOAD_IMAGE); return 1; }
+		if (vk == '5' || vk == VK_NUMPAD5) { sstv_view_handle_command(v, ID_SSTV_SAVE_PNG); return 1; }
+		if (vk == '6' || vk == VK_NUMPAD6) { sstv_view_handle_command(v, ID_SSTV_LOAD_TESTCARD); return 1; }
+		if (vk == '7' || vk == VK_NUMPAD7) { sstv_view_handle_command(v, ID_SSTV_OVERLAY_DLG); return 1; }
+		if (vk == '0' || vk == VK_NUMPAD0) { sstv_view_handle_command(v, ID_SSTV_RESYNC); return 1; }
 
 		for (i = 0; i < 6; ++i) {
 			if (GetFocus() == ctrls[i]) { cur = i; break; }

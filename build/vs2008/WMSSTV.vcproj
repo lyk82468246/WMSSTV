@@ -312,6 +312,8 @@
 			<File RelativePath="..\..\src\ui\sstv_smoke.cpp" />
 			<File RelativePath="..\..\src\ui\dsp_dialog.h" />
 			<File RelativePath="..\..\src\ui\dsp_dialog.cpp" />
+			<File RelativePath="..\..\src\ui\file_picker.h" />
+			<File RelativePath="..\..\src\ui\file_picker.cpp" />
 			<File RelativePath="..\..\src\ui\waterfall.c" />
 			<File RelativePath="..\..\src\ui\PocketDigiWin32.cpp">
 				<FileConfiguration Name="Debug|Windows Mobile 6 Professional SDK (ARMV4I)" ExcludedFromBuild="true">
