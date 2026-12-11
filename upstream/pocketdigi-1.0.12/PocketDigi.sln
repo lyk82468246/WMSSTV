@@ -1,0 +1,26 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 10.00
+# Visual C++ Express 2008
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PocketDigiWin32", "PocketDigi\PocketDigiWin32.vcproj", "{A47CDB57-695F-44F0-B424-9F01B470A72C}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "dxccdb", "dxccdb\dxccdb.vcproj", "{BC8DC014-9D2A-4F08-8C78-A41CC9415B3C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A47CDB57-695F-44F0-B424-9F01B470A72C}.Debug|Win32.ActiveCfg = Debug|Win32
+		{A47CDB57-695F-44F0-B424-9F01B470A72C}.Debug|Win32.Build.0 = Debug|Win32
+		{A47CDB57-695F-44F0-B424-9F01B470A72C}.Release|Win32.ActiveCfg = Release|Win32
+		{A47CDB57-695F-44F0-B424-9F01B470A72C}.Release|Win32.Build.0 = Release|Win32
+		{BC8DC014-9D2A-4F08-8C78-A41CC9415B3C}.Debug|Win32.ActiveCfg = Debug|Win32
+		{BC8DC014-9D2A-4F08-8C78-A41CC9415B3C}.Debug|Win32.Build.0 = Debug|Win32
+		{BC8DC014-9D2A-4F08-8C78-A41CC9415B3C}.Release|Win32.ActiveCfg = Release|Win32
+		{BC8DC014-9D2A-4F08-8C78-A41CC9415B3C}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

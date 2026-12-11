@@ -1,0 +1,894 @@
+DXCCPrefix	DXCCSearch	DXCCMap	DXCCSort	CountryCode	PrefixList	DXCCName	Location	Continent	CQZone	ITUZone	IOTA	TimeZone	Latitude	Longitude	StartDate	EndDate
+1A	1A	1A	1	246	1A 	Sov Military Order Of Malta	Sovereign Military Order Of Malta	EU	15	28		-1	42	12		
+1M			1	178	~1M	Minerva Reef	Minerva Reef	OC	32	62						7/15/1972
+1S	1S	1S	1	247	1S,9M0,DX0	Spratly Is	Spratly Island	AS	26	50	AS-051	-8	7	114		
+2			1	23	~2	Blenheim Reef	Blenheim Reef	AF	39	41					5/4/1967	6/30/1975
+3			1	93	~3	Geyser Reef	Geyser Reef	AF	39	53					5/4/1967	2/28/1978
+3A	3A	3A	1	260	3A	Monaco	Monaco	EU	14	27		-1	44	7		
+3B6	3B6	3B6	1	4	3B6	Agalega & St Brandon	Agalega Islands	AF	39	53	AF-001	-4	-17	60		
+3B6	3B6	3B6	1	4	3B7	Agalega & St Brandon	St. Brandon Islands	AF	39	53	AF-015	-4	-17	60		
+3B8	3B8	3B8	1	165	3B8,3B	Mauritius Is	Mauritius Island	AF	39	53	AF-049	-4	-20	58		
+3B9	3B9	3B9	1	207	3B9	Rodriguez Is	Rodriguez Island	AF	39	53	AF-017	-4	-20	63		
+3C	3C	3C	1	49	3C	Equatorial Guinea	Equatorial Guinea	AF	36	47		-1	2	10		
+3C0	3C0	3C0	1	195	3C0	Annobon	Annobon Island	AF	36	52	AF-039	-1	4	9		
+3D2-C	3D2	3D2-F	1	489	3D2-C	Conway Reef	Conway Reef	OC	32	56	OC-112	-12	-17	178		
+3D2-F	3D2	3D2-F	1	176	3DV,3DW,3DX,3D2-F	Fiji	Fiji Islands	OC	32	56		-12	-17	178		
+3D2-F	3D2	3D2-F	2	176	3DY,3DZ,3D2,3DQ,3DR,3DS,3DT,3DU	Fiji	Fiji Islands	OC	32	56		-12	-17	178		
+3D2-R	3D2	3D2-F	1	460	3D2-R	Rotuma Is	Rotuma Island	OC	32	56	OC-060	-12	-12	170		
+3DA	3DA	3DA	1	468	3DA,3D6	Swaziland	Swaziland	AF	38	57		-2	-27	32		
+3V	3V	3V	1	474	3V,TS	Tunisia	Tunisia	AF	33	37		-1	37	10		
+3W	3W	3W	1	293	3W,XV	Vietnam	Vietnam	AS	26	49		-7	11	107		
+3X	3X	3X	1	107	3X	Guinea	Republic Of Guinea	AF	35	46		0	10	-13		
+3Y-B	3Y	3Y-B	1	24	3Y-B,3Y5,3Y	Bouvet	Bouvet Island	AF	38	67	AN-002	0	-55	3		
+3Y-P	3Y	3Y-P	1	199	3Y-P,3Y0PI,3Y0X	Peter I Is	Peter I Island	AN	12	72	AN-004	6	-68	-91		
+4			1	2	~4	Abu Ail Is	Abu Ail Island	AS	21	39						3/30/1991
+4J	4J	4J	1	18	4J,4K	Azerbaijan	Azerbaijan	AS	21	29		-4	41	50		
+4J	4J	4J	2	18	4J2,4K2	Azerbaijan	Nakhichevan	AS	21	29		-4	45	38		
+4J	4J	4J	3	18	4J4,4J5,4J6,4J7,4J8,4J9,4K4,4K5,4K6,4K7,4K8,4K9	Azerbaijan	Baku	AS	21	29		-4	41	48		
+4L	4L	4L	1	75	4L	Georgia	Georgian Republic	AS	21	29		-4	42	45		
+4L	4L	4L	2	75	4L#V,4L#X	Georgia	Abkhazian	AS	21	29		-4	42	45		
+4L	4L	4L	3	75	4L#Q,4L#S	Georgia	Adjaria	AS	21	29		-4	42	45		
+4O	4O	4O	1	514	4O	Montenegro	Montenegro	EU	15	28		-1	42.443	19.269	6/28/2006	
+4S	4S	4S	1	315	4S,4P,4Q,4R	Sri Lanka	Sri Lanka	AS	22	41		-5.5	7	80		
+4U1I	4U1I	HB	1	117	4U#I,4U1WRC	ITU HQ	ITU (Switzerland)	EU	14	28		-1	46	6		
+4U1U	4U1U	K	1	289	4U1U,4U#UN	United Nations HQ	United Nations (New York)	NA	5	8		5	41	-74		
+4W	4W	4W	1	511	4W,4U1ET	Timor - Leste	East Timor	OC	28	54		-8	-9	126	3/1/2000	
+4WY			1	154	~4W	Yemen Arab Rep	Yemen Arab Republic	AS	21	39						5/21/1990
+4X	4X	4X	1	336	4X,4Z	Israel	Israel	AS	20	39		-2	32	35		
+5A	5A	5A	1	436	5A	Libya	Libya	AF	34	38		-2	33	13		
+5B	5B	5B	1	215	5B,H2,P3,C4	Cyprus	Cyprus	AS	20	39		-2	35	33		
+5H	5H	5H	1	470	5H,5I	Tanzania	Tanzania	AF	37	53		-3	-7	40		
+5N	5N	5N	1	450	5N,5O	Nigeria	Nigeria	AF	35	46		-1	7	3		
+5R	5R	5R	1	438	5R,5S,6X	Madagascar	Madagascar	AF	39	53	AF-013	-3	-19	47		
+5T	5T	5T	1	444	5T	Mauritania	Mauritania	AF	35	46		0	18	-16	6/20/1960	
+5U	5U	5U	1	187	5U	Niger	Niger	AF	35	46		-1	14	2	8/3/1960	
+5V	5V	5V	1	483	5V	Togo	Togo	AF	35	46		0	6	2		
+5W	5W	5W	1	190	5W	Samoa	Western Samoa	OC	32	62	OC-097	11	-13	-172		
+5X	5X	5X	1	286	5X	Uganda	Uganda	AF	37	48		-3	1	33		
+5Z	5Z	5Z	1	430	5Z,5Y	Kenya	Kenya	AF	37	48		-3	-2	38		
+6W	6W	6W	1	456	6W,6V	Senegal	Senegal	AF	35	46		0	15	-18	6/20/1960	
+6Y	6Y	6Y	1	82	6Y	Jamaica	Jamaica	NA	8	11	NA-097	5	18	-76		
+7J1			1	194	~7J1	Okino Tori-shima	Okino Tori-shima	AS	27	45					5/30/1976	11/30/1980
+7O	7O	7O	1	492	7O	Yemen	Yemen	AS	21	39		-3	13	45	5/22/1990	
+7P	7P	7P	1	432	7P	Lesotho	Lesotho	AF	38	57		-2	-30	28		
+7Q	7Q	7Q	1	440	7Q	Malawi	Malawi	AF	37	53		-2	-15	35		
+7X	7X	7X	1	400	7X,7T,7U,7V,7W,7R,7Y	Algeria	Algeria	AF	33	37		0	37	3		
+8P	8P	8P	1	62	8P	Barbados	Barbados	NA	8	11	NA-021	4	12	-60		
+8Q	8Q	8Q	1	159	8Q	Maldives	Maldive Islands	AS	22	41	AS-013	-5	1	73		
+8R	8R	8R	1	129	8R	Guyana	Guyana	SA	9	12		3	7	-58		
+8Z4			1	226	~8Z4	Saudi/Iraq N.Z.	Saudi Arabia - Iraq Neutral Zone	AS	21	39						12/25/1981
+8Z5			1	68	~8Z5	Kuwait/Saudi Arabia N.Z.	Saudi Arabia - Kuwait Neutral Zone	AS	21	39						12/14/1969
+9A	9A	9A	1	497	9A	Croatia	Croatia	EU	15	28		-1	46	18	6/26/1991	
+9G	9G	9G	1	424	9G	Ghana	Ghana	AF	35	46		0	6	0	3/5/1957	
+9H	9H	9H	1	257	9H	Malta	Malta	EU	15	28	EU-023	-1	36	14		
+9J	9J	9J	1	482	9J,9I	Zambia	Zambia	AF	36	53		-2	-15	28		
+9K	9K	9K	1	348	9K	Kuwait	Kuwait	AS	21	39		-3	29	48		
+9L	9L	9L	1	458	9L	Sierra Leone	Sierra Leone	AF	35	46		0	9	-13		
+9M2	9M2	9M	1	299	9M2,9M4,9M,9W2,9W4	West Malaysia	West Malaysia	AS	28	54		-8	3	102	9/16/1963	
+9M6	9M6	9M	1	46	9M6,9M8,9W6,9W8	East Malaysia	East Malaysia	OC	28	54		-8	4	115	9/16/1963	
+9N	9N	9N	1	369	9N	Nepal	Nepal	AS	22	42		-5.75	28	85		
+9Q	9Q	9Q	1	414	9O,9P,9Q,9R,9S,9T,4U9Q	Dem. Republic of the Congo	Democratic Republic Of Congo	AF	36	52		-2	-6	23		
+9S4			1	210	~9S4	Saar	Saar	EU	14	28						3/31/1957
+9U	9U	9U	1	404	9U	Burundi	Burundi	AF	36	52		-2	-3	29	7/1/1962	
+9U5			1	208	~9U5	Ruanda-Urundi	Ruanda-Urundi	AF	36	52					7/1/1960	6/30/1962
+9V	9V	9V	1	381	9V,S6	Singapore	Singapore	AS	28	54	AS-019	-7	1	104		
+9X	9X	9X	1	454	9X	Rwanda	Rwanda	AF	36	52		-2	-2	30	7/1/1962	
+9Y	9Y	9Y	1	90	9Y,9Z	Trinidad & Tobago	Trinidad & Tobago	SA	9	11		4	11	-63		
+A2	A2	A2	1	402	A2,8O	Botswana	Botswana	AF	38	57		-2	-25	26		
+A3	A3	A3	1	160	A3	Tonga	Tonga Islands	OC	32	62		-13	-21	-175		
+A4	A4	A4	1	370	A4	Oman	Oman	AS	21	39		-4	24	59		
+A5	A5	A5	1	306	A5	Bhutan	Bhutan	AS	22	41		-5.5	28	90		
+A6	A6	A6	1	391	A6	United Arab Emirates	United Arab Emirirates	AS	21	39		-4	25	55		
+A7	A7	A7	1	376	A7	Qatar	Qatar	AS	21	39		-3	25	52		
+A9	A9	A9	1	304	A9	Bahrain	Bahrain	AS	21	39	AS-002	-3	26	51		
+AC3			1	231	~AC3	Sikkim	Sikkim	AS	22	41						4/30/1975
+AC4			1	268	~AC4	Tibet	Tibet	AS	23	41						5/30/1974
+AP	AP	AP	1	372	AP,AQ,AR,AS,6P,6Q,6R,6S	Pakistan	Pakistan	AS	21	41		-5	25	67		
+BS7	BY	BS7	1	506	BS7	Scarborough Reef	Scarborough Reef	OC	27	50		-8	15	118		
+BV	BV	BV	1	386	BV,BM,BN,BO,BQ,BX,BW	Taiwan	Taiwan	AS	24	44		-8	25	122		
+BV9P	BV	BV9P	1	505	BV9P, BQ9P	Pratas Is	Pratas Island	AS	24	44		-8	20	116	1/1/1994	
+BY	BY	BY	1	318	B,XS,3H,3I,3J,3K,3L,3M,3N,3O,3P,3Q,3R,3S,3T,3U	China	China	AS	24			-8	31	104		
+BY	BY	BY	2	318	BY1	China	Beijing	AS	24			-8	40	116.5		
+BY	BY	BY	3	318	BY3A,BY3B,BY3C,BY3D,BY3E,BY3F	China	TianJin	AS	24			-8	39.5	117.5		
+BY	BY	BY	4	318	BY3G,BY3H, BY3I, BY3J, BY3K,BY3L	China	NeiMenggu	AS	23			-8	38	100		
+BY	BY	BY	5	318	BY3M,BY3N,BY3O,BY3P,BY3Q,BY3R	China	HeBei	AS	24			-8	40	116		
+BY	BY	BY	6	318	BY3S,BY3T,BY3U,BY3V,BY3W,BY3X,BY3Y,BY3Z	China	ShanXi	AS	24			-8	38	113		
+BY	BY	BY	7	318	BY9A,BY9B,BY9C,BY9D,BY9E,BY9F	China	ShaanXi	AS	24			-8	36	109		
+BY	BY	BY	8	318	 BY9G,BY9H, BY9I, BY9J, BY9K,BY9L	China	GanSu	AS	23			-8	36	104		
+BY	BY	BY	9	318	BY9M,BY9N,BY9O,BY9P,BY9Q,BY9R	China	NingXia	AS	23			-8	37	106		
+BY	BY	BY	10	318	BY9S,BY9T, BY9U, BY9V, BY9W, BY9X, BY9Y, BY9Z	China	QuingHai	AS	23			-8	36	101		
+BY	BY	BY	11	318	BY0	China	XinJiang, Xizang	AS	23			-8	37	85		
+C2	C2	C2	1	157	C2	Nauru	Republic Of Nauru	OC	31	65	OC-031	-12	-1	167		
+C3	C3	C3	1	203	C3	Andorra	Andorra	EU	14	27		-1	43	2		
+C5	C5	C5	1	422	C5	The Gambia	The Gambia	AF	35	46		0	13	-16		
+C6	C6	C6	1	60	C6	Bahamas	Bahamas	NA	8	11		5	25	-78		
+C9	C9	C9	1	181	C8,C9	Mozambique	Mozambique	AF	37	53		-2	-19	35		
+C9M			1	164	~C9M	Manchuria	Manchuria	AS	24	33						9/15/1963
+CE	CE	CE	1	112	CE,XQ,XR,3G,CA,CB,CC,CD	Chile	Chile	SA	12	 		4	-33	-71		
+CE	CE	CE	2	112	CA1,CB1,CC1,CD1,CE1,3G1,XR1,XQ1	Chile	Antofagasta, Atacama, Tarapaca	SA	12	14		4	-27	-70		
+CE	CE	CE	3	112	CA2,CB2,CC2,CD2,CE2,3G2,XR2,XQ2	Chile	Coquimbo, Valparaiso	SA	12	14		4	-32	-71		
+CE	CE	CE	4	112	CA3,CB3,CC3,CD3,CE3,3G3,XR3,XQ3	Chile	Santiago City	SA	12	14		4	-34	-71		
+CE	CE	CE	5	112	CA4,CB4,CC4,CD4,CE4,3G4,XR4,XQ4	Chile	L.G.B.O.H, Maule	SA	12	14		4	-35	-71		
+CE	CE	CE	6	112	CA5,CB5,CC5,CD5,CE5,3G5,XR5,XQ5	Chile	Bio Bio	SA	12	14		4	-37	-72		
+CE	CE	CE	7	112	CA6,CB6,CC6,CD6,CE6,3G6,XR6,XQ6	Chile	Arauncinia, Los Gatos	SA	12	16		4	-40	-73		
+CE	CE	CE	8	112	CA7,CB7,CC7,CD7,CE7,3G7,XR7,XQ7	Chile	Aisen del Gen. C. I. del Campo	SA	12	16		4	-47	-73		
+CE	CE	CE	9	112	CA8,CB8,CC8,CD8,CE8,3G8,XR8,XQ8	Chile	Magallanes y de la Antarctica	SA	12	16		4	-50	-73		
+CE0E	CE	CE0E	1	47	CA0,CB0,CC0,CD0,CE0,XQ0,XR0,3G0	Easter Is	Easter Island	SA	12	63		7	-27	-109		
+CE0X	CE	CE	1	217	CA0X,CB0X,CC0X,CD0X,CE0X,XQ0X,XR0X,3G0X	San Felix	San Felix	SA	12	14	SA-013	4	-26	-80		
+CE0Z	CE	CE	1	125	CA0Z,CB0Z,CC0Z,CD0Z,CE0Z,3G0Z,XQ0Z,XR0Z	Juan Fernandez	Juan Fernandez	SA	12	14	SA-005	6	-34	-79		
+CE9	CE9	CE9	1	13	CE9	Antarctica	Gen.B.Higgens Base  (Chile)	AN	13	69		0	-63	60		
+CE9	CE9	CE9	2	13	LU#ZG	Antarctica	Grahamland Bases (Argentina)	AN	13	69		0	-65	60		
+CE9	CE9	CE9	3	13	3Y9	Antarctica	Antarctica (Norway)	AN	39	73		0	-90	0		
+CE9	CE9	CE9	4	13	ZS7ANT	Antarctica	Sanae Base (South Africa)	AN	38	67		0	-71	-3		
+CE9	CE9	CE9	5	13	ZL5,ZL0AIC	Antarctica	Antarctica (New Zealand)	AN	30	71		0	-90	0		
+CE9	CE9	CE9	6	13	VK0-D,VK0DX	Antarctica	Davis Base  (Australia)	AN	39	69		0	-68	77		
+CE9	CE9	CE9	8	13	LU#ZB	Antarctica	Belgrano Bases (Argentina)	AN	13	67		0	-78	35		
+CE9	CE9	CE9	9	13	KC4AAC	Antarctica	Scott Base (New Zealand, USA)	AN	30	71		0	-77	169		
+CE9	CE9	CE9	10	13	KC4AAB	Antarctica	Palmer Base (USA)	AN	13	73		0	-63	-65		
+CE9	CE9	CE9	11	13	KC4AAA,KC4AAD,KC4AAE,KC4AAF,KC4US?	Antarctica	South Pole (USA)	AN		75		0	-90	0		
+CE9	CE9	CE9	12	13	IA0	Antarctica	Antarctica (Italy)	AN	13	71		0	-90	0		
+CE9	CE9	CE9	13	13	FT#Y,FT-Y	Antarctica	Dumont Durville Base (France)	AN	30	70		0	-67	140		
+CE9	CE9	CE9	14	13	AT0	Antarctica	Antarctica (India)	AN	38	67		0	-90	0		
+CE9	CE9	CE9	15	13	R1ANC,R1ANZ	Antarctica	Vostok Station (Russia)	AN	29	70		0	-77	105		
+CE9	CE9	CE9	16	13	VK0-C	Antarctica	Casey Base (Australia)	AN	29	70		0	-66	110		
+CE9	CE9	CE9	17	13	8J1RL,8J1RF	Antarctica	Mizuho & Yowa Bases (Japan)	AN	39	69		0	-70	42		
+CE9	CE9	CE9	18	13	R1ANA	Antarctica	Molodezhnaya Station (Russia)	AN	39	69		0	-68	43		
+CE9	CE9	CE9	19	13	R1ANB,R1ANT	Antarctica	Mirnyy Station (Russia)	AN	29	69		0	-66	90		
+CE9	CE9	CE9	20	13	R1AND,R1ANN	Antarctica	Novolazarevskaya Station (Russia)	AN	38	67	AN-010	0	-71	9		
+CE9	CE9	CE9	21	13	R1ANG	Antarctica	Leningradskaya Station (Russia)	AN	30	70		0	-71	156		
+CE9	CE9	CE9	22	13	R1ANH	Antarctica	Russkaya Station (Russia)	AN	32	72		0	-76	-136		
+CE9	CE9	CE9	23	13	R1ANJ	Antarctica	Druzhnaya 1 Station (Russia)	AN	12	74		0	-82	-80		
+CE9	CE9	CE9	24	13	R1ANK	Antarctica	Komsomolskaya Station (Russia)	AN	29	69		0	-74	97		
+CE9	CE9	CE9	25	13	R1ANL	Antarctica	Pioneerskaya Station (Russia)	AN	29	69		0	-74	96		
+CE9	CE9	CE9	26	13	7S8AAA,7S8BBB	Antarctica	Antarctica (Sweden)	AN	38	67		0	-90	0		
+CE9	CE9	CE9	27	13	EM1HO, EM1U	Antarctica	Vernadsky Station, Galindez Is.	AN	13	73		0	-65	-64		
+CE9	CE9	CE9	28	13	DP1POL	Antarctica	Neumayer research base	AN	38	67	AN-016	0	-70.65	-8.25		
+CE9	VP8	CE9	30	13	VP8ROT	Antarctica	Adelaide Island	AN	13	73	AN-001	4	-76.5	-68		
+CN	CN	CN	1	446	CN,5C,5D,5E,5F,5G	Morocco	Morocco	AF	33	37		0	32	-6		
+CN2			1	264	~CN2	Tangier	Tangier	AF	33	37						6/30/1960
+CO	CO	CO	1	70	CL,CM,CO,T4	Cuba	Cuba	NA	8	11		5	23	-82		
+CP	CP	CP	1	104	CP	Bolivia	Bolivia	SA	10			4	-17	-68		
+CP	CP	CP	2	104	CP1	Bolivia	La Paz	SA	10	12		4	-15	-68		
+CP	CP	CP	3	104	CP2	Bolivia	Chuquisaca	SA	10	14		4	-20	-64		
+CP	CP	CP	4	104	CP3	Bolivia	Oruro	SA	10	14		4	-19	-68		
+CP	CP	CP	5	104	CP4	Bolivia	Potosi	SA	10	14		4	-21	-67		
+CP	CP	CP	6	104	CP5	Bolivia	Cochabamba	SA	10	14		4	-17	-66		
+CP	CP	CP	7	104	CP6	Bolivia	Santa Cruz	SA	10	14		4	-17	-63		
+CP	CP	CP	8	104	CP7	Bolivia	Tarija	SA	10	14		4	-21	-64		
+CP	CP	CP	9	104	CP8	Bolivia	El Beni	SA	10	12		4	-14	-65		
+CP	CP	CP	10	104	CP9	Bolivia	Pando	SA	10	12		4	-11	-67		
+CR8D			1	42	~CR8D	Damao, Dui	Damao, Dui	AS	22	41						12/31/1961
+CR8G			1	101	~CR8G	Goa	Goa	AS	22	41						12/31/1961
+CR8T			1	200	~CR8T	Portuguese Timor	Portuguese Timor	OC	28	54						9/14/1976
+CT	CT	CT	1	272	CT,CQ,CR,CS	Portugal	Portugal	EU	14	37		0	39	-9		
+CT3	CT	CT3	1	256	CQ3,CR3,CS3,CT3,CQ9,CR9,CS9,CT9	Madeira Is	Madeira & Porto Santo Islands	AF	33	36		0	33	-16		
+CU	CU	CU	1	149	CU	Azores	Azores	EU	14	36		1	38	-27		
+CU	CU	CU	2	149	CU8	Azores	Ilha Das Flores	EU	14	36	EU-089	1	39	-31		
+CU	CU	CU	3	149	CU4	Azores	Ilha Da Graciosa	EU	14	36	EU-175	1	38	-27		
+CU	CU	CU	4	149	CU3	Azores	Ilha Da Terceira	EU	14	36	EU-175	1	38	-27		
+CU	CU	CU	5	149	CU7	Azores	Ilha Do Faial	EU	14	36	EU-175	1	38	-27		
+CU	CU	CU	6	149	CU6	Azores	Ilha Do Pico	EU	14	36	EU-175	1	38	-28		
+CU	CU	CU	7	149	CU9	Azores	Ilha Do Corvo	EU	14	36	EU-089	1	39	-31		
+CU	CU	CU	8	149	CU2	Azores	Ilha De S. Miguel	EU	14	36	EU-003	1	38	-26		
+CU	CU	CU	9	149	CU1	Azores	Ilha De Santa Maria	EU	14	36	EU-003	1	38	-25		
+CU	CU	CU	10	149	CU5	Azores	Ilha De S. Jorge	EU	14	36	EU-175	1	38	-27		
+CX	CX	CX	1	144	CX,CV,CW	Uruguay	Uruguay	SA	13	14		3	-35	-56		
+CY0	VE	CY0	1	211	CY0	Sable Island	Sable Island	NA	5	9	NA-063	4	44	-60		
+CY9	VE	CY9	1	252	CY9	Saint Paul Island	St. Paul Island	NA	5	9	NA-094	4	47.2	-60.14		
+D2	D2	D2	1	401	D2,D3	Angola	Angola	AF	36	52		-1	-9	13		
+D4	D4	D4	1	409	D4	Cape Verde	Cape Verde	AF	35	46		1	16	-26		
+D6	D6	D6	1	411	D6	Comoros	Comoros	AF	39	53	AF-007	-3	-11	44	7/5/1975	
+DA	DL	DL	1	81	~DL	Germany	West Germany	EU	14	28		-1	51	10		9/16/1973
+DL	DL	DL	1	230	DA,DB,DC,DD,DE,DF,DG,DH,DI,DJ,DK,DL,DM,DN	Fed Rep of Germany	Germany	EU	14	28		-1	51	10	9/17/1973	
+DL	DL	DL	2	230	DO,DP,DQ,DR,Y#	Fed Rep of Germany	Germany	EU	14	28		-1	51	10	9/17/1973	
+DU	DU	DU	3	375	DU,DV,DW,DX,DY,DZ,4D,4E,4F,4G,4H,4I	Philippines	Philippines	OC	27	50		-8	12	123		
+E3	E3	E3	1	51	E3	Eritrea	Eritrea	AF	37	48		-3	15	39	5/24/1991	
+E4	E4	E4	1	510	E4	Palestine	Palestine	AS	20	39		-2	32	35	2/1/1999	
+E5-N	E5	E5	1	191	E5-N	North Cook Is	North Cook Islands	OC	32	62		10	-11	-158		
+E5-S	E5	E5	1	234	E5,E5-S	South Cook Is	South Cook Islands	OC	32	62		10	-21	-160		
+E7	E7	E7	1	501	E7,T9	Bosnia-Herzegovina	Bosnia-Herzegovina	EU	15	28		-1	44	18	10/15/1991	
+EA	EA	EA	1	281	AM,AN,AO,EA,EB,EC,ED,EE,EF,EG,EH	Spain	Spain	EU	14	37		-1	40	-4		
+EA6	EA	EA	1	21	EA6,EB6,EC6,ED6,EE6,EF6,EG6,EH6,AM6,AN6,AO6	Balearic Is	Balearic Islands	EU	14	37	EU-004	-1	39	1		
+EA8	EA	EA8	1	29	EA8,EB8,EC8,ED8,EE8,EF8,EG8,EH8,AM8,AN8,AO8	Canary Is	Canary Islands	AF	33	36	AF-004	0	29	-17		
+EA9	EA	EA	1	32	EA9,EB9,EC9,ED9,EE9,EF9,EG9,EH9,AM9,AN9,AO9	Ceuta & Melilla	Ceuta & Melilla	AF	33	37		-1	36	-5		
+EA9I			1	113	~EA9I	Ifni	Ifni	AF	33	37						5/13/1969
+EI	EI	EI	1	245	EI,EJ	Ireland	Ireland	EU	14	27		0	53	-6		
+EK	EK	EK	1	14	EK	Armenia	Armenia	AS	21	29		-4	41	45		
+EL	EL	EL	1	434	A8,EL,5L,D5,5M,6Z	Liberia	Liberia	AF	35	46		0	6	-11		
+EP	EP	EP	1	330	EP,EQ,9B,9C,9D	Iran	Iran	AS	21	40		-3.5	36	52		
+ER	ER	ER	2	179	ER	Moldova	Moldova	EU	16	29		-3	47	29		
+ES	ES	ES	1	52	ES	Estonia	Estonia	EU	15	29		-3	59	25		
+ET	ET	ET	1	53	ET,9E,9F	Ethiopia	Ethiopia	AF	37	48		-3	12	38		
+EW	EW	EW	1	27	EU,EV,EW	Belarus	Belarus	EU	16	29		-3	54	28		
+EW	EW	EW	2	27	EU1,EV1,EW1	Belarus	Minsk	EU	16	29		-3	54	28		
+EW	EW	EW	3	27	EU2,EV2,EW2	Belarus	Minskaya	EU	16	29		-3	54	28		
+EW	EW	EW	4	27	EU3,EV3,EW3	Belarus	Brestskaya	EU	16	29		-3	54	28		
+EW	EW	EW	5	27	EU4,EV4,EW4	Belarus	Grodnenskaya	EU	16	29		-3	54	28		
+EW	EW	EW	6	27	EU6,EV6,EW6	Belarus	Vietebskaya	EU	16	29		-3	54	28		
+EW	EW	EW	7	27	EU7,EV7,EW7	Belarus	Mogilevskaya	EU	16	29		-3	54	28		
+EW	EW	EW	8	27	EU8,EV8,EW8	Belarus	Gomelskaya	EU	16	29		-3	54	28		
+EW	EW	EW	9	27	EU0,EV0,EW0	Belarus	Belarus	EU	16	29		-3	54	28		
+EX	EX	EX	1	135	EX	Kyrgyzstan	Kyrgyzstan	AS	17			-6	42	75		
+EX	EX	EX	2	135	EX#M	Kyrgyzstan	Kyrgyzstan	AS	17	31		-6	42	75		
+EX	EX	EX	3	135	EX#N	Kyrgyzstan	Oshkaya	AS	17	30		-6	42	75		
+EX	EX	EX	4	135	EX#P	Kyrgyzstan	Narynsky	AS	17	31		-6	42	75		
+EX	EX	EX	5	135	EX#Q	Kyrgyzstan	Issyk Kul Przhevalsk	AS	17	31		-6	42	75		
+EX	EX	EX	6	135	EX#T	Kyrgyzstan	Talasskaya	AS	17	30		-6	42	75		
+EY	EY	EY	1	262	EY	Tajikistan	Tadzhikistan	AS	17	30		-5	40	67		
+EY	EY	EY	2	262	EY4	Tajikistan	Gorno Badakhstan	AS	17	30		-5	40	67		
+EY	EY	EY	3	262	EY5	Tajikistan	Kulyabskaya	AS	17	30		-5	40	67		
+EY	EY	EY	4	262	EY6	Tajikistan	Kurgan Tyubinskaya	AS	17	30		-5	40	67		
+EY	EY	EY	5	262	EY7	Tajikistan	Leninabad	AS	17	30		-5	40	67		
+EY	EY	EY	6	262	EY8	Tajikistan	Tadzhik	AS	17	30		-5	40	67		
+EY	EY	EY	7	262	EY9	Tajikistan	Nurek	AS	17	30		-5	40	67		
+EZ	EZ	EZ	1	280	EZ	Turkmenistan	Turkmenistanian	AS	17	30		-5	38	58		
+EZ	EZ	EZ	2	280	EZ5	Turkmenistan	Maryiskaya	AS	17	30		-5	38	58		
+EZ	EZ	EZ	3	280	EZ6	Turkmenistan	Dashkovuzsky Veloyat	AS	17	30		-5	38	58		
+EZ	EZ	EZ	4	280	EZ7	Turkmenistan	Lebapsky Veloyat	AS	17	30		-5	39	63		
+EZ	EZ	EZ	4	280	EZ8	Turkmenistan	Ashkhabad City	AS	17	30		-5	38	58		
+F	F	F	1	227	F,TH,TM,TP,TQ,TV,TW,HW,HX,HY	France	France	EU	14	27		-1	49	2		
+FB8			1	39	~FB8	Comoro Islands	Comoros (French)	AF	39	53						7/5/1975
+FF			1	59	~FF	French West Africa	French West Africa	AF	35	46						8/6/1960
+FG	F	FG	1	79	FG	Guadeloupe	Guadeloupe	NA	8	11		4	17	-61		
+FH	F	FH	1	169	FH	Mayotte	Mayotte	AF	39	53	AF-027	-3	-13	46	7/5/1975	
+FI8			1	58	~FI8	French Indo-china	French Indo-china	AS	26	49						12/20/1950
+FJ	FJ	FJ	0	516	FJ	St. Barthelemy	St. Barthelemy	NA	8	11	NA-146	4	17.92	-62.83	12/14/2007	
+FK	F	FK	1	162	FK	New Caledonia	New Caledonia	OC	32	56		-11	-21	167		
+FM	F	FM	1	84	FM	Martinique	Martinique	NA	8	11	NA-107	4	15	-61		
+FN8			1	67	~FN8	French India	French India	AS	22	41						10/31/1954
+FO-A	F	FO-F	1	508	FO-A	Austral Is	Austral Islands	OC	32	63		0	-23	-151	4/1/1998	
+FO-C	F	FO-C	1	36	FO0CI,FO0AAA,FO-C	Clipperton Is	Clipperton Island	NA	7	10	NA-011	7	10	-109		
+FO-F	F	FO-F	1	175	FO	French Polynesia	French Polynesia	OC	32	63		10	-18	-150		
+FO-M	F	FO-F	1	509	FO-M,FO0CLA,TX4PG	Marquesas Is	Marquesas Islands	OC	31	63	OC-027	0	-9	-140	4/1/1998	
+FP	F	FP	1	277	FP	Saint Pierre & Miquelon	Saint Pierre & Miquelon Island	NA	5	9	NA-032	3	47	-56		
+FQ8			1	57	~FQ8	French Eq. Africa	French Equatorial Africa	AF	36							8/16/1960
+FR-G	F	FR-G	1	99	FR-G	Glorioso Is	Glorioso Island	AF	39	53	AF-011	-4	-21	56	6/25/1960	
+FR-J	F	FR-J	1	124	FR-J	Juan De Nova	Juan De Nova & Europa Islands	AF	39	53		-4	-22	40	6/25/1960	
+FR-R	F	FR-R	1	453	FR-R,FR	Reunion	Reunion Island	AF	39	53	AF-016	-4	-21	56		
+FR-T	F	FR-T	1	276	FR-T	Tromelin	Tromelin Island	AF	39	53	AF-031	-4	-21	56		
+FS	F	FS	1	213	FS	Saint Martin	Saint Martin, Leeward Islands	NA	8	11		4	18	-63		
+FT8W	F	FT8	1	41	FT2W,FT5W,FT8W,FT0W,FB8W,FT-W	Crozet	Crozet Island	AF	39	68	AF-008	-3	-46	52		
+FT8X	F	FT8	1	131	FT0X,FT2X,FT4X,FT5X,FT8X,FB8X,FT-X	Kerguelen	Kerguelen Island	AF	39	68	AF-048	-5	-50	70		
+FT8Z	F	FT8	1	10	FT0Z,FT2Z,FT4Z,FT5Z,FT8Z,FB8Z,FT-Z	Amsterdam & St Paul	Amsterdam & St Paul Islands	AF	39	68	AF-002	-5	-37	75		
+FW	F	FW	1	298	FW	Wallis & Futuna	Wallis & Futuna Islands	OC	32	62		-12	-13	176		
+FY	F	FY	1	63	FY	French Guiana	French Guiana	SA	9	12		3	5	-52		
+G	G	G	1	223	G,M,2A,2B,2E,2F,2G,2K,2L,2O,2Q,2R,2V,2X,2Y,2Z	England	England	EU	14	27		0	52	0		
+GD	G	GD	1	114	GD,MD,GT,MT,2D,2T	Isle Of Man	Isle Of Man	EU	14	27	EU-116	0	54	-4		
+GI	G	GI	1	265	GI,MI,GN,MN,2I,2N	Northern Ireland	Northern Ireland	EU	14	27		0	55	-6		
+GJ	G	GJ	1	122	GJ,MJ,GH,MH,2J,2H	Jersey	Jersey	EU	14	27		0	49	-2		
+GM	G	G	1	279	GM,GS,MM,MS,2M,2S	Scotland	Scotland	EU	14	27		0	56	-4		
+GU	GU	GU	1	106	GU,MU,GP,MP,2U,2P	Guernsey	Guernsey	EU	14	27	EU-114	-1	49	-3		
+GW	G	G	1	294	GW,MW,GC,MC,2W,2C	Wales	Wales	EU	14	27		0	52	-3		
+H4	H4	H4	1	185	H44, H4	Solomon Islands	Solomon Islands	OC	28	51		-11	-10	159		
+H40	H4	H4	1	507	H40	Temotu Province	Temotu	OC	32	51		0	-11	168	4/1/1998	
+HA	HA	HA	1	239	HA,HG	Hungary	Hungary	EU	15	28		-1	48	19		
+HB	HB	HB	1	287	HB,HE	Switzerland	Switzerland	EU	14	28		-1	46	6		
+HB0	HB	HB0	1	251	HB0,HE0	Liechtenstein	Liechtenstein	EU	14	28		-1	47	10		
+HC	HC	HC	1	120	HC,HD	Ecuador	Ecuador	SA	10	12		5	0	-79		
+HC	HC	HC	2	120	HC1,HD1	Ecuador	Ecuador 1	SA	10	12		5	0	-78		
+HC	HC	HC	3	120	HC7,HD7	Ecuador	Ecuador 7	SA	10	12		5	-2	-76		
+HC	HC	HC	4	120	HC6,HD6	Ecuador	Ecuador 6	SA	10	12		5	-3	-78		
+HC	HC	HC	5	120	HC5,HD5	Ecuador	Ecuador 5	SA	10	12		5	-3	-78		
+HC	HC	HC	6	120	HC2,HD2	Ecuador	Ecuador 2	SA	10	12		5	-2	-79		
+HC	HC	HC	7	120	HC4,HD4	Ecuador	Ecuador 4	SA	10	12		5	-1	-80		
+HC	HC	HC	8	120	HC3,HD3	Ecuador	Ecuador 3	SA	10	12		5	-4	-80		
+HC8	HC	HC	9	71	HC8,HD8	Galapagos	Galapagos Islands	SA	10	12	SA-004	5	0	-92		
+HH	HH	HH	1	78	HH,4V	Haiti	Haiti	NA	8	11		5	19	-72		
+HI	HI	HI	1	72	HI	Dominican Republic	Dominican Republic	NA	8	11		4	18	-70		
+HK	HK	HK	1	116	HK,5J,HJ,5K	Colombia	Colombia	SA	9	12		5	5	-74		
+HK	HK	HK	2	116	HK4,5J4,HJ4,5K4	Colombia	Colombia 4	SA	9	12		5	5	-77		
+HK	HK	HK	3	116	HK8,5J8,HJ8,5K8	Colombia	Colombia 8	SA	9	12		5	1	-75		
+HK	HK	HK	4	116	HK7,5J7,HJ7,5K7	Colombia	Colombia 7	SA	9	12		5	7	-73		
+HK	HK	HK	5	116	HK5,5J5,HJ5,5K5	Colombia	Colombia 5	SA	9	12		5	2	-77		
+HK	HK	HK	6	116	HK3,5J3,HJ3,5K3	Colombia	Colombia 3	SA	9	12		5	5	-71		
+HK	HK	HK	7	116	HK2,5J2,HJ2,5K2	Colombia	Colombia 2	SA	9	12		5	9	-74		
+HK	HK	HK	8	116	HK1,5J1,HJ1,5K1	Colombia	Colombia  1	SA	9	12		5	8	-75		
+HK	HK	HK	9	116	HK6,5J6,HJ6,5K6	Colombia	Colombia 6	SA	9	12		5	2	-76		
+HK0B			1	19	~HK0B	Bajo Nuevo	Bajo Nuevo	NA	8	11						9/16/1981
+HK0-M	HK	HK0-M	1	161	HK0T,HJ0M,HK0M,HK0-M	Malpelo Is	Malpelo Island	SA	9	12	SA-007	5	1	-82		
+HK0S			1	228	~HK0S	Serrana Bank & Roncador Cay	Serrana Bank & Roncador Cay	NA	7	11						9/16/1981
+HK0-S	HK	HK0-S	1	216	HK0,5J0,5K0,HJ0,HK0-S	San Andres Island	San Andres & Providencia	NA	7	11		5	13	-82		
+HL	HL	HL	1	137	HL,DS,DT,D7,D8,D9,6K,6L,6M,6N	Republic of Korea	South Korea	AS	25	44		-9	38	127		
+HP	HP	HP	1	88	HP,HO,H3,H8,H9,3E,3F	Panama	Panama	NA	7	11		5	9	-81		
+HR	HR	HR	1	80	HR,HQ	Honduras	Honduras	NA	7	11		6	14	-87		
+HS	HS	HS	1	387	HS,E2	Thailand	Thailand	AS	26	49		-7	14	100		
+HV	HV	HV	1	295	HV	Vatican	Vatican City	EU	15	28		-1	42	12		
+HZ	HZ	HZ	1	378	HZ,7Z,8Z	Saudi Arabia	Saudi Arabia	AS	21	39		-3	24	45		
+I	I	I	1	248	I	Italy	Italy	EU	15	28		-1	42	13		
+I	I	I	2	248	I1,IK1,IW1,IX1,IZ1	Italy	Liguria, Piemonte, Valle dAosta	EU	15	28		-1	45	8		
+I	I	I	3	248	I2,IK2,IW2,IZ2	Italy	Lombardia	EU	15	28		-1	46	10		
+I	I	I	4	248	I3,IK3,IZ3,IW3	Italy	Veneto	EU	15	28		-1	46	12		
+I	I	I	5	248	IN3,IW3A,IW3B,IW3C,IW3D	Italy	Trentino Alto Adige	EU	15	28		-1	46	12		
+I	I	I	6	248	IV3,IW3Q,IW3R,IW3S,IW3T,IW3U,IW3V,IW3W,IW3X,IW3Y,IW3Z	Italy	Friuli Venezia Giulia	EU	15	28		-1	46	12		
+I	I	I	7	248	I4,IK4,IW4,IZ4	Italy	Emilia-Romagna	EU	15	28		-1	44	11		
+I	I	I	8	248	I5,IK5,IW5,IZ5	Italy	Tuscany	EU	15	28		-1	43	11		
+I	I	I	9	248	IA5	Italy	Tuscan Islands Group	EU	15	28	EU-028	-1	43	10		
+I	I	I	10	248	I6,IK6,IW6,IZ6	Italy	Marche, Abruzzo	EU	15	28		-1	43	13		
+I	I	I	11	248	I7,IK7,IW7,IZ7	Italy	Puglia, Matera	EU	15	28		-1	41	16		
+I	I	I	12	248	IJ7	Italy	Puglia (Taranto) Group	EU	15	28	EU-073	-1	40	17		
+I	I	I	13	248	IL7	Italy	Foggia Island Group (Tremiti)	EU	15	28	EU-050	-1	42	15		
+I	I	I	14	248	I8,ID8,IK8,IW8,IZ8	Italy	Campania, Calabria, Molise, Potenza	EU	15	28		-1	40	16		
+I	I	I	15	248	IC8	Italy	Campania Region Group	EU	15	28	EU-031	-1	41	14		
+I	I	I	16	248	ID9	Italy	Lipari Islands	EU	15	28	EU-017	-1	38	15		
+I	I	I	17	248	IE9	Italy	Ustica Islands	EU	15	28	EU-051	-1	38	13		
+I	I	I	18	248	IF9	Italy	Egadi Islands	EU	15	28	EU-054	-1	38	12		
+I	I	I	19	248	IG9	Italy	Pelagie Islands	AF	33	37	AF-019	-1	35	12		
+I	I	I	20	248	IH9	Italy	Pantellleria Island	AF	33	37	AF-018	-1	37	12		
+I	I	I	21	248	IT9,IW9	Italy	Sicily	EU	15	28	EU-025	-1	38	14		
+I	I	I	22	248	I0,IK0,IW0,IZ0	Italy	Lazio, Umbria	EU	15	28		-1	42	13		
+I	I	I	23	248	IB0	Italy	Lazio Region Group	EU	15	28	EU-045	-1	42	12		
+I1			1	271	~I1	Trieste	Trieste	EU	15	28						3/31/1957
+I5			1	115	~I5	Italian Somali	Italian Somaliland	AF	37	48						6/30/1960
+IS0	I	I	1	225	IS0,IM0,IW0U,IW0V,IW0W,IW0X,IW0Y,IW0Z	Sardinia	Sardinia	EU	15	28		-1	40	9		
+J2	J2	J2	1	382	J2	Djibouti	Djibouti	AF	37	48		-3	12	43		
+J3	J3	J3	1	77	J3,VP2G	Grenada	Grenada	NA	8	11		4	12	-61		
+J5	J5	J5	1	109	J5	Guinea-Bissau	Guinea-Bissau	AF	35	46		0	12	-15		
+J6	J6	J6	1	97	J6,VP2L	Saint Lucia	Saint Lucia	NA	8	11	NA-108	4	14	-61		
+J7	J7	J7	1	95	J7,VP2D	Dominica	Dominica	NA	8	11	NA-101	4	15	-61		
+J8	J8	J8	1	98	J8, VP2S	Saint Vincent	St Vincent	NA	8	11		4	13	-61		
+JA	JA	JA	1	339	JA,JE,JF,JG,JH,JI,JJ,JK,JL,JM,JN,JO,JP,JQ,JR,JS	Japan	Japan	AS	25	45		-9	36	140		
+JA	JA	JA	2	339	7J	Japan	Japan (reciprocal)	AS	25	45		-9	36	140		
+JA	JA	JA	3	339	8J,8K,8L,8M,8N	Japan	Japan (special events)	AS	25	45		-9	36	140		
+JA	JA	JA	4	339	JA1,JE1,JF1,JG1,JH1,JI1,JJ1,JK1,JL1,JM1,JN1	Japan	Kanto	AS	25	45		-9	36	140		
+JA	JA	JA	5	339	JO1,JP1,JQ1,JR1,JS1,7J1,7K,7L,7M,7N	Japan	Kanto	AS	25	45		-9	36	140		
+JA	JA	JA	6	339	JA2,JE2,JF2,JG2,JH2,JI2,JJ2,JK2,JL2,JM2,JN2	Japan	Toaki	AS	25	45		-9	35	137		
+JA	JA	JA	7	339	JO2,JP2,JQ2,JR2,JS2,7J2	Japan	Tokai	AS	25	45		-9	35	137		
+JA	JA	JA	8	339	JA3,JE3,JF3,JG3,JH3,JI3,JJ3,JK3,JL3,JM3,JN3	Japan	Kinki	AS	25	45		-9	35	135		
+JA	JA	JA	9	339	JO3,JP3,JQ3,JR3,JS3,7J3	Japan	Kinki	AS	25	45		-9	35	135		
+JA	JA	JA	10	339	JA4,JE4,JF4,JG4,JH4,JI4,JJ4,JK4,JL4,JM4,JN4	Japan	Chugoku	AS	25	45		-9	35	133		
+JA	JA	JA	11	339	JO4,JP4,JQ4,JR4,JS4,7J4	Japan	Chugoku	AS	25	45		-9	35	133		
+JA	JA	JA	12	339	JA5,JE5,JF5,JG5,JH5,JI5,JJ5,JK5,JL5,JM5,JN5	Japan	Shikoku	AS	25	45	AS-076	-9	34	133		
+JA	JA	JA	13	339	JO5,JP5,JQ5,JR5,JS5,7J5	Japan	Shikoku	AS	25	45	AS-076	-9	34	133		
+JA	JA	JA	14	339	JA6,JE6,JF6,JG6,JH6,JI6,JJ6,JK6,JL6,JM6,JN6	Japan	Kyushu	AS	25	45		-9	33	131		
+JA	JA	JA	15	339	JO6,JP6,JQ6,JR6,7J6	Japan	Kyushu	AS	25	45		-9	33	131		
+JA	JA	JA	16	339	JR6R,JR6S,JR6T,JR6U,JR6V,JR6W,JR6X,JR6Y,JR6Z,JS6,7J6C	Japan	Okinawa	AS	25	45	AS-017	-9	26	128		
+JA	JA	JA	17	339	JA7,JE7,JF7,JG7,JH7,JI7,JJ7,JK7,JL7,JM7,JN7	Japan	Tohoku	AS	25	45		-9	39	141		
+JA	JA	JA	18	339	JO7,JP7,JQ7,JR7,JS7,7J7	Japan	Tohoku	AS	25	45		-9	39	141		
+JA	JA	JA	19	339	JA8,JE8,JF8,JG8,JH8,JI8,JJ8,JK8,JL8,JM8,JN8	Japan	Hokkaido	AS	25	45		-9	43	143		
+JA	JA	JA	20	339	JO8,JP8,JQ8,JR8,JS8,7J8	Japan	Hokkaido	AS	25	45		-9	43	143		
+JA	JA	JA	21	339	JA9,JE9,JF9,JG9,JH9,JI9,JJ9,JK9,JL9,JM9,JN9	Japan	Hokuriku	AS	25	45		-9	37	137		
+JA	JA	JA	22	339	JO9,JP9,JQ9,JR9,JS9,7J9	Japan	Hokuriku	AS	25	45		-9	37	137		
+JA	JA	JA	23	339	JA0,JE0,JF0,JG0,JH0,JI0,JJ0,JK0,JL0,JM0,JN0	Japan	Shinetsu	AS	25	45		-9	38	139		
+JA	JA	JA	24	339	JO0,JP0,JQ0,JR0,JS0,7J0	Japan	Shinetsu	AS	25	45		-9	38	139		
+JD1-M	JA	JD1-M	1	177	JD1-M,JD1M,JD1YBJ	Minami Torishima	Minami Torishima Island	OC	27	90	OC-073	-10	24.23	153.9		
+JD1-O	JA	JD1-O	1	192	JD1-O,JD,8N1OGA,JD1BLG	Ogasawara	Ogasawara Island	AS	27	45		-9	27.07	142.22		
+JT	JT	JT	1	363	JT,JU,JV	Mongolia	Mongolia	AS	23			-8	48	107		
+JW	JW	JW	1	259	JW	Svalbard Is	Svalbard Island	EU	40	18		-1	78	16		
+JW	JW	JW	2	259	JW7	Svalbard Is	Bear Island	EU	40	18		-1	75	19		
+JX	JX	JX	1	118	JX	Jan Mayen	Jan Mayen Island	EU	40	18	EU-022	1	71	-8		
+JY	JY	JY	1	342	JY	Jordan	Jordan	AS	20	39		-2	32	36		
+JZ0			1	184	~JZ0	Netherlands N. Guinea	Netherlands N. Guinea	OC	28	51						4/30/1963
+K	K	K	1	291	K,W,N	United States	United States	NA				6	39	-98		
+K	K	K	2	291	K1,K%1,N1,N%1,W1,W%1,A&1	United States	CT, VT, NH, MA, RT, ME	NA	5	8		5	44	-72		
+K	K	K	3	291	K2,K%2,N2,N%2,W2,W%2,A&2	United States	NY, NJ	NA	5	8		5	42	-75		
+K	K	K	4	291	K3,K%3,N3,N%3,W3,W%3,A&3,K3J?	United States	MD, PA, DE	NA	5	8		5	39	-77		
+K	K	K	5	291	K4,K%4,N4,N%4,W4,W%4,A&4	United States	FL, GA, AL, TN, KY, SC, NC, VA	NA		8		5	33	-83		
+K	K	K	6	291	K5,K%5,N5,N%5,W5,W%5,A&5	United States	TX, OK, AR, LA, MS	NA	4	7		6	33	-94		
+K	K	K	7	291	K6,K$6,N6,N$6,W6,W$6,A&6	United States	CA	NA	3	6		8	37	-120		
+K	K	K	8	291	K7,K$7,N7,N$7,W7,W$7,A&7	United States	NV, OR, WA, ID, UT, AZ, MT	NA				7	44	-115		
+K	K	K	9	291	K8,K$8,N8,N$8,W8,W$8,A&8	United States	WV, OH, MI	NA		8		5	40	-83		
+K	K	K	10	291	K9,K$9,N9,N$9,W9,W$9,A&9	United States	IL, WI, IN	NA	4			6	40	-89		
+K	K	K	11	291	K0,K$0,N0,N$0,W0,W$0,A&0	United States	ND, SD, MN, NE, IA, KS, MO, CO	NA	4	7		6	41	-100		
+K	K	K	12	291	4U1WB	United States	World Bank (Washington DC)	NA	5	8		5	39	-77		
+KG4	K	CO	1	105	KG4	Guantanamo Bay	Guantanamo Bay	NA	8	11	NA-015	5	20	-75		
+KH0	K	KH0	1	166	KH0,AH0,NH0,WH0,	Mariana Is	Mariana Islands	OC	27	64	OC-086	-10	16	146		
+KH1	K	KH1	1	20	KH1,AH1,WH1,NH1	Baker, Howland Is	Baker and Howland Islands	OC	31	61	OC-089	11	1	-176		
+KH2	K	KH2	1	103	KH2,AH2,WH2,NH2	Guam	Guam and Mariana Islands	OC	27	64	OC-026	-10	14	145		
+KH3	K	KH3	1	123	KH3,AH3,NH3,WH3,K3J	Johnston Is	Johnston Island	OC	31	61	OC-023	10	17	170		
+KH4	K	KH4	1	174	KH4,WH4,NH4,AH4	Midway Is	Midway Island	OC	31	61	OC-030	11	28	-178		
+KH5-K	K	KH5-K	1	134	KH5-K,AH5K,NH5K,WH5K,KH5K	Kingman Reef	Kingman Reef	OC	31	61	OC-096	10	8	-163		
+KH5-P	K	KH5-P	1	197	KH5,WH5,AH5,NH5,KH5-P	Palmyra  & Jarvis Is	Palmyra Island	OC	31	61		10	6	-163		
+KH6	K	KH6	1	110	KH6,WH6,NH6,AH6,KH7,WH7,NH7,AH7	Hawaii	Hawaiian Islands	OC	31	61		10	20	-157		
+KH7	K	KH7	1	138	KH7K?	Kure Island	Kure Island	OC	31	61	OC-020	10	29	-179		
+KH8	K	KH8	1	9	KH8,AH8,NH8,WH8	American Samoa	American Samoa	OC	32	62		11	-14.3	-170.6		
+KH8-S	K	KH8	1	515	KH8-S,KH8SI	Swains Island	Swains Island	OC	32	62	OC-200	11	-11.06	-171.08	7/22/2006	
+KH9	K	KH9	1	297	KH9,NH9,AH9,WH9	Wake Is	Wake Island	OC	31	65	OC-053	-12	19	167		
+KL7	K	KL7	1	6	KL#,NL#,WL#,AL#	Alaska	Alaska	NA	1			9	60	-150		
+KP1	K	KP1	1	182	KP1,NP1,WP1	Navassa Is	Navassa Island	NA	8	11	NA-098	5	18	-75		
+KP2	K	KP2	1	285	KP2,NP2,WP2,KV4FZ,KV4AA	US Virgin Islands	U.S. Virgin Islands	NA	8	11	NA-106	4	18	-64		
+KP4	K	KP4	1	202	KP4,WP4,NP4,KP3,NP3,WP3	Puerto Rico	Puerto Rico	NA	8	11	NA-099	4	19	-66	5/1/1979	
+KP5	K	KP5	1	43	KP5,NP5,WP5	Desecheo Is	Desecheo Island	NA	8	11	NA-095	4	18	-68	5/1/1979	
+KR6			1	193	~KR6	Okinawa	Ryukyu Island	AS	25	45						5/14/1972
+KS4			1	261	~KS4	Swan Island	Swan Island	NA	7	11						8/31/1972
+KZ5	K	HP	1	28	~KZ5	Canal Zone	Canal Zone	NA	7	11		5	9	-81		9/30/1979
+LA	LA	LA	1	266	LA,LB,LC,LD,LE,LF,LG,LH,LI,LJ,LK,LM,LN	Norway	Norway	EU	14	18		-1	60	11		
+LU	LU	LU	1	100	AY,AZ,LO,LP,LQ,LR,LS,LT,LU,LV,LW,L#	Argentina	Argentina	SA	13			3	-35	-58		
+LU	LU	LU	2	100	AY#A,AZ#A,L#A,LO#A,LP#A,LQ#A,	Argentina	Buenos Aires City	SA	13	14		3	-34.5	-58.5		
+LU	LU	LU	3	100	LR#A,LS#A,LT#A,LU#A,LV#A,LW#A	Argentina	Buenos Aires City	SA	13	14		3	-34.5	-58.5		
+LU	LU	LU	4	100	AY#B,AZ#B,L#B,LO#B,LP#B,LQ#B,	Argentina	Buenos Aires City	SA	13	14		3	-34.5	-58.5		
+LU	LU	LU	5	100	LR#B,LS#B,LT#B,LU#B,LV#B,LW#B	Argentina	Buenos Aires City	SA	13	14		3	-34.5	-58.5		
+LU	LU	LU	6	100	AY#C,AZ#C,L#C,LO#C,LP#C,LQ#C,	Argentina	Buenos Aires City	SA	13	14		3	-34.5	-58.5		
+LU	LU	LU	7	100	LR#C,LS#C,LT#C,LU#C,LV#C,LW#C	Argentina	Buenos Aires City	SA	13	14		3	-34.5	-58.5		
+LU	LU	LU	8	100	AY#D,AZ#D,L#D,LO#D,LP#D,LQ#D,	Argentina	Buenos Aires	SA	13	14		3	-36	-60		
+LU	LU	LU	9	100	LR#D,LS#D,LT#D,LU#D,LV#D,LW#D	Argentina	Buenos Aires	SA	13	14		3	-36	-60		
+LU	LU	LU	10	100	AY#E,AZ#E,L#E,LO#E,LP#E,LQ#E,	Argentina	Buenos Aires	SA	13	14		3	-36	-60		
+LU	LU	LU	11	100	LR#E,LS#E,LT#E,LU#E,LV#E,LW#E	Argentina	Buenos Aires	SA	13	14		3	-36	-60		
+LU	LU	LU	12	100	AY#F,AZ#F,L#F,LO#F,LP#F,LQ#F,	Argentina	Santa Fe	SA	13	14		3	-30	-61		
+LU	LU	LU	13	100	LR#F,LS#F,LT#F,LU#F,LV#F,LW#F	Argentina	Santa Fe	SA	13	14		3	-30	-61		
+LU	LU	LU	14	100	AY#G,AZ#G,L#G,LO#G,LP#G,LQ#G,	Argentina	Chaco, Formosa	SA	13	14		3	-26	-60		
+LU	LU	LU	15	100	LR#G,LS#G,LT#G,LU#G,LV#G,LW#G	Argentina	Chaco, Formosa	SA	13	14		3	-26	-60		
+LU	LU	LU	16	100	AY#H,AZ#H,L#H,LO#H,LP#H,LQ#H,	Argentina	Cordoba	SA	13	14		3	-32	-64		
+LU	LU	LU	17	100	LR#H,LS#H,LT#H,LU#H,LV#H,LW#H	Argentina	Cordoba	SA	13	14		3	-32	-64		
+LU	LU	LU	18	100	AY#I,AZ#I,L#I,LO#I,LP#I,LQ#I,	Argentina	Misiones	SA	13	14		3	-27	-55		
+LU	LU	LU	19	100	LR#I,LS#I,LT#I,LU#I,LV#I,LW#I	Argentina	Misiones	SA	13	14		3	-27	-55		
+LU	LU	LU	20	100	AY#J,AZ#J,L#J,LO#J,LP#J,LQ#J,	Argentina	Entre Rios	SA	13	14		3	-32	-59		
+LU	LU	LU	21	100	LR#J,LS#J,LT#J,LU#J,LV#J,LW#J	Argentina	Entre Rios	SA	13	14		3	-32	-59		
+LU	LU	LU	22	100	AY#K,AZ#K,L#K,LO#K,LP#K,LQ#K,	Argentina	Tucuman	SA	13	14		3	-27	-65		
+LU	LU	LU	23	100	LR#K,LS#K,LT#K,LU#K,LV#K,LW#K	Argentina	Tucuman	SA	13	14		3	-27	-65		
+LU	LU	LU	24	100	AY#L,AZ#L,L#L,LO#L,LP#L,LQ#L,	Argentina	Corrientes	SA	13	14		3	-29	-58		
+LU	LU	LU	25	100	LR#L,LS#L,LT#L,LU#L,LV#L,LW#L	Argentina	Corrientes	SA	13	14		3	-29	-58		
+LU	LU	LU	26	100	AY#M,AZ#M,L#M,LO#M,LP#M,LQ#M,	Argentina	Mendoza	SA	13	14		3	-34	-68		
+LU	LU	LU	27	100	LR#M,LS#M,LT#M,LU#M,LV#M,LW#M	Argentina	Mendoza	SA	13	14		3	-34	-68		
+LU	LU	LU	28	100	AY#N,AZ#N,L#N,LO#N,LP#N,LQ#N,	Argentina	Santiago del Estero	SA	13	14		3	-28	-63		
+LU	LU	LU	29	100	LR#N,LS#N,LT#N,LU#N,LV#N,LW#N	Argentina	Santiago del Estero	SA	13	14		3	-28	-63		
+LU	LU	LU	30	100	AY#O,AZ#O,L#O,LO#O,LP#O,LQ#O,	Argentina	Salta	SA	13	14		3	-25	-65		
+LU	LU	LU	31	100	LR#O,LS#O,LT#O,LU#O,LV#O,LW#O	Argentina	Salta	SA	13	14		3	-25	-65		
+LU	LU	LU	32	100	AY#P,AZ#P,L#P,LO#P,LP#P,LQ#P,	Argentina	San Jaun	SA	13	14		3	-31	-69		
+LU	LU	LU	33	100	LR#P,LS#P,LT#P,LU#P,LV#P,LW#P	Argentina	San Juan	SA	13	14		3	-31	-69		
+LU	LU	LU	34	100	AY#Q,AZ#Q,L#Q,LO#Q,LP#Q,LQ#Q,	Argentina	San Luis	SA	13	14		3	-34	-66		
+LU	LU	LU	35	100	LR#Q,LS#Q,LT#Q,LU#Q,LV#Q,LW#Q	Argentina	San Luis	SA	13	14		3	-34	-66		
+LU	LU	LU	36	100	AY#R,AZ#R,L#R,LO#R,LP#R,LQ#R,	Argentina	Catamarca	SA	13	14		3	-27	-67		
+LU	LU	LU	37	100	LR#R,LS#R,LT#R,LU#R,LV#R,LW#R	Argentina	Catamarca	SA	13	14		3	-27	-67		
+LU	LU	LU	38	100	AY#S,AZ#S,L#S,LO#S,LP#S,LQ#S,	Argentina	La Rioja	SA	13	14		3	-30	-67		
+LU	LU	LU	39	100	LR#S,LS#S,LT#S,LU#S,LV#S,LW#S	Argentina	La Rioja	SA	13	14		3	-30	-67		
+LU	LU	LU	40	100	AY#T,AZ#T,L#T,LO#T,LP#T,LQ#T,	Argentina	Jujuy	SA	13	14		3	-24	-65		
+LU	LU	LU	41	100	LR#T,LS#T,LT#T,LU#T,LV#T,LW#T	Argentina	Jujuy	SA	13	14		3	-24	-65		
+LU	LU	LU	42	100	AY#U,AZ#U,L#U,LO#U,LP#U,LQ#U,	Argentina	La Pampa	SA	13	14		3	-37	-65		
+LU	LU	LU	43	100	LR#U,LS#U,LT#U,LU#U,LV#U,LW#U	Argentina	La Pampa	SA	13	14		3	-37	-65		
+LU	LU	LU	44	100	AY#V,AZ#V,L#V,LO#V,LP#V,LQ#V,	Argentina	Rio Negro	SA	13			3	-41	-68		
+LU	LU	LU	45	100	LR#V,LS#V,LT#V,LU#V,LV#V,LW#V	Argentina	Rio Negro	SA	13			3	-41	-68		
+LU	LU	LU	46	100	AY#W,AZ#W,L#W,LO#W,LP#W,LQ#W,	Argentina	Chubut	SA	13	16		3	-44	-69		
+LU	LU	LU	47	100	LR#W,LS#W,LT#W,LU#W,LV#W,LW#W	Argentina	Chubut	SA	13	16		3	-44	-69		
+LU	LU	LU	48	100	AY#X,AZ#X,L#X,LO#X,LP#X,LQ#X,	Argentina	Santa Cruz, Tierra del Fuego	SA	13	16		3	-51	-51		
+LU	LU	LU	49	100	LR#X,LS#X,LT#X,LU#X,LV#X,LW#X	Argentina	Santa Cruz, Tierra del Fuego	SA	13	16		3	-51	-51		
+LU	LU	LU	50	100	AY#Y,AZ#Y,L#Y,LO#Y,LP#Y,LQ#Y,	Argentina	Neuquen	SA	13			3	-38	-70		
+LU	LU	LU	51	100	LR#Y,LS#Y,LT#Y,LU#Y,LV#Y,LW#Y	Argentina	Neuquen	SA	13			3	-38	-70		
+LX	LX	LX	1	254	LX	Luxembourg	Luxembourg	EU	14	27		-1	49	7		
+LY	LY	LY	1	146	LY	Lithuania	Lithuania	EU	15	29		-3	55	26		
+LZ	LZ	LZ	1	212	LZ	Bulgaria	Bulgaria	EU	20	28		-2	43	23		
+OA	OA	OA	1	136	OA,4T,OB,OC	Peru	Peru	SA	10	12		5	-12	-77		
+OA	OA	OA	2	136	OA5,4T5,OB5,OC5	Peru	Peru 5	SA	10	12		5	-15	-74		
+OA	OA	OA	3	136	OA9,4T9,OB9,OC9	Peru	Peru 9	SA	10	12		5	-7	-77		
+OA	OA	OA	4	136	OA8,4T8,OB8,OC8	Peru	Peru 8	SA	10	12		5	-5	-75		
+OA	OA	OA	5	136	OA6,4T6,OB6,OC6	Peru	Peru 6	SA	10	12		5	-18	-72		
+OA	OA	OA	6	136	OA4,4T4,OB4,OC4	Peru	Peru 4	SA	10	12		5	-13	-76		
+OA	OA	OA	7	136	OA3,4T3,OB3,OC3	Peru	Peru 3	SA	10	12		5	-9	-76		
+OA	OA	OA	8	136	OA2,4T2,OB2,OC2	Peru	Peru 2	SA	10	12		5	-7	-78		
+OA	OA	OA	9	136	OA1,4T1,OB1,OC1	Peru	Peru 1	SA	10	12		5	-5	-81		
+OA	OA	OA	10	136	OA7,4T7,OB7,OC7	Peru	Peru 7	SA	10	12		5	-15	-72		
+OD	OD	OD	1	354	OD	Lebanon	Lebanon	AS	20	39		-2	34	35		
+OE	OE	OE	1	206	OE,4U1V	Austria	Austria	EU	15	28		-1	48	16		
+OH	OH	OH	1	224	OF,OG,OH,OI,OJ	Finland	Finland	EU	15	18		-2	60	25		
+OH0	OH	OH	1	5	OH0,OF0,OG0,OI0	Aland Is	Aland Island	EU	15	18	EU-002	-2	60	20		
+OJ0	OH	OH	1	167	OJ0	Market Reef	Market Reef	EU	15	18	EU-053	-1	60	19		
+OK	OK	OK	1	218	~OK	Czechoslovakia	Czechoslovakia	EU	15	28		-1	50	14		12/31/1992
+OL	OL	OL	1	503	OK,OL	Czech Republic	Czech Republic	EU	15	28		-1	50	16	1/1/1993	
+OM	OM	OM	1	504	OM	Slovak Republic	Slovak Republic	EU	15	28		-1	49	20	1/1/1993	
+ON	ON	ON	1	209	ON,OO,OP,OQ,OR,OS,OT	Belgium	Belgium	EU	14	27		-1	51	4		
+OX	OX	OX	1	237	OX,XP	Greenland	Greenland	NA	40			3	63	-52		
+OY	OY	OY	1	222	OY,OW	Faroe Is	Faroe Islands	EU	14	18	EU-018	0	62	-7		
+OZ	OZ	OZ	1	221	OZ,OU,OV,5P,5Q	Denmark	Denmark	EU	14	18		-1	56	13		
+P2	P2	P2	1	163	P2	Papua New Guinea	Papua New Guinea	OC	28	51		-10	-7	146	9/16/1975	
+P2G			1	267	~P2G	Terr New Guinea	Territorial New Guinea	OC	28	51						9/15/1975
+P2P			1	198	~P2P	Papua Terr	Papua Territory	OC	28	51						9/15/1975
+P4	P4	P4	1	91	P4	Aruba	Aruba	SA	9	11	SA-036	4	12	-70	1/1/1986	
+P5	P5	P5	1	344	P5,P6,P7,P8,P9,HM	DPRK (North Korea)	North Korea	AS	25	44		-9	42	125		
+PA	PA	PA	1	263	PA,PB,PC,PD,PE,PF,PG,PH,PI	Netherlands	Netherlands	EU	14	27		-1	52	5		
+PJ2	PJ2	PJ	1	85	PJ0,PJ1,PJ2,PJ3,PJ9	Bonaire,Curacao	Bonaire	SA	9	11	SA-006	4	12.16	-68.25		
+PJ2	PJ2	PJ	1	85	PJ4	Bonaire,Curacao	Curacao	SA	9	11	SA-006	4	12	-69		
+PJ5	PJ5	PJ	1	255	PJ5,PJ6	Sint Maarten, Saba, St Eustati	Saba, and St Eustatius Is.	NA	8	11	NA-145	4	17.6	-63		
+PJ5	PJ5	PJ	2	255	PJ7,PJ8	Sint Maarten, Saba, St Eustati	St Maarten	NA	8	11	NA-105	4	18.1	-63.1		
+PK1			1	119	~PK1	Java	Java	OC	28	54						4/30/1963
+PK4			1	258	~PK4	Sumatra	Sumatra	OC	28	54						4/30/1963
+PK5			1	183	~PK5	Netherlands Borneo	Netherlands Borneo	OC	28	54						4/30/1963
+PK6			1	30	~PK6	Celebe/Molucca Is	Celebe and Molucca Islands	OC	28	54						4/30/1963
+PY	PY	PY	1	108	PP,PQ,PR,PS,PT,PU,PV,PW,PX,PY,ZV,ZW,ZX,ZY,ZZ	Brazil	Brazil	SA	11			4	-23	-43		
+PY	PY	PY	2	108	PW1,PX1,PY1,ZV1,ZW1,ZX1	Brazil	Brazil 1 (Rio de Janeiro)	SA	11	15		4	-23	-43		
+PY	PY	PY	3	108	PP1,PQ1,PR1,PS1,PT1	Brazil	Brazil 1 (Rio de Janeiro)	SA	11	15		4	-23	-43		
+PY	PY	PY	4	108	PU1,PV1,ZY1,ZZ1	Brazil	Brazil 1 (Rio De Janeiro)	SA	11	15		4	-23	-43		
+PY	PY	PY	5	108	PW2,PX2,PY2,ZV2,ZW2,ZX2	Brazil	Brazil 2 (Sao Paulo)	SA	11	15		4	-23	-47		
+PY	PY	PY	6	108	PP2,PQ2,PR2,PS2,PT2	Brazil	Brazil 2 (Sao Paulo)	SA	11	15		4	-23	-47		
+PY	PY	PY	7	108	PU2,PV2,ZY2,ZZ2	Brazil	Brazil 2 (Sao Paulo)	SA	11	15		4	-23	-47		
+PY	PY	PY	8	108	PP3,PQ3,PR3,PS3,PT3	Brazil	Brazil 3 (Porto Alegre)	SA	11	15		4	-30	-51		
+PY	PY	PY	9	108	PW3,PX3,PY3,ZV3,ZW3	Brazil	Brazil 3 (Porto Alegre)	SA	11	15		4	-30	-51		
+PY	PY	PY	10	108	PU3,PV3,ZX3,ZY3,ZZ3	Brazil	Brazil 3 (Porto Alegre)	SA	11	15		4	-30	-51		
+PY	PY	PY	11	108	PP4,PQ4,PR4,PS4,PT4	Brazil	Brazil 4 (Belo Horizonte)	SA	11	15		4	-20	-43		
+PY	PY	PY	12	108	PW4,PX4,PY4,ZV4,ZW4	Brazil	Brazil 4 (Belo Horizonte)	SA	11	15		4	-20	-43		
+PY	PY	PY	13	108	PU4,PV4,ZX4,ZY4,ZZ4,	Brazil	Brazil 4 (Belo Horizonte)	SA	11	15		4	-20	-43		
+PY	PY	PY	14	108	PP5,PQ5,PR5,PS5,PT5	Brazil	Brazil 5 (Curtiba)	SA	11	15		4	-26	-49		
+PY	PY	PY	15	108	PW5,PX5,PY5,ZV5,ZW5	Brazil	Brazil 5 (Curtiba)	SA	11	15		4	-26	-49		
+PY	PY	PY	16	108	PU5,PV5,ZX5,ZY5,ZZ5,	Brazil	Brazil 5 (Curtiba)	SA	11	15		4	-26	-49		
+PY	PY	PY	17	108	PP6,PQ6,PR6,PS6,PT6	Brazil	Brazil 6 (Salvador-Bahia)	SA	11	13		4	-13	-38		
+PY	PY	PY	18	108	PW6,PX6,PY6,ZV6,ZW6	Brazil	Brazil 6 (Salvador-Bahia)	SA	11	13		4	-13	-38		
+PY	PY	PY	19	108	PU6,PV6,ZX6,ZY6,ZZ6,	Brazil	Brazil 6 (Salvador-Bahia)	SA	11	13		4	-13	-38		
+PY	PY	PY	20	108	PP7,PQ7,PR7,PS7,PT7	Brazil	Brazil 7 (Recife)	SA	11	13		4	-8	-35		
+PY	PY	PY	21	108	PU8,PV8,ZW8,ZY8,ZZ8,	Brazil	Brazil 7 (Recife)	SA	11	12		4	-8	-35		
+PY	PY	PY	22	108	PW7,PX7,PY7,ZV7,ZX7	Brazil	Brazil 7 (Recife)	SA	11	13		4	-8	-35		
+PY	PY	PY	23	108	PU7,PV7,ZW7,ZY7,ZZ7,	Brazil	Brazil 7 (Recife)	SA	11	13		4	-8	-35		
+PY	PY	PY	24	108	PW8,PX8,PY8,ZV8,ZX8	Brazil	Brazil 8 (Manaus)	SA	11	12		4	-3	-60		
+PY	PY	PY	25	108	PP8,PQ8,PR8,PS8,PT8	Brazil	Brazil 8 (Manaus)	SA	11	13		4	-3	-60		
+PY	PY	PY	26	108	PU9,PV9,PW9,PX9,PY9,ZV9,ZW9,ZY9,ZZ9	Brazil	Brazil 9 (Mato Grosso)	SA	11	15		4	-16	-55		
+PY	PY	PY	27	108	PP9,PQ9,PR9,PS9,PT9,ZX9	Brazil	Brazil 9 (Mato Grosso)	SA	11	15		4	-16	-55		
+PY0-F	PY	PY	1	56	PP0F,PQ0F,PR0F,PS0F,PT0F,PU0F,PV0F,PW0F,PX0F,PY0F	Fernando De Noronha	Fernando De Noronha	SA	11	13	SA-003	2	-4	-33		
+PY0-F	PY	PY	2	56	PP0ZF,PQ0ZF,PR0ZF,PS0ZF,PT0ZF	Fernando De Noronha	Fernando De Noronha	SA	11	13	SA-003	2	-4	-33		
+PY0-F	PY	PY	3	56	PU0ZF,PV0ZF,PW0ZF,PX0ZF,PY0ZF,PY0-F	Fernando De Noronha	Fernando De Noronha	SA	11	13	SA-003	2	-4	-33		
+PY0-F	PY	PY	4	56	ZV0F,ZW0F,ZX0F,ZY0F,ZZ0F	Fernando De Noronha	Fernando De Noronha	SA	11	13	SA-003	2	-4	-33		
+PY0-F	PY	PY	5	56	ZV0ZF,ZW0ZF,ZX0ZF,ZY0ZF,ZZ0ZF	Fernando De Noronha	Fernando De Noronha	SA	11	13	SA-003	2	-4	-33		
+PY0-S	PY	PY	1	253	PU0ZS,PV0ZS,PW0ZS,PX0ZS,PY0ZS,PY0-S	Saint Peter & St Paul Rocks	St Peter and St Paul Rocks	SA	11	13	SA-014	2	2	-32		
+PY0-S	PY	PY	2	253	ZV0S,ZW0S,ZX0S,ZY0S,ZZ0S	Saint Peter & St Paul Rocks	St Peter and St Paul Rocks	SA	11	13	SA-014	2	2	-32		
+PY0-S	PY	PY	3	253	ZV0ZS,ZW0ZS,ZX0ZS,ZY0ZS,ZZ0ZS	Saint Peter & St Paul Rocks	St Peter and St Paul Rocks	SA	11	13	SA-014	2	2	-32		
+PY0-S	PY	PY	4	253	PP0ZS,PQ0ZS,PR0ZS,PS0ZS,PT0ZS	Saint Peter & St Paul Rocks	St Peter and St Paul Rocks	SA	11	13	SA-014	2	2	-32		
+PY0-S	PY	PY	5	253	PP0S,PQ0S,PR0S,PS0S,PT0S,PU0S,PV0S,PW0S,PX0S,PY0S	Saint Peter & St Paul Rocks	St Peter and St Paul Rocks	SA	11	13	SA-014	2	2	-32		
+PY0-T	PY	PY	1	273	PU0ZT,PV0ZT,PW0ZT,PX0ZT,PY0ZT,PY0-T	Trindade & Martin Vaz Islands	Trindade and Martin Vas Island	SA	11	15	SA-010	2	-21	-31		
+PY0-T	PY	PY	2	273	PP0T,PQ0T,PR0T,PS0T,PT0T,PU0T,PV0T,PW0T,PX0T,PY0T	Trindade & Martin Vaz Islands	Trindade and Martin Vas Island	SA	11	15	SA-010	2	-21	-31		
+PY0-T	PY	PY	3	273	PP0ZT,PQ0ZT,PR0ZT,PS0ZT,PT0ZT	Trindade & Martin Vaz Islands	Trindade and Martin Vas Island	SA	11	15	SA-010	2	-21	-31		
+PY0-T	PY	PY	4	273	ZV0T,ZW0T,ZX0T,ZY0T,ZZ0T	Trindade & Martin Vaz Islands	Trindade and Martin Vas Island	SA	11	15	SA-010	2	-21	-31		
+PY0-T	PY	PY	5	273	ZV0ZT,ZW0ZT,ZX0ZT,ZY0ZT,ZZ0ZT,ZV0M	Trindade & Martin Vaz Islands	Trindade and Martin Vas Island	SA	11	15	SA-010	2	-21	-31		
+PZ	PZ	PZ	1	140	PZ	Suriname	Suriname	SA	9	12		3	6	-55		
+R1F	UA	UA	1	61	R1FJ,U1FJL,UA1PAL,UA1PAM,UK1PGO,FJL	Franz Josef Land	Franz Josef Land	EU	40	75	EU-019	3	81	55		
+R1M	UA	UA	1	151	R1MV	Malyj Vysotski Is	Malyj Vysotski Island	EU	16	29	EU-117	-3	61	29		
+S0	S0	S0	1	302	S0	Western Sahara	Western Sahara	AF	33	46		0	24	-14		
+S2	S2	S2	1	305	S2,S3	Bangladesh	Bangladesh	AS	22	41		-6	24	91		
+S5	S5	S5	1	499	S5	Slovenia	Slovenia	EU	15	28		-1	46	15		
+S7	S7	S7	1	379	S7	Seychelles	Seychelles	AF	39	53		-4	-4	56		
+S9	S9	S9	1	219	S9	Sao Tome & Principe	Sao Tome	AF	36	47		0	0	6		
+SM	SM	SM	1	284	SA,SB,SC,SD,SE,SF,SG,SH,SI,SJ,SK,SL,SM,7S,8S	Sweden	Sweden	EU	14	18		-1	59	18		
+SP	SP	SP	1	269	SN,SO,SP,SQ,SR,HF,3Z	Poland	Poland	EU	15	28		-1	52	21		
+ST	ST	ST	1	466	ST,6T,6U	Sudan	Sudan	AF	34			-2	16	33		
+ST0	ST0	ST	1	244	~ST0,~6T0,~6U0	Southern Sudan	Southern Sudan	AF	34			-2	5	32	5/7/1972	4/30/1998
+SU	SU	SU	1	478	SS,SU,6A,6B	Egypt	Egypt	AF	34	38		-2	30	31		
+SV	SV	SV	1	236	SV,SW,SX,SY,SZ,J4	Greece	Greece	EU	20	28		-2	38	24		
+SV5	SV	SV	1	45	SV5,SW5,SX5,SZ5,J45	Dodecanese	Dodecanese	EU	20	28	EU-001	-2	37	28		
+SV9	SV	SV	1	40	SV9,SW9,SX9,SZ9,J49	Crete	Crete	EU	20	28		-2	34	25		
+SV-A	SV	SV	1	180	SV-A,SY2A,SV2ASP	Mount Athos	Mount Athos	EU	20	28		-2	40	24		
+T2	T2	T2	1	282	T2	Tuvalu	Tuvalu	OC	31	65	OC-015	-12	-9	179	1/1/1976	
+T30	T30	T3	1	301	T30	Western Kiribati	Western Kiribati	OC	31	65	OC-017	-12	-5	175		
+T31	T31	T3	1	31	T31	Central Kiribati	Central Kiribati	OC	31	62	OC-043	-13	-4	-165		
+T32	T32	FO-F	1	48	T32	Eastern Kiribati	Eastern Kiribati	OC	31			-14	2	-157		
+T33	T33	T3	1	490	T33	Banaba Island	Banaba Island	OC	31	65	OC-018	-11	-4	170		
+T5	T5	T5	1	232	T5,6O	Somalia	Somali	AF	37	48		-3	2	46		
+T7	T7	T7	1	278	T7	San Marino	San Marino	EU	15	28		-1	44	13		
+T8	T8	T8	1	22	T8	Palau	Western Caroline and Palau Island	OC	27	64	OC-009	-10	7	134		
+TA	TA	TA	1	390	TA,TB,TC,YM	Turkey	Turkey	EU	20	39		-3	40	33		
+TF	TF	TF	1	242	TF	Iceland	Iceland	EU	40	17		0	64	-22		
+TG	TG	TG	1	76	TG,TD	Guatemala	Guatemala	NA	7	11		6	15	-95		
+TI	TI	TI	1	308	TI,TE	Costa Rica	Costa Rica	NA	7	11		6	10	-84		
+TI9	TI	TI9	1	37	TI9,TE9	Cocos Island	Cocos Island	NA	7	11	NA-012	6	5	-87		
+TJ	TJ	TJ	1	406	TJ	Cameroon	Cameroon	AF	36	47		-1	4	12		
+TK	F	TK	1	214	TK,FC	Corsica	Corsica	EU	15	28		-1	42	9		
+TL	TL	TL	1	408	TL	Central African Republic	Central African Republic	AF	36	47		-1	5	18	8/13/1960	
+TN	TN	TN	1	412	TN	Republic of the Congo	Congo	AF	36	52		-1	-4	15	8/15/1960	
+TR	TR	TR	1	420	TR	Gabon	Gabon	AF	36	52		-1	1	9	8/17/1960	
+TT	TT	TT	1	410	TT	Chad	Chad	AF	36	47		-1	12	15	8/11/1960	
+TU	TU	TU	1	428	TU	Cote D'Ivoire	Ivory Coast	AF	35	46		0	6	-4	8/7/1960	
+TX0	TX0	TX0	1	512	TX0	Chesterfield Is	Chesterfield Islands	OC	30	56	OC-176	-10	-20	158	3/21/2000	
+TY	TY	TY	1	416	TY	Benin	Benin	AF	35	46		6	6	2	8/1/1960	
+TZ	TZ	TZ	1	442	TZ	Mali	Mali	AF	35	46		0	13	-8	6/20/1960	
+UA	UA	UA	1	54	R?1,R?3,R?4,R?5,R?6,R?7,U!1,U!3,U!4,U!5,U!6,U!7,U1,U3,U4,U6,R1,R3,R4,R5,R6,R7	European Russia	European Russia	EU	16			-3	54	40		
+UA	UA	UA	2	54	U1A,U1B,U1D,U1F,U1G,U1H,U1I,U1J,U1L,U1M	European Russia	St. Petersburg	EU	16	29		-3	60	30		
+UA	UA	UA	3	54	R1B,R1D,R1F,R1G,R1H,R1I,R1J,R1L,R1M	European Russia	St. Petersburg	EU	16	29		-3	60	30		
+UA	UA	UA	4	54	R?1A,R?1B,R?1D,R?1F,R?1G,R?1H,R?1I,R?1J,R?1L,R?1M	European Russia	St. Petersburg	EU	16	29		-3	60	30		
+UA	UA	UA	5	54	U!1A,U!1B,U!1D,U!1F,U!1G,U!1H,U!1I,U!1J,U!1L,U!1M	European Russia	St. Petersburg	EU	16	29		-3	60	30		
+UA	UA	UA	6	54	R?1C,U!1C,R1C,U1C	European Russia	Leningrad region	EU	16	29		-3	60	30		
+UA	UA	UA	7	54	R?1N,U!1N,R1N,U1N	European Russia	Repbulic of Karelia	EU	16	19		-3	65	33		
+UA	UA	UA	8	54	R?1O,R1O	European Russia	Arkhangelsk	EU	16	75		-3	75	50		
+UA	UA	UA	9	54	U!1O,U1O	European Russia	Arkhangelsk	EU	16	19		-3	65	40		
+UA	UA	UA	10	54	R?1P,U!1P,R1P,U1P	European Russia	Nenetsky Autonomous Okrug	EU	16	20		-3	70	60		
+UA	UA	UA	11	54	R?1Q,R?1R,R?1S,U!1Q,U!1R,U!1S,R1Q,R1R,R1S,U1R,U1S	European Russia	Vologda	EU	16	29		-3	58	40		
+UA	UA	UA	12	54	R?1T,R?1U,U!1T,U!1U,R1T,R1U,U1T,U1U	European Russia	Novgorod	EU	16	29		-3	58	32		
+UA	UA	UA	13	54	R?1W,R?1X,U!1W,U!1X,R1W,R1X,U1W,U1X	European Russia	Pskov	EU	16	29		-3	58	57		
+UA	UA	UA	14	54	R?1Y,R?1Z,U!1Y,U!1Z,R1Y,R1Z,U1Y,U1Z	European Russia	Murmansk	EU	16	19		-3	68	34		
+UA	UA	UA	15	54	R?3A,R?3B,R?3C,R?3H,U!3A,U!3B,U!3C,U!3H	European Russia	Moscow	EU	16	29		-3	55.75	37.62		
+UA	UA	UA	16	54	R3A,R3B,R3C,R3H,U3A,U3B,U3C,U3H	European Russia	Moscow	EU	16	29		-3	55.75	37.62		
+UA	UA	UA	17	54	R?3D,U!3D,R?3F,U!3F,R3D,R3F,U3D,U3F	European Russia	Moscow region	EU	16	29		-3	55.75	37.62		
+UA	UA	UA	18	54	R?3E,U!3E,R3E,U3E	European Russia	Orel	EU	16	29		-3	52	36		
+UA	UA	UA	19	54	R?3G,U!3G,R3G,U3G	European Russia	Lipetsk	EU	16	29		-3	52	39		
+UA	UA	UA	20	54	R?3I,R?3J,U!3I,U!3J,R3I,R3J,U3I,U3J	European Russia	Tver	EU	16	29		-3	55	35		
+UA	UA	UA	21	54	R?3L,U!3L,R3L,U3L	European Russia	Smolensk	EU	16	29		-3	54	33		
+UA	UA	UA	22	54	R?3M,U!3M,R3M,U3M	European Russia	Yaroslavl	EU	16	29		-3	58	40		
+UA	UA	UA	23	54	R?3N,R?3O,U!3N,U!3O,R3N,R3O,U3N,U3O	European Russia	Kostroma	EU	16	29		-3	58	42		
+UA	UA	UA	24	54	R?3P,U!3P,R3P,U3P	European Russia	Tula	EU	16	29		-3	54	38		
+UA	UA	UA	25	54	R?3Q,U!3Q,R3Q,U3Q	European Russia	Voronezh	EU	16	29		-3	52	39		
+UA	UA	UA	26	54	R?3R,U!3R,R3R,U3R	European Russia	Tambov	EU	16	29		-3	53	42		
+UA	UA	UA	27	54	R?3S,U!3S,R3S,U3S	European Russia	Ryazan	EU	16	29		-3	55	40		
+UA	UA	UA	28	54	R?3T,U!3T,R3T,U3T	European Russia	Nizhny Novgorod	EU	16	29		-3	57	44		
+UA	UA	UA	29	54	R?3U,U!3U,R3U,U3U	European Russia	Ivanovo	EU	16	29		-3	57	41		
+UA	UA	UA	30	54	R?3V,U!3V,R3V,U3V	European Russia	Vladimir	EU	16	29		-3	56	40		
+UA	UA	UA	31	54	R?3W,U!3W,R3W,U3W	European Russia	Kursk	EU	16	29		-3	52	36		
+UA	UA	UA	32	54	R?3X,U!3X,R3X,U3X	European Russia	Kaluga	EU	16	29		-3	55	36		
+UA	UA	UA	33	54	R?3Y,U!3Y,R3Y,U3Y	European Russia	Bryansk	EU	16	29		-3	53	34		
+UA	UA	UA	34	54	R?3Z,U!3Z,R3Z,U3Z	European Russia	Belgorod	EU	16	29		-3	51	36		
+UA	UA	UA	35	54	R?4A,R?4B,U!4A,U!4B,R4A,U4A	European Russia	Volgograd	EU	16	29		-3	49	45		
+UA	UA	UA	36	54	R?4C,R?4D,U!4C,U!4D,R4C,R4D,U4C,U4D	European Russia	Saratov	EU	16	29		-3	52	46		
+UA	UA	UA	37	54	R?4F,U!4F,R4F,U4F	European Russia	Penza	EU	16	29		-3	53	45		
+UA	UA	UA	38	54	R?4H,R?4I,U!4H,U!4I,R4H,R4I,U4H,U4I	European Russia	Samara	EU	16	30		-3	53	50		
+UA	UA	UA	39	54	R?4L,R?4M,U!4L,U!4M,R4L,R4M,U4L,U4M	European Russia	Uljanovsk	EU	16	29		-3	54	48		
+UA	UA	UA	40	54	R?4N,R?4O,U!4N,U!4O,R4N,R4O,U4N,U4O	European Russia	Kirov	EU	16	30		-3	58	50		
+UA	UA	UA	41	54	R?4P,R?4Q,R?4R,U!4P,U!4Q,U!4R,R4P,R4Q,R4R,U4P,U4Q,U4R	European Russia	Republic of Tataria	EU	16	30		-3	53	58		
+UA	UA	UA	42	54	R?4S,R?4T,U!4S,U!4T,R4S,R4T,U4S,U4T	European Russia	Republic of Marij-El	EU	16	29		-3	55	53		
+UA	UA	UA	43	54	R?4U,U!4U,R4U,U4U	European Russia	Republic of Mordovia	EU	16	29		-3	54	45		
+UA	UA	UA	44	54	R?4W,U!4W,R4W,U4W	European Russia	Republic of Udmurtia	EU	16	30		-3	57	57		
+UA	UA	UA	45	54	R?4Y,R?4Z,U!4Y,U!4Z,R4Y,R4Z,U4Y,U4Z	European Russia	Republic of Chuvashia	EU	16	29		-3	53	53		
+UA	UA	UA	46	54	R?6A,R?6B,R?6C,R?6D,U!6A,U!6B,U!6C,U!6D,R6A,R6B,R6C,R6D,U6A,U6B,U6C,U6D	European Russia	Krasnodar	EU	16	29		-3	45	39		
+UA	UA	UA	47	54	R?6E,U!6E,R6E,U6E	European Russia	Republic of Karachaevo-Cherkessia	EU	16	29		-3	42	43		
+UA	UA	UA	48	54	R?6F,R?6G,R?6H,U!6F,U!6G,U!6H,R6F,R6G,R6H,U6F,U6G,U6H	European Russia	Stavropol	EU	16	29		-3	45	42		
+UA	UA	UA	49	54	R?6I,U!6I,R6I,U6I	European Russia	Republic of Kalmykia	EU	16	29		-3	46	45		
+UA	UA	UA	50	54	R?6J,U!6J,R6J,U6J	European Russia	Republic of Northern Osetia	EU	16	29		-3	43	43		
+UA	UA	UA	51	54	R?6L,R?6M,R?6N,R?6O,U!6L,U!6M,U!6N,U!6O,R6L,R6M,R6N,R6O,U6L,U6M,U6N,U6O	European Russia	Rostov	EU	16	29		-3	47	40		
+UA	UA	UA	52	54	R?6P,R?6Q,R?6R,U!6P,U!6Q,U!6R,R6P,R6Q,R6R,U6P,U6Q,U6R	European Russia	Republic of Chechnya	EU	16	29		-3	42	47		
+UA	UA	UA	53	54	R?6U,R?6V,U!6U,U!6V,R6U,R6V,U6U,U6V	European Russia	Astrakhan	EU	16	29		-3	46	48		
+UA	UA	UA	54	54	R?6W,U!6W,R6W,U6W	European Russia	Republic of Daghestan	EU	16	29		-3	42	48		
+UA	UA	UA	55	54	R?6X,U!6X,R6X,U6X	European Russia	Republic of Kabardino-Balkaria	EU	16	29		-3	43	42		
+UA	UA	UA	56	54	R?6Y,U!6Y,R6Y,U6Y	European Russia	Republic of Adygeya	EU	16	29		-3	45	41		
+UA0	UA0	UA	1	15	R?0,R?8,R?9,U!0,U!8,U!9,R0,R8,R9,U0,U9	Asiatic Russia	Asiatic Russia	AS				-7	62	130		
+UA0	UA0	UA	2	15	R?0A,U!0A,R0A,U0A	Asiatic Russia	Krasnoyarsk	AS	18	32		-5	56	93		
+UA0	UA0	UA	3	15	R?0B,U!0B,R0B,U0B	Asiatic Russia	Taymyr Autonomous Okrug	AS	18	22		-5	73	91		
+UA0	UA0	UA	4	15	R?0C,U!0C,R0C,U0C	Asiatic Russia	Khabarovsk	AS	19	34		-8	48	135		
+UA0	UA0	UA	5	15	R?0D,U!0D,R0D,U0D	Asiatic Russia	Yevreyskaya Autonomous Okrug	AS	19	33		-8	48	133		
+UA0	UA0	UA	6	15	R?0E,R?0F,R?0G,U!0E,U!0F,U!0G,R0E,R0F,R0G,U0E,U0F,U0G	Asiatic Russia	Sakhalin	AS	19	34		-8	47	143		
+UA0	UA0	UA	7	15	R?0H,U!0H,R0H,U0H	Asiatic Russia	Evenkiysky Autonomous Okrug	AS	18	22		-7	64	100		
+UA0	UA0	UA	8	15	R?0I,U!0I,R0I,U0I	Asiatic Russia	Magadan	AS	19	24		-8	60	151		
+UA0	UA0	UA	9	15	R?0J,U!0J,R0J,U0J	Asiatic Russia	Amurskaya	AS	19	33		-7	52	127		
+UA0	UA0	UA	10	15	R?0K,U!0K,R0K,U0K	Asiatic Russia	Chukotka Autonomous Okrug	AS	19	26		-8	65	175		
+UA0	UA0	UA	11	15	R?0L,R?0M,R?0N,U!0L,U!0M,U!0N,R0L,R0M,R0N,U0L,UOM,U0N	Asiatic Russia	Primorskiy Kray	AS	19	34		-8	43	132		
+UA0	UA0	UA	12	15	R?0O,R?0P,R?8O,R?8P,U!0O,U!0P,R0O,R0P,U0O,U0P	Asiatic Russia	Republic of Buryatia	AS	18	32		-7	52	107		
+UA0	UA0	UA	13	15	R?0Q,R?0R,U!0Q,U!0R,R0Q,R0R,U0Q,U0R	Asiatic Russia	Republic of Yakutia	AS	19	23		-7	62	130		
+UA0	UA0	UA	14	15	R?0S,R?0T,U!0S,U!0T,R0S,R0T,U0S,U0T	Asiatic Russia	Irkutsk	AS	18	32		-7	52	104		
+UA0	UA0	UA	15	15	R?0U,R?0V,U!0U,U!0V,R0U,R0V,U0U,U0V	Asiatic Russia	Chita	AS	18	33		-7	52	113		
+UA0	UA0	UA	16	15	R?0W,U!0W,R0W,U0W	Asiatic Russia	Republic of Khakassia	AS	18	32		-6	53	93		
+UA0	UA0	UA	17	15	R?0X,U!0X,R0X,U0X	Asiatic Russia	Koryaksky Autonomous Okrug	AS	19	25		-6	57	160		
+UA0	UA0	UA	18	15	R?0Y,U!0Y,R0Y,U0Y	Asiatic Russia	Republic of Tuva	AS	23	32		-6	52	95		
+UA0	UA0	UA	19	15	R?0Z,U!0Z,R0Z,U0Z	Asiatic Russia	Kamchatka	AS	19	35		-6	53	159		
+UA0	UA0	UA	20	15	R?8T,U!8T,R8T	Asiatic Russia	Ust Ordynsky Autonomous Okrug	AS	18	32		-6	56	102		
+UA0	UA0	UA	21	15	R?8V,U!8V,R8V	Asiatic Russia	Aginsky Buryatsky Auton. Okrug	AS	18	32		-6	52	107		
+UA0	UA0	UA	22	15	R?9A,U!9A,R!9B,U!9B,R9A,R9B,U9A,U9B	Asiatic Russia	Chelyabinsk	AS	17	30		-4	54	61		
+UA0	UA0	UA	23	15	R?9C,R?9D,R?9E,U!9C,U!9D,U!9E,R9C,R9D,R9E,U9C,U9D,U9E	Asiatic Russia	Sverdlovsk	AS	17	30		-4	57	61		
+UA0	UA0	UA	24	15	R?9F,U!9F,R9F,U9F	Asiatic Russia	Perm	AS	17	30		-4	57	57		
+UA0	UA0	UA	25	15	R?9G,U!9G,R9G	Asiatic Russia	Komi-Permiatsky Auton.Okrug	AS	17	30		-4	60	55		
+UA0	UA0	UA	26	15	R?9H,R?9I,U!9H,U!9I,R9H,R9I,U9H,U9I	Asiatic Russia	Tomsk	AS	18	31		-4	57	85		
+UA0	UA0	UA	27	15	R?9J,U!9J,R9J,U9J	Asiatic Russia	Khanty-Mansyisky Auton.Okrug	AS	17	21		-4	61	69		
+UA0	UA0	UA	28	15	R?9K,U!9K,R9K,U9K	Asiatic Russia	Yamalo-Nenetsky Auton.Okrug	AS	17	21		-4	65	75		
+UA0	UA0	UA	29	15	R?9L,U!9L,R9L,U9L	Asiatic Russia	Tyumen	AS	17	30		-4	57	65		
+UA0	UA0	UA	30	15	R?9M,R?9N,U!9M,U!9N,R9M,R9N,U9M,U9N	Asiatic Russia	Omsk	AS	17	30		-4	55	74		
+UA0	UA0	UA	31	15	R?9O,R?9P,U!9O,U!9P,R9O,R9P,U9O,U9P	Asiatic Russia	Novosibirsk	AS	18	31		-4	55	83		
+UA0	UA0	UA	32	15	R?9Q,R?9R,U!9Q,U!9R,R9Q,R9R,U9Q,U9R	Asiatic Russia	Kurgan	AS	17	30		-4	55	65		
+UA0	UA0	UA	33	15	R?9S,R?9T,U!9S,U!9T,R9S,R9T,U9S,U9T	Asiatic Russia	Orenburg	AS	16	30		-5	53	55		
+UA0	UA0	UA	34	15	R?9U,R?9V,U!9U,U!9V,R9U,R9V,U9U,U9V	Asiatic Russia	Kemerovo	AS	18	31		-4	55	86		
+UA0	UA0	UA	35	15	R?9W,U!9W,R9W,U9W	Asiatic Russia	Bashkortostan	AS	16	30		-4	55	56		
+UA0	UA0	UA	36	15	R?9X,UA!X,R9X,U9X	Asiatic Russia	Komi	AS	17	20		-4	67	55		
+UA0	UA0	UA	37	15	R?9Y,U!9Y,R9Y,U9Y	Asiatic Russia	Altaysky Kray	AS	18	31		-4	53	85		
+UA0	UA0	UA	38	15	R?9Z,U!9Z,R9Z,U9Z	Asiatic Russia	Gorno-Altaysky	AS	18	31		-4	52	86		
+UA2	UA2	UA	1	126	R?2,U!2,R2,U2	Kaliningrad	Kaliningrad	EU	15	29		-3	55	21		
+UJ	UJ	UJ	1	292	UJ,UK,UL,UM,U8	Uzbekistan	Uzbekistanian	AS	17	30		-5	40	64		
+UJ	UJ	UJ	2	292	UJ#A,UK#A,UL#A,UM#A,UI8A	Uzbekistan	Tashkent	AS	17	30		-5	41	70		
+UJ	UJ	UJ	3	292	UJ#B,UK#B,UL#B,UM#B,U8B	Uzbekistan	Tashkentskaya	AS	17	30		-5	41	70		
+UJ	UJ	UJ	4	292	UJ#C,UK#C,UL#C,UM#C,U8C	Uzbekistan	Kashkadarskaya	AS	17	30		-5	40	64		
+UJ	UJ	UJ	5	292	UJ#D,UK#D,UL#D,UM#D,U8D	Uzbekistan	Syrdarinskaya	AS	17	30		-5	40	64		
+UJ	UJ	UJ	6	292	UJ#F,UK#F,UL#F,UM#F,U8F	Uzbekistan	Andijanskaya	AS	17	30		-5	40	64		
+UJ	UJ	UJ	7	292	UJ#G,UL#G,UM#G,U8G	Uzbekistan	Ferganskaya	AS	17	30		-5	40	64		
+UJ	UJ	UJ	8	292	UJ#I,UK#I,UL#I,UM#I,U8I	Uzbekistan	Samarkandskaya	AS	17	30		-5	39	66		
+UJ	UJ	UJ	9	292	UJ#L,UK#L,UL#L,UM#L,U8L	Uzbekistan	Bukharskaya	AS	17	30		-5	40	64		
+UJ	UJ	UJ	10	292	UJ#O,UK#O,UL#O,UM#O,U8O	Uzbekistan	Namangan	AS	17	30		-5	40	64		
+UJ	UJ	UJ	11	292	UJ#Q,UK#Q,UL#Q,UM#Q,U8Q	Uzbekistan	Navoyaskaya	AS	17	30		-5	40	64		
+UJ	UJ	UJ	12	292	UJ#T,UK#T,UL#T,UM#T,U8T?	Uzbekistan	Surkham Darinskaya	AS	17	30		-5	40	64		
+UJ	UJ	UJ	13	292	UJ#U,UK#U,UL#U,UM#U,U8U	Uzbekistan	Khorezmskaya	AS	17	30		-5	40	64		
+UJ	UJ	UJ	14	292	UJ#V,UK#V,UL#V,UM#V,U8V	Uzbekistan	Dzhizakskaya	AS	17	30		-5	40	64		
+UJ	UJ	UJ	15	292	UJ#Z,UK#Z,UL#Z,UM#Z	Uzbekistan	Kara-Kalpakia	AS	17	30		-5	40	64		
+UN	UN	UN	1	130	UN,UO,UP,UQ	Kazakhstan	Kazakhstanian	AS	17			-5	53	76		
+UN	UN	UN	2	130	UN#A,UO5A,UP#A,UQ#A	Kazakhstan	Mangishlakskaya	AS	17	30		-5	53	76		
+UN	UN	UN	3	130	UN#B,UO#B,UP#B,UQ#B	Kazakhstan	Celinogradskaya	AS	17	30		-5	51	71		
+UN	UN	UN	4	130	UN#C,UO#C,UP#C,UQ#C	Kazakhstan	North Kazakhstanskaya	AS	17	30		-5	53	76		
+UN	UN	UN	5	130	UN#D,UO#D,UP#D,UQ#D	Kazakhstan	Semipalatinskaya	AS	17	31		-5	51	81		
+UN	UN	UN	6	130	UN#E,UO#E,UP#E,UQ#E	Kazakhstan	Kokchetavaskaya	AS	17	30		-5	53	76		
+UN	UN	UN	7	130	UN#F,UO#F,UP#F,UQ#F	Kazakhstan	Pavoldarskaya	AS	17	31		-5	53	76		
+UN	UN	UN	8	130	UN#G,UO#G,UP#G	Kazakhstan	Alma Ata	AS	17	30		-5	43	78		
+UN	UN	UN	9	130	UN#I,UO#I,UP#I,UQ#I	Kazakhstan	Aktubinskaya	AS	17	30		-5	53	76		
+UN	UN	UN	10	130	UN#J,UO#J,UP#J,UQ#J	Kazakhstan	East Kazakhstanskaya	AS	17	30		-5	53	76		
+UN	UN	UN	11	130	UN#K,UO#K,UQ#K	Kazakhstan	Kizil-Ordinskaya	AS	17	30		-5	53	76		
+UN	UN	UN	12	130	UN#L,UO#L,UP#L,UQ#L	Kazakhstan	Kustanayskaya	AS	17	30		-5	53	73		
+UN	UN	UN	13	130	UN#M,UO#M,UP#M,UQ#M	Kazakhstan	Uralskaya	AS	17	30		-5	53	53		
+UN	UN	UN	14	130	UO#N,UP#N,UQ#N	Kazakhstan	Chimkentskaya	AS	17	30		-5	43	69		
+UN	UN	UN	15	130	UN#O,UO#O,UP#O,UQ#O	Kazakhstan	Guryevskaya	AS	17	30		-5	48	49		
+UN	UN	UN	16	130	UN#P,UO#P,UP#P,UQ#P	Kazakhstan	Karagandinskaya	AS	17	30		-5	50	74		
+UN	UN	UN	17	130	UN#Q,UO#Q,UP#Q,UQ#Q	Kazakhstan	Alma-Atinskaya	AS	17	31		-5	53	76		
+UN	UN	UN	18	130	UN#R,UO#R,UP#R,UQ#R	Kazakhstan	Dzhezkaganskaya	AS	17	30		-5	53	76		
+UN	UN	UN	19	130	UN#T,UO#T,UP#T,UQ#T	Kazakhstan	Jambulskaya	AS	17	30		-5	53	76		
+UN	UN	UN	20	130	UN#V,UO#V,UP#V,UQ#V	Kazakhstan	Taldy Kurganskaya	AS	17	31		-5	53	76		
+UN	UN	UN	21	130	UN#Y,UO#Y,UP#Y,UQ#Y	Kazakhstan	Turgay	AS	17	30		-5	53	76		
+UN1			1	128	~UN1	Karelo-Finn Rep	Karelo-Finnish Republic	EU	16	19						6/30/1960
+UT	UT	UT	1	288	UR,US,UT,UU,UV,UW,UX,UY,UZ,EM,EN,EO,U5	Ukraine	Ukraine	EU	16	29		-3	51	31		
+UT	UT	UT	2	288	UR#A,US#A,UT#A,UU#A,UV#A,UW#A,UX#A,UY#A	Ukraine	Sumskaya	EU	16	29		-3	51	31		
+UT	UT	UT	3	288	UZ#A,EM#A,EN#A,EO#A,U5A	Ukraine	Sumskaya	EU	16	29		-3	51	31		
+UT	UT	UT	4	288	UR#B,US#B,UT#B,UU#B,UV#B,UW#B,UX#B,UY#B	Ukraine	Sumskaya	EU	16	29		-3	51	31		
+UT	UT	UT	5	288	UZ#B,EM#B,EN#B,EO#B,U5B	Ukraine	Sumskaya	EU	16	29		-3	51	31		
+UT	UT	UT	6	288	UR#C,US#C,UT#C,UU#C,UV#C,UW#C,UX#C,UY#C	Ukraine	Zakarpatskaya	EU	16	29		-3	51	31		
+UT	UT	UT	7	288	UZ#C,EM#C,EN#C,EO#C,U5C	Ukraine	Zakarpatskaya	EU	16	29		-3	51	31		
+UT	UT	UT	8	288	UR#D,US#D,UT#D,UU#D,UV#D,UW#D,UX#D,UY#D	Ukraine	Zakarpatskaya	EU	16	29		-3	51	31		
+UT	UT	UT	9	288	UZ#D,EM#D,EN#D,EO#D,U5D	Ukraine	Zakarpatskaya	EU	16	29		-3	51	31		
+UT	UT	UT	10	288	UR#E,US#E,UT#E,UU#E,UV#E,UW#E,UX#E,UY#E	Ukraine	Dnepropetrovskaya	EU	16	29		-3	51	31		
+UT	UT	UT	11	288	UZ#E,EM#E,EN#E,EO#E,U5E	Ukraine	Dnepropetrovskaya	EU	16	29		-3	51	31		
+UT	UT	UT	12	288	UR#F,US#F,UT#F,UU#F,UV#F,UW#F,UX#F,UY#F	Ukraine	Odessa	EU	16	29		-3	51	31		
+UT	UT	UT	13	288	UZ#F,EM#F,EN#F,EO#F,U5F	Ukraine	Odessa	EU	16	29		-3	51	31		
+UT	UT	UT	14	288	UR#G,US#G,UT#G,UU#G,UV#G,UW#G,UX#G,UY#G	Ukraine	Kherson	EU	16	29		-3	51	31		
+UT	UT	UT	15	288	UZ#G,EM#G,EN#G,EO#G,U5G	Ukraine	Kherson	EU	16	29		-3	51	31		
+UT	UT	UT	16	288	UR#H,US#H,UT#H,UU#H,UV#H,UW#H,UX#H,UY#H	Ukraine	Poltava	EU	16	29		-3	51	31		
+UT	UT	UT	17	288	UZ#H,EM#H,EN#H,EO#H,U5H	Ukraine	Poltava	EU	16	29		-3	51	31		
+UT	UT	UT	18	288	UR#I,US#I,UT#I,UU#I,UV#I,UW#I,UX#I,UY#I	Ukraine	Donetsk	EU	16	29		-3	51	31		
+UT	UT	UT	19	288	UZ#I,EM#I,EN#I,EO#I,U5I	Ukraine	Donetsk	EU	16	29		-3	51	31		
+UT	UT	UT	20	288	UR#J,US#J,UT#J,UU#J,UV#J,UW#J,UX#J,UY#J	Ukraine	Crimea	EU	16	29		-3	51	31		
+UT	UT	UT	21	288	UZ#J,EM#J,EN#J,EO#J,U5J	Ukraine	Crimea	EU	16	29		-3	51	31		
+UT	UT	UT	22	288	UR#K,US#K,UT#K,UU#K,UV#K,UW#K,UX#K,UY#K	Ukraine	Rovno	EU	16	29		-3	51	31		
+UT	UT	UT	23	288	UZ#K,EM#K,EN#K,EO#K,U5K	Ukraine	Rovno	EU	16	29		-3	51	31		
+UT	UT	UT	24	288	UR#L,US#L,UT#L,UU#L,UV#L,UW#L,UX#L,UY#L	Ukraine	Kharkov	EU	16	29		-3	51	31		
+UT	UT	UT	25	288	UZ#L,EM#L,EN#L,EO#L,U5L	Ukraine	Kharkov	EU	16	29		-3	51	31		
+UT	UT	UT	26	288	UR#M,US#M,UT#M,UU#M,UV#M,UW#M,UX#M,UY#M	Ukraine	Voroshilovgrad	EU	16	29		-3	51	31		
+UT	UT	UT	27	288	UZ#M,EM#M,EN#M,EO#M,U5M	Ukraine	Voroshilovgrad	EU	16	29		-3	51	31		
+UT	UT	UT	28	288	UR#N,US#N,UT#N,UU#N,UV#N,UW#N,UX#N,UY#N	Ukraine	Vinnetsa	EU	16	29		-3	51	31		
+UT	UT	UT	29	288	UZ#N,EM#N,EN#N,EO#N,U5N	Ukraine	Vinnitsa	EU	16	29		-3	51	31		
+UT	UT	UT	30	288	UR#P,US#P,UT#P,UU#P,UV#P,UW#P,UX#P,UY#P	Ukraine	Volyn	EU	16	29		-3	51	31		
+UT	UT	UT	31	288	UZ#P,EM#P,EN#P,EO#P,U5P	Ukraine	Volyn	EU	16	29		-3	51	31		
+UT	UT	UT	32	288	UR#Q,US#Q,UT#Q,UU#Q,UV#Q,UW#Q,UX#Q,UY#Q	Ukraine	Zaporozhye	EU	16	29		-3	51	31		
+UT	UT	UT	33	288	UZ#Q,EM#Q,EN#Q,EO#Q,U5Q	Ukraine	Zaporozhye	EU	16	29		-3	51	31		
+UT	UT	UT	34	288	UR#R,US#R,UT#R,UU#R,UV#R,UW#R,UX#R,UY#R	Ukraine	Chernigov	EU	16	29		-3	51	31		
+UT	UT	UT	35	288	UZ#R,EM#R,EN#R,EO#R,U5R	Ukraine	Chernigov	EU	16	29		-3	51	31		
+UT	UT	UT	36	288	UR#S,US#S,UT#S,UU#S,UV#S,UW#S,UX#S,UY#S	Ukraine	Ivano-Frankovsk	EU	16	29		-3	51	31		
+UT	UT	UT	37	288	UZ#S,EM#S,EN#S,EO#S,U5S	Ukraine	Ivano Frankovsk	EU	16	29		-3	51	31		
+UT	UT	UT	38	288	UR#T,US#T,UT#T,UU#T,UV#T,UW#T,UX#T,UY#T	Ukraine	Khemelnitskiy	EU	16	29		-3	51	31		
+UT	UT	UT	39	288	UZ#T,EM#T,EN#T,EO#T,U5T	Ukraine	Khemelniyskiy	EU	16	29		-3	51	31		
+UT	UT	UT	40	288	UR#U,US#U,UT#U,UU#U,UV#U,UW#U,UX#U,UY#U	Ukraine	Kiev	EU	16	29		-3	51	31		
+UT	UT	UT	41	288	UZ#U,EN#U,EO#U, EM0U, EM2U, EM3U, EM4U, EM5U, EM6U, EM7U, EM8U, EM9U,U5U	Ukraine	Kiev	EU	16	29		-3	51	31		
+UT	UT	UT	42	288	UR#V,US#V,UT#V,UU#V,UV#V,UW#V,UX#V,UY#V	Ukraine	Kirovograd	EU	16	29		-3	51	31		
+UT	UT	UT	43	288	UZ#V,EM#V,EN#V,EO#V,U5V	Ukraine	Kirovograd	EU	16	29		-3	51	31		
+UT	UT	UT	44	288	UR#W,US#W,UT#W,UU#W,UV#W,UW#W,UX#W,UY#W	Ukraine	Lvov	EU	16	29		-3	51	31		
+UT	UT	UT	45	288	UZ#W,EM#W,EN#W,EO#W,U5W	Ukraine	Lvov	EU	16	29		-3	51	31		
+UT	UT	UT	46	288	UR#X,US#X,UT#X,UU#X,UV#X,UW#X,UX#X,UY#X	Ukraine	Zhitomir	EU	16	29		-3	51	31		
+UT	UT	UT	47	288	UZ#X,EM#X,EN#X,EO#X,U5X	Ukraine	Zhitomir	EU	16	29		-3	51	31		
+UT	UT	UT	48	288	UR#Y,US#Y,UT#Y,UU#Y,UV#Y,UW#Y,UX#Y,UY#Y	Ukraine	Cherovtsky	EU	16	29		-3	51	31		
+UT	UT	UT	49	288	UZ#Y,EM#Y,EN#Y,EO#Y,U5Y	Ukraine	Chernovtsy	EU	16	29		-3	51	31		
+UT	UT	UT	50	288	UR#Z,US#Z,UT#Z,UU#Z,UV#Z,UW#Z,UX#Z,UY#Z	Ukraine	Nikolayev	EU	16	29		-3	51	31		
+UT	UT	UT	51	288	UZ#Z,EM#Z,EN#Z,EO#Z,U5Z	Ukraine	Nikolayev	EU	16	29		-3	51	31		
+V2	V2	V2	1	94	V2,VP2A	Antigua & Barbuda	Antigua and Barbuda	NA	8	11	NA-100	4	17	-60		
+V3	V3	V3	1	66	V3,VP1	Belize	Belize	NA	7	11		6	18	-88		
+V4	V4	V4	1	249	V4,VP2K	Saint Kitts & Nevis	St Kitts and Nevis Islands	NA	8	11	NA-104	4	17	-63		
+V5	V5	V5	1	464	V5	Namibia	Namibia	AF	38	57		-2	-22	18		
+V6	V6	V6	1	173	V6	Micronesia	Eastern Caroline and Yap Islands	OC	27	65		-10	8	150		
+V7	V7	V7	1	168	V7	Marshall Is	Marshall Islands	OC	31	65		-12	9	167		
+V8	V8	V8	1	345	VS5,V8	Brunei	Brunei	OC	28	54		-8	5	115		
+VE	VE	VE	1	1	VA,VB,VC,VD,VE,VF,VG,VO,VY,VX,CF,CG,CH,CI,CJ,CK,CY,CZ	Canada	Canada	NA				6	54	-106		
+VE	VE	VE	2	1	XJ,XK,XL,XM,XN,XO	Canada	Canada	NA				6	54	-106		
+VE	VE	VE	3	1	VE9,VA9,VB9,VC9,CG9,CK9,VX9,XM9,CF9,CJ9,VG9,XL9	Canada	New Brunswick	NA	5	9		4	46	-67		
+VE	VE	VE	4	1	VO1,CH1,CY1,XJ1,XN1,VD1	Canada	Newfoundland	NA	5	9		3.5	49	-56		
+VE	VE	VE	5	1	VO2,CH2,CY2,XJ2,XN2,VD2	Canada	Labrador	NA	2	9		4	54	-61		
+VE	VE	VE	6	1	VY0,CI0,CZ0,XK0,XO0,VF0	Canada	Nunavut	NA				5	67	-70		
+VE	VE	VE	7	1	VY1,CI1,CZ1,XK1,XO1,VF1	Canada	Yukon Territory	NA	1	2		8	65	-135		
+VE	VE	VE	8	1	VY2,CI2,CZ2,XK2,XO2,VF2	Canada	Prince Edward Island	NA	5	9		4	46	-63		
+VE	VE	VE	9	1	VE1,VA1,VB1,VC1,CG1,CK1,VX1,XM1,CF1,CJ1,VG1,XL1	Canada	Nova Scotia	NA	5	9		4	46	-66		
+VE	VE	VE	10	1	VE2,VA2,VB2,VC2,CG2,CK2,VX2,XM2,CF2,CJ2,VG2,XL2	Canada	Quebec	NA				5	53	-72		
+VE	VE	VE	11	1	VE3,VA3,VB3,VC3,CG3,CK3,VX3,XM3,CF3,CJ3,VG3,XL3	Canada	Ontario	NA	4			5	50	-84		
+VE	VE	VE	12	1	VE4,VA4,VB4,VC4,CG4,CK4,VX4,XM4,CF4,CJ4,VG4,XL4	Canada	Manitoba	NA	4	3		6	54	-98		
+VE	VE	VE	13	1	VE5,VA5,VB5,VC5,CG5,CK5,VX5,XM5,CF5,CJ5,VG5,XL5	Canada	Saskatchewan	NA	4	3		6	54	-106		
+VE	VE	VE	14	1	VE6,VA6,VB6,VC6,CG6,CK6,VX6,XM6,CF6,CJ6,VG6,XL6	Canada	Alberta	NA	4	2		6	55	-114		
+VE	VE	VE	15	1	VE7,VA7,VB7,VC7,CG7,CK7,VX7,XM7,CF7,CJ7,VG7,XL7	Canada	British Columbia	NA	3	2		8	54	-125		
+VE	VE	VE	16	1	VE8,VA8,VB8,VC8,CG8,CK8,VX8,XM8,CF8,CJ8,VG8,XL8	Canada	Northwest Territory	NA	1			7	65	-114		
+VK	VK	VK	1	150	VH,VI,VJ,VK,VL,VM,VN,VZ,AX	Australia	Australia	OC				-10	-28	147		
+VK	VK	VK	2	150	VH2,VI2,VJ2,VK2,VL2,VM2,VN2,VZ2,AX2	Australia	New South Wales	OC	30	59		-10	-34	151		
+VK	VK	VK	3	150	VH8,VI8,VJ8,VK8,VL8,VM8,VN8,VZ8,AX8	Australia	Northern Territory	OC	29	55		-9.5	-20	134		
+VK	VK	VK	4	150	VH7,VI7,VJ7,VK7,VL7,VM7,VN7,VZ7,AX7	Australia	Tazmania	OC	30	59		-10	-42	147		
+VK	VK	VK	5	150	VH6,VI6,VJ6,VK6,VL6,VM6,VN6,VZ6,AX6	Australia	Western Australia	OC	29	58		-8	-27	122		
+VK	VK	VK	6	150	VH5,VI5,VJ5,VK5,VL5,VM5,VN5,VZ5,AX5	Australia	South Australia	OC	30	59		-9.5	-30	134		
+VK	VK	VK	7	150	VH3,VI3,VJ3,VK3,VL3,VM3,VN3,VZ3,AX3	Australia	Victoria	OC	30	59		-10	-38	145		
+VK	VK	VK	8	150	VH1,VI1,VJ1,VK1,VL1,VM1,VN1,VZ1,AX1	Australia	Australian Capital Territory	OC	30	59		-10	-35	149		
+VK	VK	VK	9	150	VH4,VI4,VJ4,VK4,VL4,VM4,VN4,VZ4,AX4	Australia	Queensland	OC	30	55		-10	-28	153		
+VK0-H	VK	VK0-H	1	111	VK0-H,VK0HI,VK0XH,VK0KH,VK0NH,VK0ZH,VK0IR,VK0CW,VK0JS	Heard Is	Heard Island	AF	39	68	AN-003	-5	-53	74		
+VK0-M	VK	VK0-M	1	153	VH0,VI0,VJ0,VK0,VL0,VM0,VN0,VZ0,AX0,VK0-M	Macquarie Is	Macquarie Island	OC	30	60	AN-005	-11	-53	158		
+VK9-C	VK	VK9-C	1	38	VH9C,VI9C,VJ9C,VK9C,VL9C,VM9C,VN9C,VZ9C,AX9C,VK9-C	Cocos (Keeling) Is	Cocos-Keeling Island	OC	29	54	OC-003	-6.5	-12	97		
+VK9-C	VK	VK9-C	2	38	VH9Y,VI9Y,VJ9Y,VK9Y,VL9Y,VM9Y,VN9Y,VZ9Y,AX9Y	Cocos (Keeling) Is	Cocos-Keeling Island	OC	29	54	OC-003	-6.5	-12	97		
+VK9-L	VK	VK9-L	1	147	VK9-L	Lord Howe Is	Lord Howe Island	OC	30	60	OC-004	-10.5	-32	158		
+VK9-L	VK	VK9-L	2	147	VH9L,VI9L,VJ9L,AX9L,VK9L,VL9L	Lord Howe Is	Lord Howe Island	OC	30	60	OC-004	-10.5	-32	158		
+VK9-L	VK	VK9-L	3	147	VM9L,VN9L,VZ9L	Lord Howe Is	Lord Howe Island	OC	30	60	OC-004	-10.5	-32	158		
+VK9-M	VK	VK9-M	1	171	AX9M,VH9M,VI9M,VJ9M,VK9M,VL9M,VM9M,VN9M,VZ9M,VK9-M	Mellish Reef	Mellish Reef	OC	30	56	OC-072	-11	-17	160		
+VK9-N	VK	VK9-N	1	189	VH9,VI9,VJ9,VK9,VL9,VM9,VN9,VZ9,AX9,VK9-N	Norfolk Is	Norfolk and Philip Islands	OC	32	60	OC-005	-11.5	-32	168		
+VK9-W	VK	VK9-W	1	303	VH9W,VI9W,VJ9W,VK9W,VM9W,VN9W,VZ9W,VK9-W	Willis Is	Willis Island	OC	30	55	OC-007	-10	-16	150		
+VK9-W	VK	VK9-W	2	303	AX9W,VK9GS,VK9TR,VK9ZG	Willis Is	Willis Island	OC	30	55	OC-007	-10	-16	150		
+VK9-X	VK	VK9-X	1	35	VH9X,VI9X,VJ9X,VK9X,VL9X,VM9X,VN9X,VZ9X,AX9X,VK9GA	Christmas Is	Christmas Island	OC	29	54	OC-002	-7	-11	106		
+VO			1	186	~VO	Newfoundland/Lab	Newfoundland and Labrador	NA		9						3/31/1949
+VP2-E	VP2E	VP2-E	1	12	VP2E,VP25,VP2-E,VP29E	Anguilla	Anguilla	NA	8	11	NA-022	4	18	-63		
+VP2-M	VP2M	VP2-M	1	96	VP2M,VP2-M	Montserrat	Montserrat	NA	8	11	NA-103	4	17	-62		
+VP2-V	VP2V	VP2-V	1	65	VP2V,VP2-V	British Virgin Is	British Virgin Islands	NA	8	11	NA-023	4	18	-65		
+VP5	VP5	VP5	1	89	VP5, VQ5	Turks & Caicos Is	Turks and Caicos Islands	NA	8	11		4	22	-72		
+VP6	VP6	VP6	1	172	VP6,VP6DB	Pitcairn Is	Pitcairn Island	OC	32	63		8	-25	-130		
+VP6D	VP6	VP6	1	513	VP6D	Ducie Is	Ducie Island	OC	32	63	OC-182	8	-24.39	-124.48	11/16/2001	
+VP8-F	VP8F	VP8-F	1	141	VP8,VP8-F	Falkland Is	Falkland Islands	SA	13	16	SA-002	4	-52	-58		
+VP8-G	VP8G	VP8-GS	1	235	VP8G,VP8BUB,VP8CBA,VP8CDJ,VP8CGE,VP8CGK,VP8-G	South Georgia Is	South Georgia Islands	SA	13	73	AN-007	4	-54	-38		
+VP8-G	VP8G	VP8-GS	2	235	VP8CID,VP8CIZ,VP8CKB,VP8CLR,VP8SGB,VP8SGP	South Georgia Is	South Georgia Islands	SA	13	73	AN-007	4	-54	-38		
+VP8-H	VP8H	VP8-H	1	241	VP8HG,VP8-H,R1ANF,HF0POL,D88S,LZ0A,DT8A	South Shetland Islands	South Shetland Islands	SA	13	73	AN-010	4	-62	-60		
+VP8-O	VP8O	VP8-O	1	238	VP8BXK,VP8-O,ED0BUD,LU1ZA,LU6Z,VP8LU	South Orkney Is	South Orkney Island	SA	13	73	AN-008	3	-61	-46		
+VP8-S	VP8S	VP8-GS	1	240	VP8S,VP8-S,4K1ZI, VP8THU	South Sandwich Islands	South Sandwich Islands	SA	13	73	AN-009	4	-58	-27		
+VP9	VP9	VP9	1	64	VP9	Bermuda	Bermuda	NA	5	11	NA-005	4	32	-65		
+VQ1			1	307	~VQ1	Zanzibar	Zanzibar	AF	37	53						5/31/1974
+VQ6			1	26	~VQ6	British Somali	British Somaliland	AF	37	48						6/30/1960
+VQ9	VQ9	VQ9	1	33	VQ9	Chagos	Chagos	AF	39	41		-5	-7	72		
+VQ9A			1	8	~VQ9A	Aldabra	Aldabra	AF	39	53						6/28/1976
+VQ9D			1	44	~VQ9D	Desroches	Desroches	AF	39	53						6/28/1976
+VQ9F			1	55	~VQ9F	Farquhar	Farquhar	AF	39	53						6/28/1976
+VR	VR	VR	1	321	VS6,VR	Hong Kong	Hong Kong	AS	24	44		-8	23	114		
+VS2			1	155	~VS2	Malaya	Malaya	AS	28	54						9/15/1963
+VS4			1	220	~VS4	Sarawak	Sarawak	OC	28	54						9/15/1963
+VS9A			1	243	~VS9A	People's Dem Rep of Yemen	Peoples Democratic Republic of Yemen	AS	21	39						5/21/1990
+VS9H			1	139	~VS9H	Kuria Muria Is	Kuria Muria Island	AS	21	39						11/29/1967
+VS9K			1	127	~VS9K	Kamaran Is	Kamaran Island	AS	21	39						3/10/1982
+VU	VU	VU	1	324	VT,VU,VV,VW,8T,8U,8V,8W,8X,8Y,AT,AU,AV,AW	India	India	AS	22	41		-5.5	24	80		
+VU4	VU	VU	1	11	VT4,VU4,VV4,VW4,8T4,8U4,8V4,8W4,8X4,8Y4	Andaman & Nicobar Is	Andaman and Nicobar Islands	AS	26	49		-5.5	9	93		
+VU4	VU	VU	2	11	AT4,AU4,AV4,AW4	Andaman & Nicobar Is	Andaman and Nicobar Islands	AS	26	49		-5.5	9	93		
+VU7	VU	VU	1	142	VT7,VU7,VV7,VW7,8T7,8U7,8V7,8W7,8X7,8Y7	Lakshadweep Islands	Laccadive Islands	AS	22	41	AS-011	-5.5	10	72		
+VU7	VU	VU	2	142	AT7,AU7,AV7,AW7	Lakshadweep Islands	Laccadive Islands	AS	22	41	AS-011	-5.5	10	72		
+XE	XE	XE	1	50	XA,XB,XC,XD,XE,XF,XG,XH,XI	Mexico	Mexico	NA	6	10		6	19	-99		
+XE	XE	XE	2	50	4A,4B,4C,6D,6E,6F,6G,6H,6I,6J	Mexico	Mexico	NA	6	10		6	19	-99		
+XF4	XE	XE	1	204	XA4,XB4,XC4,XD4,XE4,XF4,XG4,XH4,XI4,XF0C	Revillagigedo	Revillagidedo Is.	NA	6	10		7	18	-112		
+XF4	XE	XE	2	204	4A4,4B4,4C4,6D4,6E4,6F4,6G4,6H4,6I4,6J4	Revillagigedo	Revillagidedo Is.	NA	6	10		7	18	-112		
+XT	XT	XT	1	480	XT	Burkina-Faso	Burkina Faso	AF	35	46		0	12	-2	8/5/1960	
+XU	XU	XU	1	312	XU	Cambodia	Cambodia	AS	26	49		-7	12	105		
+XW	XW	XW	1	143	XW	Laos	Laos	AS	26	49		-7	18	103		
+XX9	XX9	XX9	1	152	XX9	Macao	Macao	AS	24	44	AS-075	-8	22	114		
+XZ	XZ	XZ	1	309	XY,XZ,1Z	Myanmar	Myanmar	AS	26	49		-6.5	17	96		
+Y	DL	DL	1	229	~Y1,~Y2,~Y3,~Y4,~Y5,~Y6,~Y7,~Y8,~Y9	German Dem. Rep.	German Democratic Republic	EU	14	28		-1	51	6	9/17/1973	10/2/1990
+YA	YA	YA	1	3	YA,T6	Afghanistan	Afghanistan	AS	21	40		-3.5	32	65		
+YB	YB	YB	1	327	YB,YC,YD,YE,YF,YG,YH	Indonesia	Indonesia	OC	28			-7	-6	107		
+YB	YB	YB	2	327	7A,7B,7C,7D,7E,7F,7G,7H,7I	Indonesia	Indonesia	OC	28			-7	-6	107		
+YB	YB	YB	3	327	8A,8B,8C,8D,8E,8F,8G,8H,8I	Indonesia	Indonesia	OC	28			-7	-6	107		
+YB	YB	YB	4	327	JZ,PK,PL,PM,PN,PO	Indonesia	Indonesia	OC	28			-7	-6	107	5/1/1963	
+YI	YI	YI	1	333	YI,HN	Iraq	Iraq	AS	21	39		-3	33	45		
+YJ	YJ	YJ	1	158	YJ	Vanuatu	Vanuatu	OC	32	56		-11	-18	168		
+YK	YK	YK	1	384	YK,6C	Syria	Syria	AS	20	39		-2	34	37		
+YL	YL	YL	1	145	YL	Latvia	Latvia	EU	15	29		-3	57	24		
+YN	YN	YN	1	86	YN,HT,H6,H7	Nicaragua	Nicaragua	NA	7	11		6	12	-86		
+YO	YO	YO	1	275	YO,YP,YQ,YR	Romania	Romania	EU	20	28		-2	44	26		
+YS	YS	YS	1	74	YS,HU	El Salvador	El Salvador	NA	7	11		6	14	-89		
+YU	YU	YU	1	296	YU,YT	Serbia	Serbia	EU	15	28		-1	45	21		
+YU	YU	YU	2	296	YU7,YT7	Serbia	Vojvodina	EU	15	28		-1	45	21		
+YU	YU	YU	3	296	YU8,YT8	Serbia	Kosovo	EU	15	28		-1	43	21		
+YV	YV	YV	1	148	YV,YW,YY,YX,4M	Venezuela	Venezuela	SA	9	12		4.5	9	-67		
+YV	YV	YV	2	148	YV9,4M9,YW9,YY9,YX9	Venezuela	Venezuela 9	SA	9	12		4.5	4	-66		
+YV	YV	YV	3	148	YV8,4M8,YW8,YY8,YX8	Venezuela	Venezuela 8	SA	9	12		4.5	9	-62		
+YV	YV	YV	4	148	YV5,4M5,YW5,YY5,YX5	Venezuela	Venezuela 5	SA	9	12		4.5	9	-66		
+YV	YV	YV	5	148	YV6,4M6,YW6,YY6,YX6	Venezuela	Venezuela 6	SA	9	12		4.5	7	-64		
+YV	YV	YV	6	148	YV3,4M3,YW3,YY3,YX3	Venezuela	Venezuela 3	SA	9	12		4.5	10	-70		
+YV	YV	YV	7	148	YV2,4M2,YW2,YY2,YX2	Venezuela	Venezuela 2	SA	9	12		4.5	8	-71		
+YV	YV	YV	8	148	YV1,4M1,YW1,YY1,YX1	Venezuela	Venezuela 1	SA	9	12		4.5	10	-72		
+YV	YV	YV	9	148	YV4,4M4,YW4,YY4,YX4	Venezuela	Venezuela 4	SA	9	12		4.5	10	-68		
+YV	YV	YV	10	148	YV7,4M7,YW7,YY7,YX7	Venezuela	Venezuela 7	SA	9	12		4.5	11	-64		
+YV0	YV	YV0	1	17	YV0,YW0,YX0,YY0,4M0	Aves Island	Aves Island	NA	8	11	NA-020	4.5	12	-68		
+Z2	Z2	Z2	1	452	ZE,Z2	Zimbabwe	Zimbabwe	AF	38	53		-2	-18	31		
+Z3	Z3	Z3	1	502	Z3	Macedonia	Macedonia	EU	15	28		-1	42	22	9/8/1991	
+ZA	ZA	ZA	1	7	ZA	Albania	Albania	EU	15	28		-1	42	20		
+ZB2	ZB2	ZB2	1	233	ZB,ZG	Gibraltar	Gibraltar	EU	14	37		-1	36	-6		
+ZC4	ZC4	5B	1	283	ZC4,ZB4	U K Bases on Cyprus	Cyprus (UK Military Bases)	AS	20	39	AS-004	-2	35	33	8/16/1960	
+ZC5			1	25	~ZC5	British N. Borneo	British North Borneo	OC	28	54						9/15/1963
+ZC6			1	196	~ZC6	Palestine (British)	Palestine (British)	AS	20	39						6/30/1968
+ZD4			1	102	~ZD4	Gold Coast/Togoland	Gold Coast & Togoland	AF	35	46						3/5/1957
+ZD7	ZD7	ZD7	1	250	ZD7	Saint Helena Is	Saint Helena Island	AF	36	66	AF-022	0	-16	-6		
+ZD8	ZD8	ZD8	1	205	ZD8	Ascension Island	Ascension Island	AF	36	66	AF-003	0	-8	-14		
+ZD9	ZD9	ZD9	1	274	ZD9	Tristan Da Cunha & Gough Is	Tristan De Cunha and Gough Islands	AF	38	66		0	-38	-20		
+ZF	ZF	ZF	1	69	ZF	Cayman Islands	Cayman Islands	NA	8	11	NA-016	5	20	-81		
+ZK2	ZK2	ZK2	1	188	ZK2	Niue	Niue	OC	32	62	OC-040	11	-19	-170		
+ZK3	ZK3	ZK3	1	270	ZK3	Tokelau Is	Tokelau Islands	OC	31	62	OC-048	11	-9.13	-171.79		
+ZL	ZL	ZL	1	170	ZL,ZM	New Zealand	New Zealand	OC	32	60		-12	-42	173		
+ZL7	ZL	ZL7	1	34	ZL7,ZM7	Chatham Is	Chatham Island	OC	32	60	OC-038	-12.75	-44	-176		
+ZL8	ZL	ZL8	1	133	ZL8,ZM8	Kermadec	Kermadec Island	OC	32	60	OC-039	-12	-30	-178		
+ZL9	ZL	ZL9	1	16	ZL9,ZM9	Auckland & Campbell	Auckland and Campbell Islands	OC	32	60		-12	-53	169		
+ZP	ZP	ZP	1	132	ZP	Paraguay	Paraguay	SA	11	14		4	-25	-58		
+ZP	ZP	ZP	2	132	ZP6	Paraguay	Paraguay 6	SA	11	14		4	-27	-56		
+ZP	ZP	ZP	3	132	ZP9	Paraguay	Paraguay 9	SA	11	14		4	-27	-56		
+ZP	ZP	ZP	4	132	ZP7	Paraguay	Paraguay 7	SA	11	14		4	-26	-55		
+ZP	ZP	ZP	5	132	ZP5	Paraguay	Asuncion	SA	11	14		4	-26	-56		
+ZP	ZP	ZP	6	132	ZP4	Paraguay	Paraguay 4	SA	11	14		4	-25	-57		
+ZP	ZP	ZP	7	132	ZP3	Paraguay	Paraguay 3	SA	11	14		4	-23	-57		
+ZP	ZP	ZP	8	132	ZP2	Paraguay	Paraguay 2	SA	11	14		4	-24	-59		
+ZP	ZP	ZP	9	132	ZP1	Paraguay	Paraguay 1	SA	11	14		4	-22	-60		
+ZP	ZP	ZP	10	132	ZP8	Paraguay	Paraguay 8	SA	11	14		4	-27	-56		
+ZS	ZS	ZS	1	462	ZR,ZS,ZT,ZU,S4,V9	Republic of South Africa	South Africa	AF	38	57		-2	-30	26		
+ZS	ZS	ZS	2	462	H5	Republic of South Africa	Bophutatswana	AF	38	57		-2	-26	27		
+ZS	ZS	ZS	3	462	S8	Republic of South Africa	Transkei	AF	38	57		-2	-31	30		
+ZS0	ZS	ZS	1	493	~ZS0	Penguin Islands	Penguin Island	AF	38	57		0	-27	15		2/28/1994
+ZS8	ZS	ZS	1	201	ZR8,ZS8,ZT8,ZU8,ZS2MI,ZS8MI	Prince Edward & Marion	Prince Edward and Marion Islands	AF	38	57	AF-021	0	-47	38		
+ZS9	ZS	ZS	1	488	~ZS9	Walvis Bay	Walvis Bay	AF	38	57		0	-27	15	9/1/1977	2/28/1994
