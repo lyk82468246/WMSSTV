@@ -603,6 +603,9 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	} else {
 		s_bSstvWorkspace = TRUE;
 	}
+	/* Populate all menus (Tools, SSTV, Channels, Macros, CAT) immediately at startup,
+	 * even when SSTV workspace skips PocketDigi's legacy sndmodem_start_recording(). */
+	UpdateMainMenuBar(0);
     DoLayout();
 	if (! s_bSstvWorkspace) {
 		sndmodem_start_recording(&s_SndModem);
@@ -1004,6 +1007,9 @@ static void SwitchWorkspace(BOOL bToSstv)
 			SetFocus(s_aChannels[s_iChannelActive]->hWndSend);
 	}
 	if (s_hMenuSstv) PopulateSstvMenu(s_hMenuSstv);
+#ifdef _WIN32_WCE
+	if (s_bIsSmartPhone) UpdateMainMenuBar(s_iTXMode);
+#endif
 	{
 		wmsstv_app_config_t cfg;
 		wmsstv_config_load_w(&cfg, NULL);
@@ -1039,6 +1045,7 @@ LRESULT OnCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 		if (s_pSstvView) {
 			sstv_view_handle_command(s_pSstvView, wmId);
 			if (s_hMenuSstv) PopulateSstvMenu(s_hMenuSstv);
+			if (s_bIsSmartPhone && s_bSstvWorkspace && s_hMenuMacros) PopulateSstvMenu(s_hMenuMacros);
 		}
 		return 0;
 	}
@@ -1840,7 +1847,8 @@ static void CreateMainMenuBar(HWND hWnd, TBBUTTON *aButtons, int nButtons)
 				mii.cbSize = sizeof(mii);
 				mii.fMask = MIIM_TYPE;
 				mii.fType = MFT_STRING;
-				mii.dwTypeData = (LPWSTR)wmsstv_tr(ids[ti]);
+				mii.dwTypeData = (LPWSTR)((s_bIsSmartPhone && ti == 1 && s_bSstvWorkspace)
+					? L"SSTV" : wmsstv_tr(ids[ti]));
 				SetMenuItemInfoW(hTop, ti, TRUE, &mii);
 			}
 			CommandBar_DrawMenuBar(s_hWndCommandBar, 0);
@@ -1854,7 +1862,7 @@ static void CreateMainMenuBar(HWND hWnd, TBBUTTON *aButtons, int nButtons)
 			if (s_bIsSmartPhone) {
 				tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_TOOLS_SHORT);
 				SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM3, (LPARAM)&tbi);
-				tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_MACROS_SHORT);
+				tbi.pszText = (LPTSTR)(s_bSstvWorkspace ? L"SSTV" : wmsstv_tr(STR_MENU_MACROS_SHORT));
 				SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM4, (LPARAM)&tbi);
 			} else {
 				tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_TOOLS_SHORT);
@@ -2003,7 +2011,11 @@ extern "C" void UpdateMainMenuBar(int nState)
 #endif /* _WIN32_WCE */
 
 	CreateMainMenuBar(s_hWndMain, aButtons, nButtons);
-	macro_update_menu(s_hMenuMacros);
+	if (s_bIsSmartPhone && s_bSstvWorkspace && s_hMenuMacros) {
+		PopulateSstvMenu(s_hMenuMacros);
+	} else {
+		macro_update_menu(s_hMenuMacros);
+	}
 	cat_update_menu(s_hMenuCAT);
 	waterfall_update_menu(&s_Waterfall, s_hMenuWaterfall);
 	UpdateMenuChannels();
