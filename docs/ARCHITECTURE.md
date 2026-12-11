@@ -33,6 +33,7 @@
 +-------------------v-------------------------------v-------------------+
 |  Platform & Common Layer (src/common/, src/platform/)                 |
 |  - compat_types.h, ini_config.* (<exe_dir>\wmsstv.ini portable INI)   |
+|  - i18n.{h,cpp}, i18n_keys.h (embedded RCDATA + <exe_dir>\lang\*.lang)|
 |  - wm_shell_compat.* (dynamic aygshell.dll + --force-ce5-shell)       |
 |  - large_alloc.* (WinCE >= 2 MB VirtualAlloc > 0x42000000 + realloc)  |
 |  - power_lock.* (WinCE SystemIdleTimerReset + dynamic BKL1: D0)       |

@@ -42,6 +42,14 @@ $dumpbin = Join-Path $vsRoot "VC\bin\dumpbin.exe"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 if (Test-Path $logFile) { Remove-Item -Force $logFile }
 
+# VS2008 does not reliably track RCDATA files (.lang); invalidate stale .res if any .lang is newer.
+$resObj = Join-Path $repoRoot ("build\out\obj\WMSSTV\ARMV4I\" + $Configuration + "\wmsstv_ce.res")
+if (Test-Path $resObj) {
+    $resTime = (Get-Item $resObj).LastWriteTimeUtc
+    $newer = Get-ChildItem (Join-Path $repoRoot "resources\lang\*.lang") -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -gt $resTime }
+    if ($newer) { Remove-Item -Force $resObj }
+}
+
 Write-Host "=== WMSSTV ARMV4I $Action [$Configuration|$platform] ==="
 Write-Host "VS2008  : $devenv"
 Write-Host "Solution: $slnPath"

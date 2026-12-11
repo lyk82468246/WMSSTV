@@ -407,6 +407,9 @@ BEGIN
     IDS_CAP_DXINFO          "DX Info"
 END
 
+IDR_LANG_EN_US           RCDATA                  "..\\..\\resources\\lang\\en-US.lang"
+IDR_LANG_ZH_CN           RCDATA                  "..\\..\\resources\\lang\\zh-CN.lang"
+
 #endif    // English (U.S.) resources
 /////////////////////////////////////////////////////////////////////////////
 

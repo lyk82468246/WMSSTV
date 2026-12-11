@@ -37,6 +37,8 @@
 #define IDR_MB_SPHONE_OKMENU            151
 #define IDR_DXCCDATA                    152
 #define IDR_DATA1                       153
+#define IDR_LANG_EN_US                  210
+#define IDR_LANG_ZH_CN                  211
 #define IDM_MAIN_MENUITEM1              401
 #define IDM_MAIN_MENUITEM2              402
 #define IDM_MAIN_MENUITEM3              403

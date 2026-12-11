@@ -6,6 +6,7 @@
  */
 
 #include "sstv_view.h"
+#include "../common/i18n.h"
 #include "../dsp_hal/cpu_probe.h"
 #include "../platform/large_alloc.h"
 #include "../platform/wm_shell_compat.h"
@@ -96,7 +97,7 @@ extern "C" int sstv_show_overlay_modal(HWND hParent, HINSTANCE hInst, wmsstv_ove
 	memset(&st, 0, sizeof(st));
 	st.cfg = cfg;
 
-	hDlg = CreateWindowExW(WS_EX_DLGMODALFRAME, OVERLAY_DLG_CLASS, L"Callsign & Overlay",
+	hDlg = CreateWindowExW(WS_EX_DLGMODALFRAME, OVERLAY_DLG_CLASS, wmsstv_tr(STR_OV_TITLE),
 		WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE, x, y, w, h, hParent, NULL, hInst, NULL);
 	if (!hDlg) return 0;
 	SetWindowLong(hDlg, GWL_USERDATA, (LONG)&st);
@@ -106,14 +107,14 @@ extern "C" int sstv_show_overlay_modal(HWND hParent, HINSTANCE hInst, wmsstv_ove
 	for (i = 0; i < WMSSTV_OVERLAY_MAX_TEXT - 1 && cfg->subtitle[i]; ++i) wsub[i] = (wchar_t)cfg->subtitle[i];
 	wsub[i] = L'\0';
 
-	CreateWindowW(L"STATIC", L"Callsign:", WS_CHILD | WS_VISIBLE, 10, 10, 62, 18, hDlg, NULL, hInst, NULL);
+	CreateWindowW(L"STATIC", wmsstv_tr(STR_OV_CALLSIGN), WS_CHILD | WS_VISIBLE, 10, 10, 62, 18, hDlg, NULL, hInst, NULL);
 	st.h_call = CreateWindowW(L"EDIT", wcall, WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL, 76, 8, 136, 22, hDlg, (HMENU)IDC_OV_CALL, hInst, NULL);
-	CreateWindowW(L"STATIC", L"Subtitle:", WS_CHILD | WS_VISIBLE, 10, 38, 62, 18, hDlg, NULL, hInst, NULL);
+	CreateWindowW(L"STATIC", wmsstv_tr(STR_OV_SUBTITLE), WS_CHILD | WS_VISIBLE, 10, 38, 62, 18, hDlg, NULL, hInst, NULL);
 	st.h_sub  = CreateWindowW(L"EDIT", wsub,  WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL, 76, 36, 136, 22, hDlg, (HMENU)IDC_OV_SUB, hInst, NULL);
-	st.h_en = CreateWindowW(L"BUTTON", L"Enable Overlay", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 10, 66, 190, 20, hDlg, (HMENU)IDC_OV_EN, hInst, NULL);
-	st.h_banner = CreateWindowW(L"BUTTON", L"Darken Banner Strip", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 10, 88, 190, 20, hDlg, (HMENU)IDC_OV_BANNER, hInst, NULL);
-	CreateWindowW(L"BUTTON", L"OK", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 32, 118, 72, 24, hDlg, (HMENU)IDC_OV_OK, hInst, NULL);
-	CreateWindowW(L"BUTTON", L"Cancel", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 116, 118, 72, 24, hDlg, (HMENU)IDC_OV_CANCEL, hInst, NULL);
+	st.h_en = CreateWindowW(L"BUTTON", wmsstv_tr(STR_OV_ENABLE), WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 10, 66, 190, 20, hDlg, (HMENU)IDC_OV_EN, hInst, NULL);
+	st.h_banner = CreateWindowW(L"BUTTON", wmsstv_tr(STR_OV_BANNER), WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 10, 88, 190, 20, hDlg, (HMENU)IDC_OV_BANNER, hInst, NULL);
+	CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_OK), WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 32, 118, 72, 24, hDlg, (HMENU)IDC_OV_OK, hInst, NULL);
+	CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_CANCEL), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 116, 118, 72, 24, hDlg, (HMENU)IDC_OV_CANCEL, hInst, NULL);
 
 	SendMessage(st.h_en, BM_SETCHECK, cfg->enabled ? BST_CHECKED : BST_UNCHECKED, 0);
 	SendMessage(st.h_banner, BM_SETCHECK, cfg->draw_banner ? BST_CHECKED : BST_UNCHECKED, 0);
@@ -379,19 +380,13 @@ extern "C" void wmsstv_show_about_dialog(HWND hParent, HINSTANCE hInst)
 	}
 
 	_snwprintf(msg, 639,
-		L"WMSSTV v1.0.0 (GPLv2)\r\n"
-		L"All-Mode Digital Radio & 10-Mode SSTV Transceiver\r\n\r\n"
-		L"Credits: PocketDigi (OK1IAK / OH2BNS), PicoSSTV, nothings/stb\r\n\r\n"
-		L"CPU / ISA: %s  (OS=0x%08X, SEH=0x%08X)\r\n"
-		L"DSP Backend: %s  [%s]\r\n"
-		L"Shell: %s\r\n"
-		L"Phys RAM: %lu / %lu KB free\r\n"
-		L"Slot-0 Virt: %lu / %lu KB free",
+		wmsstv_tr(STR_ABOUT_BODY_FMT),
 		arch_w, (unsigned)ci->os_reported_mask, (unsigned)ci->seh_verified_mask,
 		be_w, dll_w,
-		wmsstv_sh_is_aygshell_available() ? L"WM AygShell (dynamic)" : L"CE5 / Standard CommandBar",
+		wmsstv_sh_is_aygshell_available() ? wmsstv_tr(STR_ABOUT_SHELL_AYG) : wmsstv_tr(STR_ABOUT_SHELL_CE5),
+		wmsstv_i18n_current_name_w(),
 		(unsigned long)(ms.dwAvailPhys / 1024U), (unsigned long)(ms.dwTotalPhys / 1024U),
 		(unsigned long)(ms.dwAvailVirtual / 1024U), (unsigned long)(ms.dwTotalVirtual / 1024U));
 	msg[639] = L'\0';
-	MessageBoxW(hParent, msg, L"About WMSSTV", MB_OK | MB_ICONINFORMATION);
+	MessageBoxW(hParent, msg, wmsstv_tr(STR_ABOUT_TITLE), MB_OK | MB_ICONINFORMATION);
 }

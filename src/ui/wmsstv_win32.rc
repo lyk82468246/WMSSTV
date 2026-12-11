@@ -51,3 +51,5 @@ BEGIN
 END
 
 IDR_DXCCDATA             RCDATA                  "res\\dxccdata.bin"
+IDR_LANG_EN_US           RCDATA                  "..\\..\\resources\\lang\\en-US.lang"
+IDR_LANG_ZH_CN           RCDATA                  "..\\..\\resources\\lang\\zh-CN.lang"

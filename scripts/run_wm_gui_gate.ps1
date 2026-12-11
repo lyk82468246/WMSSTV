@@ -132,17 +132,29 @@ function Run-CeGui([string]$exe, [string]$argsStr, [string]$rLog, [int]$toSec) {
     throw "Timed out waiting for $rLog"
 }
 
-$outWin32 = Join-Path $RepoRoot "tmp\gui_capture\win32"
-$outWm6   = Join-Path $RepoRoot "tmp\gui_capture\wm6"
-New-Item -ItemType Directory -Force -Path $outWin32 | Out-Null
-New-Item -ItemType Directory -Force -Path $outWm6   | Out-Null
+$outWin32   = Join-Path $RepoRoot "tmp\gui_capture\win32"
+$outWin32Zh = Join-Path $RepoRoot "tmp\gui_capture\win32_zh"
+$outWm6     = Join-Path $RepoRoot "tmp\gui_capture\wm6"
+New-Item -ItemType Directory -Force -Path $outWin32   | Out-Null
+New-Item -ItemType Directory -Force -Path $outWin32Zh | Out-Null
+New-Item -ItemType Directory -Force -Path $outWm6     | Out-Null
 
-Write-Host "=== [1/2] Win32 Desktop Real GUI Capture ==="
-$p = Start-Process -FilePath $Win32Exe -ArgumentList "--gui-capture `"$SampleWav`" `"$outWin32`"" -Wait -PassThru
-if ($p.ExitCode -ne 0) { throw "Win32 GUI capture failed exit=$($p.ExitCode)" }
-Get-Content (Join-Path $outWin32 "gui_gate.log")
+Write-Host "=== [1/2] Win32 Desktop Real GUI Capture (en-US + zh-CN) ==="
+$p = Start-Process -FilePath $Win32Exe -ArgumentList "--lang en-US --gui-capture `"$SampleWav`" `"$outWin32`"" -Wait -PassThru
+if ($p.ExitCode -ne 0) { throw "Win32 en-US GUI capture failed exit=$($p.ExitCode)" }
+$logEn = Get-Content (Join-Path $outWin32 "gui_gate.log") -Raw
+Write-Host $logEn.Trim()
+if ($logEn -notmatch "Lang=en-US" -or $logEn -notmatch "GUI_GATE_PASS") { throw "Win32 en-US GUI gate failed" }
 Test-CapturedPng (Join-Path $outWin32 "gui_portrait.png") 0 0
 Test-CapturedPng (Join-Path $outWin32 "gui_landscape_480x272.png") 480 272
+
+$pZh = Start-Process -FilePath $Win32Exe -ArgumentList "--lang zh-CN --gui-capture `"$SampleWav`" `"$outWin32Zh`"" -Wait -PassThru
+if ($pZh.ExitCode -ne 0) { throw "Win32 zh-CN GUI capture failed exit=$($pZh.ExitCode)" }
+$logZh = Get-Content (Join-Path $outWin32Zh "gui_gate.log") -Raw
+Write-Host $logZh.Trim()
+if ($logZh -notmatch "Lang=zh-CN" -or $logZh -notmatch "GUI_GATE_PASS") { throw "Win32 zh-CN GUI gate failed" }
+Test-CapturedPng (Join-Path $outWin32Zh "gui_portrait.png") 0 0
+Test-CapturedPng (Join-Path $outWin32Zh "gui_landscape_480x272.png") 480 272
 
 Write-Host "`n=== [2/2] WM6 ARMV4I Emulator Real GUI Capture (Portrait + Landscape + Pure CE5) ==="
 [WmsstvGuiRapi]::Connect(30000)

@@ -18,6 +18,7 @@
 
 #include "common/compat_types.h"
 #include "common/ini_config.h"
+#include "common/i18n.h"
 #include "platform/large_alloc.h"
 #include "platform/wm_shell_compat.h"
 #include "platform/power_lock.h"
@@ -361,6 +362,7 @@ static int test_m5_ini_config(void)
 	a.default_workspace_sstv = 0;
 	a.keep_backlight = 0;
 	a.auto_save_rx = 0;
+	strncpy(a.language, "zh-CN", WMSSTV_INI_LANG_MAX - 1);
 	a.default_mode = 8; /* PD120 */
 	a.sample_rate = 16000;
 	a.manual_slant_ppm = -1250;
@@ -373,12 +375,81 @@ static int test_m5_ini_config(void)
 
 	BENCH_CHECK(wmsstv_config_load_w(&b, ini_path) == 1, "reload ini");
 	BENCH_CHECK(b.default_workspace_sstv == 0 && b.keep_backlight == 0 && b.auto_save_rx == 0, "general roundtrip");
+	BENCH_CHECK(strcmp(b.language, "zh-CN") == 0, "language roundtrip");
 	BENCH_CHECK(b.default_mode == 8 && b.sample_rate == 16000 && b.manual_slant_ppm == -1250 && b.manual_freq_offset_hz == 15, "sstv roundtrip");
 	BENCH_CHECK(strcmp(b.callsign, "BG7INI") == 0 && strcmp(b.subtitle, "GRID OL63") == 0 && b.overlay_enabled == 0, "overlay roundtrip");
 	BENCH_CHECK(b.preferred_backend == 2, "dsp backend roundtrip");
 	DeleteFileW(ini_path);
 
 	printf("[PASS] ini_config (defaults fallback + save/load roundtrip)\n");
+	return 0;
+}
+
+static int test_i18n(void)
+{
+	wchar_t exe_dir[MAX_PATH], lang_dir[MAX_PATH], en_p[MAX_PATH], zh_p[MAX_PATH];
+	wchar_t tmp_dir[MAX_PATH], ext_dir[MAX_PATH], ja_p[MAX_PATH];
+	wchar_t *slash;
+	int matched = 0, missing = 0, idx, i;
+	FILE *fp;
+
+	/* Resolve repo resources\lang relative to build\out\Win32\<Cfg>\sstv_bench.exe */
+	BENCH_CHECK(GetModuleFileNameW(NULL, exe_dir, MAX_PATH - 1) > 0, "exe path");
+	for (i = 0; i < 5; ++i) {
+		slash = wcsrchr(exe_dir, L'\\');
+		BENCH_CHECK(slash != NULL, "strip path");
+		*slash = L'\0';
+	}
+	_snwprintf(lang_dir, MAX_PATH - 1, L"%s\\resources\\lang", exe_dir); lang_dir[MAX_PATH - 1] = L'\0';
+	_snwprintf(en_p, MAX_PATH - 1, L"%s\\en-US.lang", lang_dir); en_p[MAX_PATH - 1] = L'\0';
+	_snwprintf(zh_p, MAX_PATH - 1, L"%s\\zh-CN.lang", lang_dir); zh_p[MAX_PATH - 1] = L'\0';
+
+	/* 1. Validate 100% key completeness in both en-US.lang and zh-CN.lang */
+	BENCH_CHECK(wmsstv_i18n_validate_file_w(en_p, &matched, &missing) == 1, "parse en-US.lang");
+	BENCH_CHECK(matched == (int)STR_WMSSTV_COUNT && missing == 0, "en-US.lang 100% key coverage");
+	BENCH_CHECK(wmsstv_i18n_validate_file_w(zh_p, &matched, &missing) == 1, "parse zh-CN.lang");
+	BENCH_CHECK(matched == (int)STR_WMSSTV_COUNT && missing == 0, "zh-CN.lang 100% key coverage");
+
+	/* 2. Init + scan repo catalogs + test LANGID matching */
+	wmsstv_i18n_init(NULL, "en-US");
+	BENCH_CHECK(wmsstv_i18n_scan_dir_w(lang_dir) >= 2, "scan resources/lang");
+	idx = wmsstv_i18n_match_langid(0x0804);
+	BENCH_CHECK(idx >= 0 && strcmp(wmsstv_i18n_get_info(idx)->code, "zh-CN") == 0, "0x0804 -> zh-CN");
+	idx = wmsstv_i18n_match_langid(0x1004);
+	BENCH_CHECK(idx >= 0 && strcmp(wmsstv_i18n_get_info(idx)->code, "zh-CN") == 0, "0x1004 -> zh-CN");
+	idx = wmsstv_i18n_match_langid(0x0409);
+	BENCH_CHECK(idx >= 0 && strcmp(wmsstv_i18n_get_info(idx)->code, "en-US") == 0, "0x0409 -> en-US");
+	idx = wmsstv_i18n_match_langid(0x0404);
+	BENCH_CHECK(idx >= 0 && strcmp(wmsstv_i18n_get_info(idx)->code, "en-US") == 0, "0x0404 -> en-US fallback");
+
+	/* 3. Switch live en-US <-> zh-CN */
+	BENCH_CHECK(wmsstv_i18n_select("zh-CN", 0) == 1, "select zh-CN");
+	BENCH_CHECK(wcscmp(wmsstv_tr(STR_BTN_RX), L"\x63A5\x6536") == 0, "zh-CN btn_rx == 接收");
+	BENCH_CHECK(wcsstr(wmsstv_tr(STR_DSP_REJECT_FMT), L"\r\n") != NULL, "newline unescape \\n -> \\r\\n");
+	BENCH_CHECK(wmsstv_i18n_select("en-US", 0) == 1, "select en-US");
+	BENCH_CHECK(wcscmp(wmsstv_tr(STR_BTN_RX), L"RX") == 0, "en-US btn_rx == RX");
+
+	/* 4. Drop-in 3rd language extensibility + partial fallback test */
+	GetTempPathW(MAX_PATH - 40, tmp_dir);
+	_snwprintf(ext_dir, MAX_PATH - 1, L"%swmsstv_i18n_ext", tmp_dir); ext_dir[MAX_PATH - 1] = L'\0';
+	CreateDirectoryW(ext_dir, NULL);
+	_snwprintf(ja_p, MAX_PATH - 1, L"%s\\ja-JP.lang", ext_dir); ja_p[MAX_PATH - 1] = L'\0';
+	fp = _wfopen(ja_p, L"wb");
+	BENCH_CHECK(fp != NULL, "create temp ja-JP.lang");
+	fprintf(fp, "[meta]\ncode=ja-JP\nname=Japanese\nlangids=0x0411\nprimary_langid=0x0011\n[strings]\nbtn_rx=JA_RX\n");
+	fclose(fp);
+	BENCH_CHECK(wmsstv_i18n_scan_dir_w(ext_dir) == 1, "discover drop-in ja-JP.lang");
+	idx = wmsstv_i18n_match_langid(0x0411);
+	BENCH_CHECK(idx >= 0 && strcmp(wmsstv_i18n_get_info(idx)->code, "ja-JP") == 0, "0x0411 -> ja-JP");
+	BENCH_CHECK(wmsstv_i18n_select("ja-JP", 0) == 1, "select drop-in ja-JP");
+	BENCH_CHECK(wcscmp(wmsstv_tr(STR_BTN_RX), L"JA_RX") == 0, "ja-JP translated key");
+	BENCH_CHECK(wcscmp(wmsstv_tr(STR_BTN_TX), L"TX") == 0, "ja-JP missing key falls back to en-US");
+	DeleteFileW(ja_p);
+	RemoveDirectoryW(ext_dir);
+	wmsstv_i18n_shutdown();
+
+	printf("[PASS] i18n (keys=%d, en-US/zh-CN 100%% coverage, LANGID match, drop-in 3rd-lang fallback)\n",
+		(int)STR_WMSSTV_COUNT);
 	return 0;
 }
 
@@ -429,6 +500,9 @@ int main(int argc, char **argv)
 	}
 	if (test_m5_ini_config() != 0) {
 		return 9;
+	}
+	if (test_i18n() != 0) {
+		return 10;
 	}
 	printf("\n=== ALL MILESTONE 1..5 SELF-TESTS PASSED ===\n");
 	return 0;

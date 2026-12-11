@@ -41,6 +41,14 @@ $devenv = Join-Path $vsRoot "Common7\IDE\devenv.com"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 if (Test-Path $logFile) { Remove-Item -Force $logFile }
 
+# VS2008 does not reliably track RCDATA files (.lang); invalidate stale .res if any .lang is newer.
+$resObj = Join-Path $repoRoot ("build\out\obj\WMSSTV\Win32\" + $Configuration + "\wmsstv_win32.res")
+if (Test-Path $resObj) {
+    $resTime = (Get-Item $resObj).LastWriteTimeUtc
+    $newer = Get-ChildItem (Join-Path $repoRoot "resources\lang\*.lang") -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -gt $resTime }
+    if ($newer) { Remove-Item -Force $resObj }
+}
+
 Write-Host "=== WMSSTV Win32 (x86) $Action [$Configuration] ==="
 Write-Host "VS2008  : $devenv"
 Write-Host "Solution: $slnPath"

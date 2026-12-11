@@ -20,6 +20,7 @@
 #include "sliderpopup.h"
 #include "resource.h"
 #include "common/ini_config.h"
+#include "common/i18n.h"
 #include "platform/wm_shell_compat.h"
 #include "platform/power_lock.h"
 #include "dsp_hal/cpu_probe.h"
@@ -73,9 +74,41 @@ TCHAR				szWindowClass[] = _T("POCKETDIGI"); // The window class name
 static wmsstv_sstv_view_t *s_pSstvView = NULL;
 static BOOL                s_bSstvWorkspace = TRUE;
 static HMENU               s_hMenuSstv = 0;
+static HMENU               s_hMenuLang = 0;
 static BOOL                s_bGuiCapture = FALSE;
 static wchar_t             s_guiCapWav[MAX_PATH] = { 0 };
 static wchar_t             s_guiCapDir[MAX_PATH] = { 0 };
+static char                s_cliLang[16] = { 0 };
+
+static void UpdateWindowTitleLocalized()
+{
+	if (!s_hWndMain) return;
+	SetWindowTextW(s_hWndMain, wmsstv_tr(s_bSstvWorkspace ? STR_APP_TITLE_SSTV : STR_APP_TITLE_DIGI));
+}
+
+static void PopulateLanguageMenu(HMENU hMenu)
+{
+	int i, cnt, is_auto;
+	const char *cur;
+	if (!hMenu) return;
+	for (i = 0; i < 32; ++i)
+		if (!DeleteMenu(hMenu, 0, MF_BYPOSITION))
+			break;
+	is_auto = wmsstv_i18n_is_auto();
+	cur = wmsstv_i18n_current_code();
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING | (is_auto ? MF_CHECKED : 0),
+		ID_LANG_AUTO, wmsstv_tr(STR_LANG_AUTO));
+	AppendMenuW(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	cnt = wmsstv_i18n_get_count();
+	for (i = 0; i < cnt && i < WMSSTV_I18N_MAX_LANGS; ++i) {
+		const wmsstv_lang_info_t *li = wmsstv_i18n_get_info(i);
+		UINT chk = (!is_auto && li && _stricmp(li->code, cur) == 0) ? MF_CHECKED : 0;
+		if (li) {
+			AppendMenuW(hMenu, MF_ENABLED | MF_STRING | chk, ID_LANG_FIRST + i,
+				li->native_name[0] ? li->native_name : L"Unknown");
+		}
+	}
+}
 
 void main_parse_startup_flags(const wchar_t *wcmd)
 {
@@ -102,6 +135,12 @@ void main_parse_startup_flags(const wchar_t *wcmd)
 	for (i = 0; i < argc; ++i) {
 		if (wcscmp(args[i], L"--force-ce5-shell") == 0) {
 			wmsstv_sh_set_force_ce5(1);
+		} else if (wcscmp(args[i], L"--lang") == 0 && i + 1 < argc) {
+			size_t k;
+			for (k = 0; k < sizeof(s_cliLang) - 1 && args[i + 1][k]; ++k)
+				s_cliLang[k] = (args[i + 1][k] < 128) ? (char)args[i + 1][k] : '\0';
+			s_cliLang[k] = '\0';
+			++i;
 		} else if (wcscmp(args[i], L"--gui-capture") == 0 && i + 2 < argc) {
 			wcsncpy(s_guiCapWav, args[i + 1], MAX_PATH - 1);
 			wcsncpy(s_guiCapDir, args[i + 2], MAX_PATH - 1);
@@ -473,6 +512,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	int		nStyle = 0;
 
 	g_hInst = hInstance;		// Store instance handle in our global variable
+	wmsstv_i18n_init(hInstance, s_cliLang[0] ? s_cliLang : NULL);
 
 #ifdef WIN32_PLATFORM_PSPC
 	{ 
@@ -549,9 +589,8 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	if (! s_bSstvWorkspace) {
 		sndmodem_start_recording(&s_SndModem);
 		SetFocus(s_aChannels[s_iChannelActive]->hWndSend);
-	} else {
-		SetWindowText(s_hWndMain, _T("WMSSTV - SSTV"));
 	}
+	UpdateWindowTitleLocalized();
 	if (s_bGuiCapture) {
 		SetTimer(hWnd, 99, 300, 0);
 	}
@@ -650,13 +689,13 @@ extern "C" void UpdateMenuChannels()
 	CheckMenuRadioItem(hMenuModes, ID_MODE_PSK, ID_MODE_AX25,
 		ID_MODE_PSK + pChannel->mode, MF_BYCOMMAND);
 
-	AppendMenu(hMenuChannels, MF_ENABLED   | MF_SEPARATOR, 0, 0);
-	AppendMenu(hMenuChannels, ((s_iTXMode == 0 && nChannels < CHANNELS_MAX) ? MF_ENABLED : MF_GRAYED) | MF_STRING, 
-		ID_CHANNEL_NEW,			 _T("&New Channel"));
-	AppendMenu(hMenuChannels, ((s_iTXMode == 0 && nChannels > 1) ? MF_ENABLED : MF_GRAYED) | MF_STRING, 
-		ID_CHANNEL_CLOSE,		 _T("&Close Channel"));
-	AppendMenu(hMenuChannels, ((nChannels > 1) ? MF_ENABLED : MF_GRAYED) | MF_STRING, 
-		ID_CHANNEL_CLOSE_OTHERS, _T("Close &Others"));
+	AppendMenuW(hMenuChannels, MF_ENABLED   | MF_SEPARATOR, 0, 0);
+	AppendMenuW(hMenuChannels, ((s_iTXMode == 0 && nChannels < CHANNELS_MAX) ? MF_ENABLED : MF_GRAYED) | MF_STRING, 
+		ID_CHANNEL_NEW,			 wmsstv_tr(STR_CH_NEW));
+	AppendMenuW(hMenuChannels, ((s_iTXMode == 0 && nChannels > 1) ? MF_ENABLED : MF_GRAYED) | MF_STRING, 
+		ID_CHANNEL_CLOSE,		 wmsstv_tr(STR_CH_CLOSE));
+	AppendMenuW(hMenuChannels, ((nChannels > 1) ? MF_ENABLED : MF_GRAYED) | MF_STRING, 
+		ID_CHANNEL_CLOSE_OTHERS, wmsstv_tr(STR_CH_CLOSE_OTHERS));
 	if (! s_bIsSmartPhone && ! s_hMenuModem)
 		AppendMenu(hMenuChannels, MF_ENABLED   | MF_SEPARATOR, 0, 0);
 
@@ -666,7 +705,7 @@ extern "C" void UpdateMenuChannels()
 		_stprintf(buf, _T("&QSO:\tNone"));
 	AppendMenu(hMenuModem, MF_ENABLED | MF_STRING, ID_CHANNEL_QSOEDIT, buf);
 
-	AppendMenu(hMenuModem, MF_ENABLED | MF_STRING, ID_LOGGING, _T("&Logging"));
+	AppendMenuW(hMenuModem, MF_ENABLED | MF_STRING, ID_LOGGING, wmsstv_tr(STR_CH_LOGGING));
 	if (pChannel->log.hFile)
 		CheckMenuItem(hMenuModem, ID_LOGGING, MF_BYCOMMAND | MF_CHECKED);
 
@@ -881,27 +920,27 @@ static void PopulateSstvMenu(HMENU hMenu)
 	for (int i = 0; i < 32; ++i)
 		if (!DeleteMenu(hMenu, 0, MF_BYPOSITION))
 			break;
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_WORKSPACE_SSTV,     _T("Workspace: &SSTV"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_WORKSPACE_DIGI,     _T("Workspace: &Digi Modes"));
-	AppendMenu(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_START_RX,      _T("Start &RX"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_START_TX,      _T("Start &TX"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_STOP,          _T("S&top Audio"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_RESYNC,        _T("Force R&esync"));
-	AppendMenu(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_LOAD_IMAGE,    _T("&Load TX Image..."));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_LOAD_TESTCARD, _T("Load Test &Card"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_DECODE_WAV,    _T("Decode &WAV File..."));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SAVE_PNG,      _T("Save RX &PNG"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OVERLAY_DLG,   _T("Callsign && &Overlay..."));
-	AppendMenu(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_AUTO,    _T("&Auto Slant"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_MINUS,   _T("Slant -500 ppm"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_PLUS,    _T("Slant +500 ppm"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_ZERO,    _T("Slant Reset (0)"));
-	AppendMenu(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OPT_AUTOSAVE,  _T("Auto-Save RX PNG"));
-	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OPT_BACKLIGHT, _T("Keep Backlight Awake"));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_WORKSPACE_SSTV,     wmsstv_tr(STR_SSTV_WS_SSTV));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_WORKSPACE_DIGI,     wmsstv_tr(STR_SSTV_WS_DIGI));
+	AppendMenuW(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_START_RX,      wmsstv_tr(STR_SSTV_START_RX));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_START_TX,      wmsstv_tr(STR_SSTV_START_TX));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_STOP,          wmsstv_tr(STR_SSTV_STOP_AUDIO));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_RESYNC,        wmsstv_tr(STR_SSTV_RESYNC));
+	AppendMenuW(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_LOAD_IMAGE,    wmsstv_tr(STR_SSTV_LOAD_IMAGE));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_LOAD_TESTCARD, wmsstv_tr(STR_SSTV_LOAD_TESTCARD));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_DECODE_WAV,    wmsstv_tr(STR_SSTV_DECODE_WAV));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SAVE_PNG,      wmsstv_tr(STR_SSTV_SAVE_PNG));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OVERLAY_DLG,   wmsstv_tr(STR_SSTV_OVERLAY));
+	AppendMenuW(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_AUTO,    wmsstv_tr(STR_SSTV_SLANT_AUTO));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_MINUS,   wmsstv_tr(STR_SSTV_SLANT_MINUS));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_PLUS,    wmsstv_tr(STR_SSTV_SLANT_PLUS));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_ZERO,    wmsstv_tr(STR_SSTV_SLANT_ZERO));
+	AppendMenuW(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OPT_AUTOSAVE,  wmsstv_tr(STR_SSTV_OPT_AUTOSAVE));
+	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OPT_BACKLIGHT, wmsstv_tr(STR_SSTV_OPT_BACKLIGHT));
 	CheckMenuItem(hMenu, ID_WORKSPACE_SSTV, MF_BYCOMMAND | (s_bSstvWorkspace ? MF_CHECKED : MF_UNCHECKED));
 	CheckMenuItem(hMenu, ID_WORKSPACE_DIGI, MF_BYCOMMAND | (!s_bSstvWorkspace ? MF_CHECKED : MF_UNCHECKED));
 	if (s_pSstvView) sstv_view_update_menu_checks(s_pSstvView, hMenu);
@@ -920,12 +959,12 @@ static void SwitchWorkspace(BOOL bToSstv)
 		}
 		sndmodem_stop_recording(&s_SndModem, FALSE);
 		s_bSstvWorkspace = TRUE;
-		SetWindowText(s_hWndMain, _T("WMSSTV - SSTV"));
+		UpdateWindowTitleLocalized();
 		DoLayout();
 	} else {
 		if (s_pSstvView) sstv_view_stop_audio(s_pSstvView);
 		s_bSstvWorkspace = FALSE;
-		SetWindowText(s_hWndMain, _T("WMSSTV - Digi"));
+		UpdateWindowTitleLocalized();
 		DoLayout();
 		sndmodem_start_recording(&s_SndModem);
 		if (s_iChannelActive != -1 && s_aChannels[s_iChannelActive])
@@ -940,6 +979,14 @@ static void SwitchWorkspace(BOOL bToSstv)
 	}
 }
 
+static void ApplyLanguageSwitch(const char *code_or_auto)
+{
+	if (!wmsstv_i18n_select(code_or_auto, 1)) return;
+	UpdateWindowTitleLocalized();
+	UpdateMainMenuBar(s_iTXMode);
+	if (s_pSstvView) sstv_view_retranslate(s_pSstvView);
+}
+
 LRESULT OnCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 {
 	int wmId    = LOWORD(wParam);
@@ -948,6 +995,12 @@ LRESULT OnCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 	if (wmId == ID_WORKSPACE_SSTV) { SwitchWorkspace(TRUE);  return 0; }
 	if (wmId == ID_WORKSPACE_DIGI) { SwitchWorkspace(FALSE); return 0; }
 	if (wmId == ID_TOOLS_DSP_BENCH) { wmsstv_show_dsp_dialog(hWnd, g_hInst); return 0; }
+	if (wmId == ID_LANG_AUTO) { ApplyLanguageSwitch("auto"); return 0; }
+	if (wmId >= ID_LANG_FIRST && wmId < ID_LANG_FIRST + WMSSTV_I18N_MAX_LANGS) {
+		const wmsstv_lang_info_t *li = wmsstv_i18n_get_info(wmId - ID_LANG_FIRST);
+		if (li) ApplyLanguageSwitch(li->code);
+		return 0;
+	}
 	if (wmId >= ID_SSTV_START_RX && wmId <= ID_SSTV_OPT_BACKLIGHT) {
 		if (!s_bSstvWorkspace) SwitchWorkspace(TRUE);
 		if (s_pSstvView) {
@@ -1737,18 +1790,61 @@ static void CreateMainMenuBar(HWND hWnd, TBBUTTON *aButtons, int nButtons)
 	tbButton.iString   = (int)_T("Channels");
 	CommandBar_InsertButton(s_hWndCommandBar, 2, &tbButton);
 */
+	if (!s_bIsSmartPhone && s_hWndCommandBar) {
+		HMENU hTop = CommandBar_GetMenu(s_hWndCommandBar, 0);
+		if (hTop) {
+			static const wmsstv_str_id_t top_ids[4] = {
+				STR_MENU_TOOLS_SHORT, STR_MENU_CHANNELS_SHORT, STR_MENU_MODEM_SHORT, STR_MENU_MACROS_SHORT
+			};
+			int ti;
+			for (ti = 0; ti < 4; ++ti) {
+				MENUITEMINFOW mii;
+				memset(&mii, 0, sizeof(mii));
+				mii.cbSize = sizeof(mii);
+				mii.fMask = MIIM_TYPE;
+				mii.fType = MFT_STRING;
+				mii.dwTypeData = (LPWSTR)wmsstv_tr(top_ids[ti]);
+				SetMenuItemInfoW(hTop, ti, TRUE, &mii);
+			}
+			CommandBar_DrawMenuBar(s_hWndCommandBar, 0);
+		}
+#ifdef TB_SETBUTTONINFO
+		else {
+			TBBUTTONINFO tbi;
+			memset(&tbi, 0, sizeof(tbi));
+			tbi.cbSize = sizeof(tbi);
+			tbi.dwMask = TBIF_TEXT;
+			tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_TOOLS_SHORT);
+			SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM2, (LPARAM)&tbi);
+			tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_CHANNELS_SHORT);
+			SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM3, (LPARAM)&tbi);
+			tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_MODEM_SHORT);
+			SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM6, (LPARAM)&tbi);
+			tbi.pszText = (LPTSTR)wmsstv_tr(STR_MENU_MACROS_SHORT);
+			SendMessage(s_hWndCommandBar, TB_SETBUTTONINFO, IDM_MAIN_MENUITEM4, (LPARAM)&tbi);
+		}
+#endif
+	}
 #else /*  _WIN32_WCE */
 	{
 		HMENU hMenu	= GetMenu(hWnd);
 		if (hMenu == 0) {
 			hMenu = CreateMenu();
-			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuTools,	_T("&Tools"));
-			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuSstv,		_T("&SSTV"));
-			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuChannels,	_T("&Channels"));
-			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuModem,	_T("&Modem"));
-			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuMacros,	_T("M&acros"));
-			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuCAT,  	_T("C&AT"));
+			AppendMenuW(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuTools,	wmsstv_tr(STR_MENU_TOOLS));
+			AppendMenuW(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuSstv,	wmsstv_tr(STR_MENU_SSTV));
+			AppendMenuW(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuChannels,wmsstv_tr(STR_MENU_CHANNELS));
+			AppendMenuW(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuModem,	wmsstv_tr(STR_MENU_MODEM));
+			AppendMenuW(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuMacros,	wmsstv_tr(STR_MENU_MACROS));
+			AppendMenuW(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuCAT,  	wmsstv_tr(STR_MENU_CAT));
 			SetMenu(hWnd, hMenu);
+		} else {
+			ModifyMenuW(hMenu, 0, MF_BYPOSITION | MF_POPUP | MF_STRING, (UINT_PTR)s_hMenuTools,    wmsstv_tr(STR_MENU_TOOLS));
+			ModifyMenuW(hMenu, 1, MF_BYPOSITION | MF_POPUP | MF_STRING, (UINT_PTR)s_hMenuSstv,     wmsstv_tr(STR_MENU_SSTV));
+			ModifyMenuW(hMenu, 2, MF_BYPOSITION | MF_POPUP | MF_STRING, (UINT_PTR)s_hMenuChannels, wmsstv_tr(STR_MENU_CHANNELS));
+			ModifyMenuW(hMenu, 3, MF_BYPOSITION | MF_POPUP | MF_STRING, (UINT_PTR)s_hMenuModem,    wmsstv_tr(STR_MENU_MODEM));
+			ModifyMenuW(hMenu, 4, MF_BYPOSITION | MF_POPUP | MF_STRING, (UINT_PTR)s_hMenuMacros,   wmsstv_tr(STR_MENU_MACROS));
+			ModifyMenuW(hMenu, 5, MF_BYPOSITION | MF_POPUP | MF_STRING, (UINT_PTR)s_hMenuCAT,      wmsstv_tr(STR_MENU_CAT));
+			DrawMenuBar(hWnd);
 		}
 	}
 #endif /* _WIN32_WCE */
@@ -1760,65 +1856,64 @@ static void CreateMainMenuBar(HWND hWnd, TBBUTTON *aButtons, int nButtons)
 #ifdef _WIN32_WCE
 	s_hMenuSstv = CreatePopupMenu();
 	PopulateSstvMenu(s_hMenuSstv);
-	AppendMenu(s_hMenuTools, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuSstv, _T("SS&TV"));
-	AppendMenu(s_hMenuTools, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	AppendMenuW(s_hMenuTools, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuSstv, wmsstv_tr(STR_MENU_SSTV));
+	AppendMenuW(s_hMenuTools, MF_ENABLED | MF_SEPARATOR, 0, 0);
 #else
 	PopulateSstvMenu(s_hMenuSstv);
 #endif
 
 	s_hMenuWaterfallZoom = CreatePopupMenu();
-	AppendMenu(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_025,  _T("/&4"));
-	AppendMenu(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_05, _T("/&2"));
-	AppendMenu(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_0,  _T("&Normal"));
-	AppendMenu(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_1,  _T("x&2"));
-	AppendMenu(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_2,  _T("x&4"));
-//	AppendMenu(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_4,  _T("x&8"));
+	AppendMenuW(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_025, L"/&4");
+	AppendMenuW(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_05,  L"/&2");
+	AppendMenuW(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_0,   wmsstv_tr(STR_WF_NORMAL));
+	AppendMenuW(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_1,   L"x&2");
+	AppendMenuW(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_2,   L"x&4");
 
 	s_hMenuWaterfallSpeed = CreatePopupMenu();
-	AppendMenu(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_HALF,	_T("&Half"));
-	AppendMenu(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_NORMAL,	_T("&Normal"));
-	AppendMenu(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_DOUBLE,	_T("x&2"));
-	AppendMenu(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_TRIPLE,	_T("x&3"));
-	AppendMenu(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_4,		_T("x&4"));
-//	AppendMenu(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_8,		_T("x&8"));
-//	AppendMenu(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_12,		_T("x&12"));
-//	AppendMenu(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_16,		_T("x1&6"));
+	AppendMenuW(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_HALF,   wmsstv_tr(STR_WF_HALF));
+	AppendMenuW(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_NORMAL, wmsstv_tr(STR_WF_NORMAL));
+	AppendMenuW(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_DOUBLE, L"x&2");
+	AppendMenuW(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_TRIPLE, L"x&3");
+	AppendMenuW(s_hMenuWaterfallSpeed, nEnabledOnRX | MF_STRING, ID_WATERFALL_SPEED_4,      L"x&4");
 
 	s_hMenuWaterfallDirection = CreatePopupMenu();
-	AppendMenu(s_hMenuWaterfallDirection, nEnabledOnRX | MF_STRING, ID_WATERFALL_DIRECTION_VERT_UP,    _T("&Up"));
-	AppendMenu(s_hMenuWaterfallDirection, nEnabledOnRX | MF_STRING, ID_WATERFALL_DIRECTION_VERT_DOWN,  _T("&Down"));
-	AppendMenu(s_hMenuWaterfallDirection, nEnabledOnRX | MF_STRING, ID_WATERFALL_DIRECTION_HORZ_LEFT,  _T("&Left"));
-	AppendMenu(s_hMenuWaterfallDirection, nEnabledOnRX | MF_STRING, ID_WATERFALL_DIRECTION_HORZ_RIGHT, _T("&Right"));
+	AppendMenuW(s_hMenuWaterfallDirection, nEnabledOnRX | MF_STRING, ID_WATERFALL_DIRECTION_VERT_UP,    wmsstv_tr(STR_WF_UP));
+	AppendMenuW(s_hMenuWaterfallDirection, nEnabledOnRX | MF_STRING, ID_WATERFALL_DIRECTION_VERT_DOWN,  wmsstv_tr(STR_WF_DOWN));
+	AppendMenuW(s_hMenuWaterfallDirection, nEnabledOnRX | MF_STRING, ID_WATERFALL_DIRECTION_HORZ_LEFT,  wmsstv_tr(STR_WF_LEFT));
+	AppendMenuW(s_hMenuWaterfallDirection, nEnabledOnRX | MF_STRING, ID_WATERFALL_DIRECTION_HORZ_RIGHT, wmsstv_tr(STR_WF_RIGHT));
 
 	s_hMenuWaterfall = CreatePopupMenu();
-	AppendMenu(s_hMenuWaterfall, MF_POPUP | nEnabledOnRX, (UINT_PTR)s_hMenuWaterfallZoom,	_T("&Zoom"));
-	AppendMenu(s_hMenuWaterfall, MF_POPUP | nEnabledOnRX, (UINT_PTR)s_hMenuWaterfallSpeed,  _T("&Speed"));
-	AppendMenu(s_hMenuWaterfall, MF_POPUP | nEnabledOnRX, (UINT_PTR)s_hMenuWaterfallDirection,  _T("&Direction"));
-	AppendMenu(s_hMenuWaterfall, nEnabledOnRX | MF_STRING, ID_WFTHRESHOLD,	 _T("&Threshold dB"));
-	AppendMenu(s_hMenuWaterfall, nEnabledOnRX | MF_STRING, ID_WFRANGE,		 _T("&Range dB"));
-	AppendMenu(s_hMenuWaterfall, nEnabledOnRX | MF_STRING, ID_WATERFALL_AVC, _T("&AVC"));
+	AppendMenuW(s_hMenuWaterfall, MF_POPUP | nEnabledOnRX, (UINT_PTR)s_hMenuWaterfallZoom,      wmsstv_tr(STR_WF_ZOOM));
+	AppendMenuW(s_hMenuWaterfall, MF_POPUP | nEnabledOnRX, (UINT_PTR)s_hMenuWaterfallSpeed,     wmsstv_tr(STR_WF_SPEED));
+	AppendMenuW(s_hMenuWaterfall, MF_POPUP | nEnabledOnRX, (UINT_PTR)s_hMenuWaterfallDirection, wmsstv_tr(STR_WF_DIRECTION));
+	AppendMenuW(s_hMenuWaterfall, nEnabledOnRX | MF_STRING, ID_WFTHRESHOLD,   wmsstv_tr(STR_WF_THRESHOLD));
+	AppendMenuW(s_hMenuWaterfall, nEnabledOnRX | MF_STRING, ID_WFRANGE,       wmsstv_tr(STR_WF_RANGE));
+	AppendMenuW(s_hMenuWaterfall, nEnabledOnRX | MF_STRING, ID_WATERFALL_AVC, wmsstv_tr(STR_WF_AVC));
 
 	hMenuSetup = CreatePopupMenu();
-	AppendMenu(hMenuSetup, nEnabledOnRX | MF_STRING, ID_STNINFO_EDIT, _T("&Station Info"));
-	AppendMenu(hMenuSetup, nEnabledOnRX | MF_STRING, ID_TRXCTRL_SETUP,_T("TRX &Control"));
-	AppendMenu(hMenuSetup, nEnabledOnRX | MF_STRING, ID_SAMPLERATE_SETUP,_T("Sample &Rate"));
-	AppendMenu(hMenuSetup, nEnabledOnRX | MF_STRING, ID_TXBUFFERS,	  _T("TX &Buffers"));
-	AppendMenu(hMenuSetup, nEnabledOnRX | MF_STRING, ID_RXHISTORYLEN, _T("Sound &History"));
-//	AppendMenu(hMenuSetup, nEnabledOnRX | MF_STRING, ID_SHOWDEVINFO,  _T("&Device Info"));
+	AppendMenuW(hMenuSetup, nEnabledOnRX | MF_STRING, ID_STNINFO_EDIT,     wmsstv_tr(STR_SETUP_STATION_INFO));
+	AppendMenuW(hMenuSetup, nEnabledOnRX | MF_STRING, ID_TRXCTRL_SETUP,    wmsstv_tr(STR_SETUP_TRX_CTRL));
+	AppendMenuW(hMenuSetup, nEnabledOnRX | MF_STRING, ID_SAMPLERATE_SETUP, wmsstv_tr(STR_SETUP_SAMPLE_RATE));
+	AppendMenuW(hMenuSetup, nEnabledOnRX | MF_STRING, ID_TXBUFFERS,        wmsstv_tr(STR_SETUP_TX_BUFFERS));
+	AppendMenuW(hMenuSetup, nEnabledOnRX | MF_STRING, ID_RXHISTORYLEN,     wmsstv_tr(STR_SETUP_SOUND_HISTORY));
 
-	AppendMenu(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_STARTTX,	_T("&Send"));
-	AppendMenu(s_hMenuTools, ((s_iTXMode == 1) ? MF_ENABLED : MF_GRAYED) | MF_STRING, ID_STOPTX, _T("TX sto&p"));
-	AppendMenu(s_hMenuTools, ((s_iTXMode != 0) ? MF_ENABLED : MF_GRAYED) | MF_STRING, ID_KILLTX, _T("TX &kill"));
-	AppendMenu(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_TUNESTART,	_T("&Tune"));
-	AppendMenu(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_SND_REPLAY,	_T("&Replay"));
-	AppendMenu(s_hMenuTools, MF_ENABLED   | MF_SEPARATOR, 0, 0);
-	AppendMenu(s_hMenuTools, MF_POPUP     | nEnabledOnRX, (UINT_PTR)hMenuSetup,       _T("S&etup"));
-	AppendMenu(s_hMenuTools, MF_POPUP     | nEnabledOnRX, (UINT_PTR)s_hMenuWaterfall, _T("&Waterfall"));
-	AppendMenu(s_hMenuTools, MF_ENABLED   | MF_STRING, ID_TXVOLUME,		_T("TX &Volume"));
-	AppendMenu(s_hMenuTools, MF_ENABLED   | MF_SEPARATOR, 0, 0);	
-	AppendMenu(s_hMenuTools, MF_ENABLED   | MF_STRING, ID_TOOLS_DSP_BENCH, _T("&DSP Acceleration..."));
-	AppendMenu(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_TOOLS_ABOUT, _T("&About"));
-	AppendMenu(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_TOOLS_EXIT,  _T("E&xit"));
+	s_hMenuLang = CreatePopupMenu();
+	PopulateLanguageMenu(s_hMenuLang);
+
+	AppendMenuW(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_STARTTX, wmsstv_tr(STR_TOOLS_SEND));
+	AppendMenuW(s_hMenuTools, ((s_iTXMode == 1) ? MF_ENABLED : MF_GRAYED) | MF_STRING, ID_STOPTX, wmsstv_tr(STR_TOOLS_TX_STOP));
+	AppendMenuW(s_hMenuTools, ((s_iTXMode != 0) ? MF_ENABLED : MF_GRAYED) | MF_STRING, ID_KILLTX, wmsstv_tr(STR_TOOLS_TX_KILL));
+	AppendMenuW(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_TUNESTART,   wmsstv_tr(STR_TOOLS_TUNE));
+	AppendMenuW(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_SND_REPLAY,  wmsstv_tr(STR_TOOLS_REPLAY));
+	AppendMenuW(s_hMenuTools, MF_ENABLED   | MF_SEPARATOR, 0, 0);
+	AppendMenuW(s_hMenuTools, MF_POPUP     | nEnabledOnRX, (UINT_PTR)hMenuSetup,       wmsstv_tr(STR_TOOLS_SETUP));
+	AppendMenuW(s_hMenuTools, MF_POPUP     | nEnabledOnRX, (UINT_PTR)s_hMenuWaterfall, wmsstv_tr(STR_TOOLS_WATERFALL));
+	AppendMenuW(s_hMenuTools, MF_ENABLED   | MF_STRING, ID_TXVOLUME,    wmsstv_tr(STR_TOOLS_TX_VOLUME));
+	AppendMenuW(s_hMenuTools, MF_ENABLED   | MF_SEPARATOR, 0, 0);
+	AppendMenuW(s_hMenuTools, MF_ENABLED   | MF_STRING, ID_TOOLS_DSP_BENCH, wmsstv_tr(STR_TOOLS_DSP_ACCEL));
+	AppendMenuW(s_hMenuTools, MF_POPUP     | MF_ENABLED, (UINT_PTR)s_hMenuLang, wmsstv_tr(STR_TOOLS_LANGUAGE));
+	AppendMenuW(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_TOOLS_ABOUT, wmsstv_tr(STR_TOOLS_ABOUT));
+	AppendMenuW(s_hMenuTools, nEnabledOnRX | MF_STRING, ID_TOOLS_EXIT,  wmsstv_tr(STR_TOOLS_EXIT));
 
 #ifdef _WIN32_WCE
 	if (! s_bIsSmartPhone) {
@@ -2060,6 +2155,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		waterfall_destroy(&s_Waterfall);
 		s_iChannelActive = -1;
 		wmsstv_dsp_shutdown();
+		wmsstv_i18n_shutdown();
 		wmsstv_sh_shutdown();
         PostQuitMessage(0);
         break;
@@ -2115,8 +2211,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 			fp = _wfopen(plog, L"w");
 			if (fp) {
 				fprintf(fp, "=== WMSSTV GUI Capture Gate ===\n");
-				fprintf(fp, "ForceCE5=%d AygShell=%d Feed=%d CaptureMain=%d CaptureLand480x272=%d\n",
-					wmsstv_sh_is_force_ce5(), wmsstv_sh_is_aygshell_available() ? 1 : 0, ok_feed, ok_p1, ok_p2);
+				fprintf(fp, "Lang=%s ForceCE5=%d AygShell=%d Feed=%d CaptureMain=%d CaptureLand480x272=%d\n",
+					wmsstv_i18n_current_code(), wmsstv_sh_is_force_ce5(), wmsstv_sh_is_aygshell_available() ? 1 : 0, ok_feed, ok_p1, ok_p2);
 				fprintf(fp, "%s\n", (ok_feed && ok_p1 && ok_p2) ? "GUI_GATE_PASS" : "GUI_GATE_FAIL");
 				fclose(fp);
 			}

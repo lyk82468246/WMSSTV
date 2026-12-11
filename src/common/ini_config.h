@@ -15,12 +15,14 @@
 WMSSTV_EXTERN_C_BEGIN
 
 #define WMSSTV_INI_TEXT_MAX 48
+#define WMSSTV_INI_LANG_MAX 16
 
 typedef struct wmsstv_app_config_t {
 	/* [General] */
 	int  default_workspace_sstv; /* 1=SSTV, 0=DIGI */
 	int  keep_backlight;         /* 0/1 */
 	int  auto_save_rx;           /* 0/1 */
+	char language[WMSSTV_INI_LANG_MAX]; /* "auto", "en-US", "zh-CN", or external code */
 
 	/* [SSTV] */
 	int     default_mode;        /* -1=Auto VIS, 0..9=mode_id */

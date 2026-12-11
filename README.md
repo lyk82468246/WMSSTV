@@ -19,8 +19,9 @@
 - **独立实时音频引擎 + 32 MB Slot-0 内存安全 + 便携 INI 配置**：
   - `CALLBACK_EVENT` 独立高优先级音频线程 + 无锁 SPSC RingBuffer；防休眠电源锁（`SystemIdleTimerReset` + 动态 `BKL1:` 背光保持）。
   - 集成 `stb_image` / `stb_image_write` 并路由至 [large_alloc](src/platform/large_alloc.cpp)（`>= 2 MB` 落入 WinCE `0x42000000+` 大内存共享区，缩放后立即释放），自带 QSL 测试卡、8×8 点阵呼号水印与 `<exe_dir>\SavedSSTV\` PNG 自动保存；绿色便携 `<exe_dir>\wmsstv.ini`（兼容冷重启清空注册表的 CE5 设备）。
-- **高 DPI 竖屏 / 横屏 (`480×272`) / 纯 CE5 自适应界面**：
+- **高 DPI 竖屏 / 横屏 (`480×272`) / 纯 CE5 自适应界面与可扩展多语言（i18n）**：
   - 实时 `800–2600 Hz` 瀑布图叠加 `1200 / 1500 / 1900 / 2300 Hz` 彩色频率标尺与 Peak/CLIP 电平条；横屏自动切换左右分栏（左 60% 全高画布 + 右侧瀑布图与双排触控键）；纯 CE5 无 `aygshell.dll` 时自动降级标准 `CommandBar`。
+  - 内置 **简体中文 (`zh-CN`)** 与 **英文 (`en-US`)** UTF-8 语言包（以 `RCDATA` 嵌入单文件 EXE，零外部依赖），启动按系统 `LANGID` 自动匹配并支持在 `工具 → 语言 / Language` 菜单内**实时热切换**（写入 `wmsstv.ini`）；后续拓展新语言无需重编译，只需参考 [en-US.lang](resources/lang/en-US.lang) 将新的 UTF-8 `.lang` 文件放入 `<exe_dir>\lang\` 即可自动发现与回退加载。
 - **可选 SEH 安全加速插件 DLL（零强依赖，仅导入 `COREDLL.dll`）**：
   - `wmsstv_dsp_armv5te.dll`（7.5 KB，VS2008 `armasm.exe` `SMULBB`/`SMLABB`/`SMULWB`/`QADD`）
   - `wmsstv_dsp_vfpv2.dll`（12 KB，VS2008 KB947894 `/QRfpe-`，严格 `d0-d15`）

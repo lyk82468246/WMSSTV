@@ -63,6 +63,8 @@ extern "C" void wmsstv_config_defaults(wmsstv_app_config_t *cfg)
 	cfg->default_workspace_sstv = 1;
 	cfg->keep_backlight         = 1;
 	cfg->auto_save_rx           = 1;
+	strncpy(cfg->language, "auto", WMSSTV_INI_LANG_MAX - 1);
+	cfg->language[WMSSTV_INI_LANG_MAX - 1] = '\0';
 	cfg->default_mode           = -1; /* Auto VIS */
 	cfg->sample_rate            = 11025;
 	cfg->manual_slant_ppm       = 0;
@@ -96,6 +98,10 @@ static void apply_kv(wmsstv_app_config_t *cfg, const char *sec, const char *key,
 			cfg->keep_backlight = atoi(val) ? 1 : 0;
 		else if (ascii_icmp(key, "AutoSaveRx") == 0)
 			cfg->auto_save_rx = atoi(val) ? 1 : 0;
+		else if (ascii_icmp(key, "Language") == 0 && val[0] != '\0') {
+			strncpy(cfg->language, val, WMSSTV_INI_LANG_MAX - 1);
+			cfg->language[WMSSTV_INI_LANG_MAX - 1] = '\0';
+		}
 	} else if (ascii_icmp(sec, "SSTV") == 0) {
 		if (ascii_icmp(key, "DefaultMode") == 0) {
 			int m = atoi(val);
@@ -199,7 +205,8 @@ extern "C" int wmsstv_config_save_w(const wmsstv_app_config_t *cfg, const wchar_
 		"[General]\r\n"
 		"DefaultWorkspace=%s\r\n"
 		"KeepBacklight=%d\r\n"
-		"AutoSaveRx=%d\r\n\r\n"
+		"AutoSaveRx=%d\r\n"
+		"Language=%s\r\n\r\n"
 		"[SSTV]\r\n"
 		"DefaultMode=%d\r\n"
 		"SampleRate=%ld\r\n"
@@ -213,6 +220,7 @@ extern "C" int wmsstv_config_save_w(const wmsstv_app_config_t *cfg, const wchar_
 		cfg->default_workspace_sstv ? "SSTV" : "DIGI",
 		cfg->keep_backlight ? 1 : 0,
 		cfg->auto_save_rx ? 1 : 0,
+		cfg->language[0] ? cfg->language : "auto",
 		cfg->default_mode,
 		(long)cfg->sample_rate,
 		(long)cfg->manual_slant_ppm,

@@ -6,6 +6,7 @@
  */
 
 #include "dsp_dialog.h"
+#include "../common/i18n.h"
 #include "../dsp_hal/plugin_loader.h"
 #include <stdio.h>
 #include <string.h>
@@ -48,9 +49,7 @@ static void refresh_info_text(struct dsp_dlg_state_t *st)
 	ascii_to_wide(wmsstv_dsp_get_last_reason(), rsn_w, 64);
 
 	_snwprintf(buf, 383,
-		L"Arch: %s  |  OS: 0x%08X  |  SEH: 0x%08X\r\n"
-		L"Active Backend: %s\r\n"
-		L"Plugin DLL: %s  (%s)",
+		wmsstv_tr(STR_DSP_INFO_FMT),
 		arch_w, (unsigned)ci->os_reported_mask, (unsigned)ci->seh_verified_mask,
 		be_w, dll_w, rsn_w);
 	buf[383] = L'\0';
@@ -65,7 +64,7 @@ static void run_dialog_benchmark(struct dsp_dlg_state_t *st)
 	wchar_t be_w[48], buf[384];
 	double spd_demod = 1.0, spd_fft = 1.0;
 
-	SetWindowTextW(st->h_result, L"Running 2.0s DSP micro-benchmark...");
+	SetWindowTextW(st->h_result, wmsstv_tr(STR_DSP_BENCH_RUNNING));
 	UpdateWindow(st->h_result);
 
 	wmsstv_dsp_run_microbench(gen, 22U, &base_r);
@@ -82,9 +81,7 @@ static void run_dialog_benchmark(struct dsp_dlg_state_t *st)
 	}
 	ascii_to_wide(act->backend_name, be_w, 48);
 	_snwprintf(buf, 383,
-		L"Built-in Q15 (%.1fs): Demod=%lu ms (%.1fx RTF), FFT=%lu ms, DDS=%lu ms\r\n"
-		L"Active [%s]: Demod=%lu ms (%.1fx RTF), FFT=%lu ms, DDS=%lu ms\r\n"
-		L"Speedup: Demod=%.2fx  |  FFT256=%.2fx",
+		wmsstv_tr(STR_DSP_BENCH_FMT),
 		base_r.audio_sec, (unsigned long)base_r.demod_ms, base_r.demod_rtf,
 		(unsigned long)base_r.fft_ms, (unsigned long)base_r.dds_ms,
 		be_w, (unsigned long)act_r.demod_ms, act_r.demod_rtf,
@@ -105,9 +102,9 @@ static LRESULT CALLBACK DspDlgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lP
 			if (!wmsstv_dsp_loader_apply(pref, 1)) {
 				wchar_t rsn[64], msgw[192];
 				ascii_to_wide(wmsstv_dsp_get_last_reason(), rsn, 64);
-				_snwprintf(msgw, 191, L"Selected DSP plugin rejected (%s).\r\nSafely reverted to built-in Fixed Q15.", rsn);
+				_snwprintf(msgw, 191, wmsstv_tr(STR_DSP_REJECT_FMT), rsn);
 				msgw[191] = L'\0';
-				MessageBoxW(hWnd, msgw, L"WMSSTV DSP", MB_OK | MB_ICONEXCLAMATION);
+				MessageBoxW(hWnd, msgw, wmsstv_tr(STR_DSP_REJECT_TITLE), MB_OK | MB_ICONEXCLAMATION);
 			}
 			refresh_info_text(st);
 			return 0;
@@ -162,13 +159,14 @@ extern "C" void wmsstv_show_dsp_dialog(HWND hParent, HINSTANCE hInst)
 	}
 
 	memset(&st, 0, sizeof(st));
-	hDlg = CreateWindowExW(WS_EX_DLGMODALFRAME, DSP_DLG_CLASS, L"DSP Acceleration & Benchmark",
+	hDlg = CreateWindowExW(WS_EX_DLGMODALFRAME, DSP_DLG_CLASS, wmsstv_tr(STR_DSP_TITLE),
 		WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE, x, y, w, h, hParent, NULL, hInst, NULL);
 	if (!hDlg) return;
 	SetWindowLong(hDlg, GWL_USERDATA, (LONG)&st);
 
 	memset(&lf, 0, sizeof(lf));
 	lf.lfHeight = -sc_dpi(11, dpi);
+	lf.lfCharSet = DEFAULT_CHARSET;
 	wcsncpy(lf.lfFaceName, L"Tahoma", LF_FACESIZE - 1);
 	hfont = CreateFontIndirectW(&lf);
 
@@ -182,23 +180,23 @@ extern "C" void wmsstv_show_dsp_dialog(HWND hParent, HINSTANCE hInst)
 		st.h_combo = CreateWindowW(L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL,
 			pad, cy, cw, sc_dpi(140, dpi), hDlg, (HMENU)IDC_DSP_COMBO, hInst, NULL);
 		cy += h_row + pad;
-		ctrls[0] = CreateWindowW(L"BUTTON", L"Apply", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, pad, cy, bw, h_row, hDlg, (HMENU)IDC_DSP_APPLY, hInst, NULL);
-		ctrls[1] = CreateWindowW(L"BUTTON", L"Run Benchmark", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, pad + bw + pad, cy, cw - bw - pad, h_row, hDlg, (HMENU)IDC_DSP_BENCH, hInst, NULL);
+		ctrls[0] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_DSP_APPLY), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, pad, cy, bw, h_row, hDlg, (HMENU)IDC_DSP_APPLY, hInst, NULL);
+		ctrls[1] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_DSP_RUN_BENCH), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, pad + bw + pad, cy, cw - bw - pad, h_row, hDlg, (HMENU)IDC_DSP_BENCH, hInst, NULL);
 		cy += h_row + pad;
-		st.h_result = CreateWindowW(L"STATIC", L"Tap 'Run Benchmark' to compare Q15 vs Plugin.",
+		st.h_result = CreateWindowW(L"STATIC", wmsstv_tr(STR_DSP_BENCH_PROMPT),
 			WS_CHILD | WS_VISIBLE | WS_BORDER, pad, cy, cw, h_res, hDlg, (HMENU)IDC_DSP_RESULT, hInst, NULL);
 		cy += h_res + pad;
-		ctrls[2] = CreateWindowW(L"BUTTON", L"Close", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
+		ctrls[2] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_DSP_CLOSE), WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
 			pad + (cw - sc_dpi(76, dpi)) / 2, cy, sc_dpi(76, dpi), h_row, hDlg, (HMENU)IDC_DSP_CLOSE, hInst, NULL);
 		ctrls[3] = st.h_info; ctrls[4] = st.h_combo; ctrls[5] = st.h_result;
 	}
 
-	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)L"Auto (Best Safe)");
-	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)L"Built-in Fixed Q15 (Safe)");
-	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)L"ARMv5TE DSP Plugin");
-	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)L"VFPv2 Hardware Float Plugin");
-	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)L"ARMv7 Plugin (Exp)");
-	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)L"x86 FP Reference Plugin");
+	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_AUTO));
+	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_FIXED));
+	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_ARMV5TE));
+	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_VFPV2));
+	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_ARMV7));
+	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_X86_FP));
 	SendMessageW(st.h_combo, CB_SETCURSEL, (WPARAM)wmsstv_dsp_loader_get_pref(), 0);
 	if (hfont) for (i = 0; i < 6; ++i) SendMessage(ctrls[i], WM_SETFONT, (WPARAM)hfont, FALSE);
 	refresh_info_text(&st);

@@ -53,6 +53,7 @@ void sstv_view_sync_callsign_from_stninfo(wmsstv_sstv_view_t *view, const wchar_
 /* Handle SSTV menu commands (returns 1 if handled, 0 otherwise). */
 int  sstv_view_handle_command(wmsstv_sstv_view_t *view, int cmd_id);
 void sstv_view_update_menu_checks(const wmsstv_sstv_view_t *view, HMENU hMenu);
+void sstv_view_retranslate(wmsstv_sstv_view_t *view);
 
 /* Optional CLI headless smoke entrypoints:
  *   --smoke-decode <in.wav> <out.png> <log.txt>

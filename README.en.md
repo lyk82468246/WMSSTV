@@ -19,8 +19,9 @@
 - **Real-Time Audio Engine, 32 MB Slot-0 Safety & Portable INI**:
   - Dedicated `CALLBACK_EVENT` high-priority audio thread + lock-free SPSC ring buffer; sleep/backlight wake lock (`SystemIdleTimerReset` + dynamic `BKL1:` `D0`).
   - `stb_image` / `stb_image_write` routed through [large_alloc](src/platform/large_alloc.cpp) (`>= 2 MB` allocated via `VirtualAlloc` into WinCE's `0x42000000+` shared region and freed immediately after scaling); built-in QSL test card, 8×8 bitmap callsign overlay, PNG auto-save to `<exe_dir>\SavedSSTV\`, and portable `<exe_dir>\wmsstv.ini`.
-- **High-DPI Portrait, Landscape (`480×272`), and Pure CE5 Adaptive UI**:
+- **High-DPI Portrait, Landscape (`480×272`), Pure CE5 UI & Extensible i18n**:
   - Live `800–2600 Hz` FFT waterfall with `1200/1500/1900/2300 Hz` color markers & Peak/CLIP meter; automatic side-by-side landscape layout (`60%` canvas + right control pane); graceful pure CE5 `CommandBar` fallback when `aygshell.dll` is absent.
+  - Built-in **English (`en-US`)** and **Simplified Chinese (`zh-CN`)** UTF-8 catalogs embedded as `RCDATA` (zero external files required), with automatic OS `LANGID` detection and live runtime switching via `Tools → Language` (persisted in `wmsstv.ini`). Adding new languages requires no rebuild: copy [en-US.lang](resources/lang/en-US.lang) and drop a UTF-8 `.lang` file into `<exe_dir>\lang\` for automatic discovery and English fallback.
 - **Optional SEH-Guarded Hardware DSP Plugin DLLs (`COREDLL.dll`-only)**:
   - `wmsstv_dsp_armv5te.dll` (`7.5 KB`, VS2008 `armasm.exe` `SMULBB`/`SMLABB`/`SMULWB`/`QADD`)
   - `wmsstv_dsp_vfpv2.dll` (`12 KB`, VS2008 KB947894 `/QRfpe-`, strict `d0-d15`)
