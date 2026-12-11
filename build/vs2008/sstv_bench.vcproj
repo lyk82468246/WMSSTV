@@ -42,8 +42,9 @@
 			<Tool Name="VCPreLinkEventTool" />
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalDependencies="winmm.lib"
 				OutputFile="$(OutDir)\sstv_bench.exe"
-				LinkIncremental="2"
+				LinkIncremental="1"
 				GenerateDebugInformation="true"
 				ProgramDatabaseFile="$(OutDir)\sstv_bench.pdb"
 				SubSystem="1"
@@ -84,6 +85,7 @@
 			<Tool Name="VCPreLinkEventTool" />
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalDependencies="winmm.lib"
 				OutputFile="$(OutDir)\sstv_bench.exe"
 				LinkIncremental="1"
 				GenerateDebugInformation="true"
@@ -114,7 +116,23 @@
 			<File RelativePath="..\..\src\dsp_hal\cpu_probe.h" />
 			<File RelativePath="..\..\src\dsp_hal\cpu_probe.cpp" />
 		</Filter>
+		<Filter Name="Audio">
+			<File RelativePath="..\..\src\audio\spsc_ringbuf.h" />
+			<File RelativePath="..\..\src\audio\audio_engine.h" />
+			<File RelativePath="..\..\src\audio\audio_engine.cpp" />
+		</Filter>
+		<Filter Name="SSTV">
+			<File RelativePath="..\..\src\modems\sstv\sstv_modes.h" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_modes.cpp" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_tx.h" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_tx.cpp" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_rx.h" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_rx.cpp" />
+		</Filter>
 		<Filter Name="Bench">
+			<File RelativePath="..\..\tests\sstv_bench\wav_io.h" />
+			<File RelativePath="..\..\tests\sstv_bench\bench_audio.cpp" />
+			<File RelativePath="..\..\tests\sstv_bench\bench_sstv.cpp" />
 			<File RelativePath="..\..\tests\sstv_bench\main.cpp" />
 		</Filter>
 	</Files>

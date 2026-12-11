@@ -22,6 +22,10 @@
 #include "dsp_hal/dsp_abi.h"
 #include "dsp_hal/cpu_probe.h"
 
+extern int bench_run_audio_tests(void);
+extern int bench_run_sstv_tests(void);
+extern int bench_export_samples(const char *out_dir);
+
 #define BENCH_CHECK(cond, msg) \
 	do { \
 		if (!(cond)) { \
@@ -156,7 +160,27 @@ static int test_dsp_hal(void)
 	BENCH_CHECK(vt->abi_version == WMSSTV_DSP_ABI_VERSION, "dsp ABI version matches");
 	BENCH_CHECK(vt->struct_size == (uint32_t)sizeof(wmsstv_dsp_vtable_t), "dsp vtable size matches");
 	BENCH_CHECK(vt->backend_name != NULL && strcmp(vt->backend_name, "generic_fixed_q15") == 0, "default generic backend active");
-	BENCH_CHECK(vt->fir_q15 != NULL && vt->goertzel_q15 != NULL && vt->nco_mix_q15 != NULL && vt->fm_demod_q15 != NULL, "all dsp pointers non-NULL");
+	BENCH_CHECK(vt->fir_q15 != NULL && vt->goertzel_q15 != NULL && vt->nco_mix_q15 != NULL &&
+	            vt->fm_demod_q15 != NULL && vt->dds_sine_q15 != NULL &&
+	            vt->cordic_atan2 != NULL && vt->sstv_fm_demod != NULL, "all dsp pointers non-NULL");
+
+	/* Verify DDS + CORDIC FM demodulator accuracy on 1900 Hz @ 11025 Hz */
+	{
+		wmsstv_fm_demod_state_t fms;
+		int16_t  dds_buf[128];
+		int32_t  fq8[128];
+		uint32_t dds_ph = 0U;
+		uint32_t dds_inc = (uint32_t)(((uint64_t)1900U << 32) / 11025U);
+		int32_t  avg_hz = 0;
+		wmsstv_fm_demod_state_init(&fms, 11025U, 1700, 1150);
+		vt->dds_sine_q15(&dds_ph, dds_inc, 26000, dds_buf, 128);
+		vt->sstv_fm_demod(&fms, dds_buf, fq8, 128);
+		for (i = 48; i < 112; ++i) {
+			avg_hz += (fq8[i] >> 8);
+		}
+		avg_hz /= 64;
+		BENCH_CHECK(avg_hz >= 1898 && avg_hz <= 1902, "DDS + CORDIC FM demod tracks 1900 Hz within +/-2 Hz");
+	}
 
 	/* 1. FIR identity/averaging check */
 	for (i = 0; i < 8; ++i) {
@@ -201,9 +225,27 @@ static int test_dsp_hal(void)
 	return 0;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
-	printf("=== WMSSTV Milestone 1 Host Self-Test (sstv_bench) ===\n");
+	const char *export_dir = NULL;
+	int i;
+
+	for (i = 1; i < argc; ++i) {
+		if (strcmp(argv[i], "--export-samples") == 0 && i + 1 < argc) {
+			export_dir = argv[++i];
+		}
+	}
+
+	if (export_dir != NULL) {
+		wmsstv_dsp_init();
+		if (bench_export_samples(export_dir) != 0) {
+			return 10;
+		}
+		wmsstv_dsp_shutdown();
+		return 0;
+	}
+
+	printf("=== WMSSTV Milestone 1 + 2 Host Regression Suite (sstv_bench) ===\n");
 	if (test_compat_types() != 0) {
 		return 1;
 	}
@@ -216,6 +258,12 @@ int main(void)
 	if (test_dsp_hal() != 0) {
 		return 4;
 	}
-	printf("=== ALL MILESTONE 1 SELF-TESTS PASSED ===\n");
+	if (bench_run_audio_tests() != 0) {
+		return 5;
+	}
+	if (bench_run_sstv_tests() != 0) {
+		return 6;
+	}
+	printf("\n=== ALL MILESTONE 1 + 2 SELF-TESTS PASSED ===\n");
 	return 0;
 }
