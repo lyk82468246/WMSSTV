@@ -45,7 +45,5 @@ Detected on Windows host for `WMSSTV` Milestone 1.
 
 - **WSL2**: Installed (`Ubuntu`, WSL version 2, Running).
 - **Cygwin**: Not installed (`cygpath` not found).
-- **`arm-wince-mingw32ce-gcc` / `arm-mingw32ce-gcc`**: **Not installed** in `PATH` or `/opt/cegcc/bin`.
-  - `/opt/cegcc` exists as an empty directory.
-  - `/home/joe/cegcc-build` contains an unbuilt/partial CeGCC source tree (`binutils/`, `mingw/`, `cegcc-build/`).
-- **Impact on Milestone 1**: None. Milestone 1 builds exclusively with Visual Studio 2008 (VC++ 9.0) for both `Win32` and `Windows Mobile 6 Professional SDK (ARMV4I)`.
+- **`arm-mingw32ce-gcc` (CeGCC)**: **Installed** at `/opt/cegcc/bin/arm-mingw32ce-gcc` (`GCC 9.3.0`, not in default `PATH`; auto-discovered by `scripts/build_plugins_cegcc.sh`).
+- **Build verification**: Successfully builds `build/out/ARMV4I/Release/wmsstv_dsp_armv7.dll` (`9,216 B`, `-march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations -static-libgcc`, subsystem `5.00`, imports `COREDLL.dll` only, 0 `d16-d31` uses).

@@ -382,6 +382,15 @@ static int run_m4_plugin_ab_tests(double base_m1_psnr, DWORD base_m1_rx, double 
 		log_printf("  [PASS] VFPv2 safely rejected without crash (reason=%s)\n", wmsstv_dsp_get_last_reason());
 	}
 
+	/* Scenario A2: Probe CeGCC wmsstv_dsp_armv7.dll under SEH guard */
+	{
+		int loaded_v7 = wmsstv_dsp_loader_apply(WMSSTV_DSP_PREF_ARMV7, 0);
+		log_printf("  [Scenario A2: wmsstv_dsp_armv7.dll] loaded=%d, reason=%s, active=%s\n",
+			loaded_v7, wmsstv_dsp_get_last_reason(), wmsstv_dsp_get_vtable()->backend_name);
+		if (loaded_v7) wmsstv_dsp_unload_plugin();
+		else log_printf("  [PASS] ARMv7 CeGCC plugin safely rejected without crash (reason=%s)\n", wmsstv_dsp_get_last_reason());
+	}
+
 	/* Scenario B: Load wmsstv_dsp_armv5te.dll and run A/B vs built-in Q15 */
 	loaded_v5 = wmsstv_dsp_loader_apply(WMSSTV_DSP_PREF_ARMV5TE, 0);
 	log_printf("  [Scenario B: wmsstv_dsp_armv5te.dll] loaded=%d, reason=%s, active=%s\n",

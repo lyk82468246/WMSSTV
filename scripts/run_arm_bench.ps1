@@ -153,7 +153,7 @@ try {
     Write-Host "Uploading $LocalExe -> $remoteExe ..."
     Copy-ToDevice $LocalExe $remoteExe
     $remotePlugins = @()
-    foreach ($pname in @("wmsstv_dsp_armv5te.dll", "wmsstv_dsp_vfpv2.dll")) {
+    foreach ($pname in @("wmsstv_dsp_armv5te.dll", "wmsstv_dsp_vfpv2.dll", "wmsstv_dsp_armv7.dll")) {
         $lp = Join-Path (Split-Path $LocalExe -Parent) $pname
         if (Test-Path $lp) {
             $rp = "$remoteDir\$pname"

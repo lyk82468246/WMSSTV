@@ -7,6 +7,9 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="$REPO_ROOT/build/out/ARMV4I/Release"
 mkdir -p "$OUT_DIR"
 
+PATH="/opt/cegcc/bin:/opt/mingw32ce/bin:$PATH"
+export PATH
+
 CC=""
 for cand in arm-mingw32ce-gcc arm-wince-mingw32ce-gcc; do
     if command -v "$cand" >/dev/null 2>&1; then
@@ -22,10 +25,10 @@ fi
 
 echo "Building wmsstv_dsp_armv7.dll using $CC ..."
 "$CC" \
-    -march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp \
+    -march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations \
     -O3 -Wall -Wextra -DNDEBUG -D_WIN32_WCE=0x500 -DUNDER_CE \
     -I"$REPO_ROOT/src" \
-    -shared \
+    -shared -static-libgcc \
     "$REPO_ROOT/plugins/dsp_armv7/dsp_armv7.c" \
     "$REPO_ROOT/plugins/dsp_armv7/dsp_armv7.def" \
     -o "$OUT_DIR/wmsstv_dsp_armv7.dll" \
