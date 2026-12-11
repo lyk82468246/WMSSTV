@@ -237,8 +237,8 @@ BOOL sndmodem_start_recording(SndModem *pModem)
 	wfx.wFormatTag		= WAVE_FORMAT_PCM;
 	wfx.nChannels		= 1;
 	wfx.nSamplesPerSec  = pModem->m_SampleRate.nSampleRate;
-	wfx.nAvgBytesPerSec = 16000;
 	wfx.nBlockAlign		= 2;
+	wfx.nAvgBytesPerSec = wfx.nSamplesPerSec * wfx.nBlockAlign;
 	wfx.wBitsPerSample	= 16;
 	wfx.cbSize = 0;
 	res = waveInOpen(&pModem->hWaveIn, WAVE_MAPPER, &wfx, 
@@ -322,7 +322,7 @@ BOOL sndmodem_start_playing(SndModem *pModem, BOOL bControl)
 	WAVEOUTCAPS  woc;
 	WAVEFORMATEX wfx;
 	MMRESULT	 res;
-	UINT		 nDevices = waveInGetNumDevs();
+	UINT		 nDevices = waveOutGetNumDevs();
 	if (nDevices < 1) {
 		MessageBox(pModem->hWnd, _T("No sound output device"), _T("PocketDigi - Error"), MB_ICONSTOP | MB_OK);
 		return FALSE;
@@ -332,8 +332,8 @@ BOOL sndmodem_start_playing(SndModem *pModem, BOOL bControl)
 	wfx.wFormatTag		= WAVE_FORMAT_PCM;
 	wfx.nChannels		= 1;
 	wfx.nSamplesPerSec  = pModem->m_SampleRate.nSampleRate;
-	wfx.nAvgBytesPerSec = 16000;
 	wfx.nBlockAlign		= 2;
+	wfx.nAvgBytesPerSec = wfx.nSamplesPerSec * wfx.nBlockAlign;
 	wfx.wBitsPerSample	= 16;
 	wfx.cbSize = 0;
 	res = waveOutOpen(&pModem->hWaveOut, WAVE_MAPPER, &wfx, 

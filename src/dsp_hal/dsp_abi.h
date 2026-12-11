@@ -19,7 +19,7 @@
 
 WMSSTV_EXTERN_C_BEGIN
 
-#define WMSSTV_DSP_ABI_VERSION 1U
+#define WMSSTV_DSP_ABI_VERSION 2U
 
 /* CPU / ISA capability bitmask */
 #define WMSSTV_CPU_FEAT_NONE      0x00000000U
@@ -29,6 +29,24 @@ WMSSTV_EXTERN_C_BEGIN
 #define WMSSTV_CPU_FEAT_VFPV2     0x00000008U
 #define WMSSTV_CPU_FEAT_ARMV7     0x00000010U
 #define WMSSTV_CPU_FEAT_X86_SSE2  0x00000100U
+
+/* Maximum FIR tap count supported by inline SSTV baseband FM demodulator state */
+#define WMSSTV_FM_DEMOD_MAX_TAPS  64
+
+/* Pure-C state structure for quadrature downconvert + LPF + CORDIC FM demod */
+typedef struct wmsstv_fm_demod_state_t {
+	uint32_t sample_rate;
+	int32_t  center_freq_hz;
+	uint32_t phase_acc;
+	uint32_t phase_inc;
+	int32_t  num_taps;
+	int32_t  hist_pos;
+	int16_t  taps_q15[WMSSTV_FM_DEMOD_MAX_TAPS];
+	int16_t  hist_i[WMSSTV_FM_DEMOD_MAX_TAPS];
+	int16_t  hist_q[WMSSTV_FM_DEMOD_MAX_TAPS];
+	int32_t  prev_i;
+	int32_t  prev_q;
+} wmsstv_fm_demod_state_t;
 
 /* Fixed-point Q15 FIR filter: out[n] = clamp16(sum_{k=0}^{num_taps-1} in[n+k] * taps[k] >> 15).
  * Caller ensures `in` has at least (num_samples + num_taps - 1) samples. */
@@ -54,7 +72,7 @@ typedef void (*wmsstv_dsp_nco_mix_q15_fn)(
 	int16_t       *out_i,
 	int16_t       *out_q);
 
-/* Fixed-point quadrature FM discriminator (cross/dot approximation, Q15). */
+/* Legacy quadrature FM discriminator (Q15 cross-product). */
 typedef void (*wmsstv_dsp_fm_demod_q15_fn)(
 	const int16_t *in_i,
 	const int16_t *in_q,
@@ -63,17 +81,51 @@ typedef void (*wmsstv_dsp_fm_demod_q15_fn)(
 	int16_t       *prev_q,
 	int16_t       *out_freq);
 
+/* Fixed-point DDS sine generator: 32-bit phase accumulator + interpolated Q15 LUT. */
+typedef void (*wmsstv_dsp_dds_sine_q15_fn)(
+	uint32_t *phase_acc,
+	uint32_t  phase_inc,
+	int16_t   gain_q15,
+	int16_t  *out,
+	int32_t   num_samples);
+
+/* Fixed-point 16-iteration CORDIC atan2(y, x).
+ * Returns angle in Q15 radians/pi: [-32768, +32767] representing [-pi, +pi). */
+typedef int16_t (*wmsstv_dsp_cordic_atan2_fn)(int32_t y, int32_t x);
+
+/* Full SSTV quadrature downconverter (center_freq_hz) + symmetric Q15 LPF FIR +
+ * conjugate-product CORDIC atan2 FM discriminator.
+ * Outputs instantaneous frequency in Q8 fixed-point Hz (value = Hz * 256). */
+typedef void (*wmsstv_dsp_sstv_fm_demod_fn)(
+	wmsstv_fm_demod_state_t *state,
+	const int16_t           *pcm_in,
+	int32_t                 *freq_out_q8,
+	int32_t                  num_samples);
+
 /* Versioned DSP dispatch table */
 typedef struct wmsstv_dsp_vtable_t {
-	uint32_t                   abi_version;
-	uint32_t                   struct_size;
-	const char                *backend_name;
-	uint32_t                   required_features;
-	wmsstv_dsp_fir_q15_fn      fir_q15;
-	wmsstv_dsp_goertzel_q15_fn goertzel_q15;
-	wmsstv_dsp_nco_mix_q15_fn  nco_mix_q15;
-	wmsstv_dsp_fm_demod_q15_fn fm_demod_q15;
+	uint32_t                    abi_version;
+	uint32_t                    struct_size;
+	const char                 *backend_name;
+	uint32_t                    required_features;
+	wmsstv_dsp_fir_q15_fn       fir_q15;
+	wmsstv_dsp_goertzel_q15_fn  goertzel_q15;
+	wmsstv_dsp_nco_mix_q15_fn   nco_mix_q15;
+	wmsstv_dsp_fm_demod_q15_fn  fm_demod_q15;
+	wmsstv_dsp_dds_sine_q15_fn  dds_sine_q15;
+	wmsstv_dsp_cordic_atan2_fn  cordic_atan2;
+	wmsstv_dsp_sstv_fm_demod_fn sstv_fm_demod;
 } wmsstv_dsp_vtable_t;
+
+/* Helper to initialize a wmsstv_fm_demod_state_t with a Blackman-windowed LPF
+ * tuned for SSTV (center_freq_hz = 1700, passband covering 1000..2400 Hz). */
+void wmsstv_fm_demod_state_init(
+	wmsstv_fm_demod_state_t *state,
+	uint32_t                 sample_rate,
+	int32_t                  center_freq_hz,
+	int32_t                  lpf_cutoff_hz);
+
+void wmsstv_fm_demod_state_reset(wmsstv_fm_demod_state_t *state);
 
 /* Plugin DLL entry point signature: returns 1 on success, 0 on incompatible/error. */
 typedef int (*wmsstv_dsp_plugin_query_fn)(wmsstv_dsp_vtable_t *out_table);
