@@ -631,13 +631,13 @@ extern "C" wmsstv_sstv_view_t *sstv_view_create(HWND hParent, HINSTANCE hInst, w
 	if (!v->hwnd) { sstv_view_destroy(v); return NULL; }
 	SetWindowLong(v->hwnd, GWL_USERDATA, (LONG)v);
 
-	v->h_combo = CreateWindowW(L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL,
+	v->h_combo = CreateWindowW(L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST | WS_VSCROLL,
 		0, 0, 80, 120, v->hwnd, (HMENU)IDC_SSTV_MODE, hInst, NULL);
-	v->h_rx   = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_RX),   WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_RX, hInst, NULL);
-	v->h_tx   = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_TX),   WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_TX, hInst, NULL);
-	v->h_stop = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_STOP), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_STOP, hInst, NULL);
-	v->h_load = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_LOAD), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_LOAD, hInst, NULL);
-	v->h_save = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_SAVE), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_SAVE, hInst, NULL);
+	v->h_rx   = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_RX),   WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_RX, hInst, NULL);
+	v->h_tx   = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_TX),   WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_TX, hInst, NULL);
+	v->h_stop = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_STOP), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_STOP, hInst, NULL);
+	v->h_load = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_LOAD), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_LOAD, hInst, NULL);
+	v->h_save = CreateWindowW(L"BUTTON", wmsstv_tr(STR_BTN_SAVE), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_SAVE, hInst, NULL);
 
 	SendMessageW(v->h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_MODE_AUTO_VIS));
 	for (i = 0; i < WMSSTV_MODE_COUNT; ++i) {
@@ -835,4 +835,27 @@ extern "C" void sstv_view_retranslate(wmsstv_sstv_view_t *v)
 	}
 	v->toast_msg[0] = L'\0';
 	if (v->hwnd) InvalidateRect(v->hwnd, NULL, TRUE);
+}
+
+extern "C" void sstv_view_on_wakeup(wmsstv_sstv_view_t *v)
+{
+	wmsstv_session_snapshot_t sn;
+	if (!v || !v->sess) return;
+	wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+	if (sn.state == WMSSTV_SESS_RX) {
+		/* Reopen waveIn cleanly after WM suspend/resume or audio preemption. */
+		wmsstv_sstv_session_stop(v->sess);
+		wmsstv_sstv_session_start_rx(v->sess);
+		if (v->hwnd) InvalidateRect(v->hwnd, NULL, FALSE);
+	}
+}
+
+extern "C" void sstv_view_on_hibernate(wmsstv_sstv_view_t *v)
+{
+	wmsstv_session_snapshot_t sn;
+	if (!v || !v->sess) return;
+	wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+	if (sn.state == WMSSTV_SESS_IDLE) {
+		wmsstv_sstv_session_stop(v->sess);
+	}
 }

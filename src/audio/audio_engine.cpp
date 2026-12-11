@@ -7,6 +7,7 @@
 
 #include "audio_engine.h"
 #include "spsc_ringbuf.h"
+#include "../common/diag_log.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -397,10 +398,12 @@ extern "C" int wmsstv_audio_start_rx(wmsstv_audio_engine_t *eng)
 	mr = waveInOpen(&eng->hWaveIn, eng->cfg.device_in_id, &wfx,
 		(DWORD_PTR)eng->hWaveEvent, 0, CALLBACK_EVENT);
 	if (mr != MMSYSERR_NOERROR) {
+		wmsstv_diag_logf("audio", "waveInOpen failed mr=%u sr=%lu", (unsigned)mr, (unsigned long)eng->cfg.sample_rate);
 		eng->hWaveIn = NULL;
 		LeaveCriticalSection(&eng->ctrl_lock);
 		return 0;
 	}
+	wmsstv_diag_logf("audio", "waveInOpen ok sr=%lu bufs=%u", (unsigned long)eng->cfg.sample_rate, (unsigned)eng->buf_count);
 
 	eng->headers  = (WAVEHDR *)calloc(eng->buf_count, sizeof(WAVEHDR));
 	eng->pcm_pool = (int16_t *)calloc((size_t)eng->buf_count * eng->buf_frames, sizeof(int16_t));
@@ -478,10 +481,12 @@ extern "C" int wmsstv_audio_start_tx(wmsstv_audio_engine_t *eng)
 	mr = waveOutOpen(&eng->hWaveOut, eng->cfg.device_out_id, &wfx,
 		(DWORD_PTR)eng->hWaveEvent, 0, CALLBACK_EVENT);
 	if (mr != MMSYSERR_NOERROR) {
+		wmsstv_diag_logf("audio", "waveOutOpen failed mr=%u sr=%lu", (unsigned)mr, (unsigned long)eng->cfg.sample_rate);
 		eng->hWaveOut = NULL;
 		LeaveCriticalSection(&eng->ctrl_lock);
 		return 0;
 	}
+	wmsstv_diag_logf("audio", "waveOutOpen ok sr=%lu bufs=%u", (unsigned long)eng->cfg.sample_rate, (unsigned)eng->buf_count);
 
 	eng->headers  = (WAVEHDR *)calloc(eng->buf_count, sizeof(WAVEHDR));
 	eng->pcm_pool = (int16_t *)calloc((size_t)eng->buf_count * eng->buf_frames, sizeof(int16_t));

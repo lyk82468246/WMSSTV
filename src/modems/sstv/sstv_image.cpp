@@ -174,6 +174,24 @@ static void png_write_cb(void *context, void *data, int size)
 	}
 }
 
+static int has_min_free_space_w(const wchar_t *file_path, uint64_t min_bytes)
+{
+	wchar_t dir[MAX_PATH];
+	wchar_t *slash;
+	ULARGE_INTEGER avail, total, free_b;
+	if (!file_path || !file_path[0]) return 1;
+	wcsncpy(dir, file_path, MAX_PATH - 1);
+	dir[MAX_PATH - 1] = L'\0';
+	slash = wcsrchr(dir, L'\\');
+	if (!slash) return 1;
+	slash[1] = L'\0';
+	avail.QuadPart = 0; total.QuadPart = 0; free_b.QuadPart = 0;
+	if (!GetDiskFreeSpaceExW(dir, &avail, &total, &free_b)) {
+		return 1; /* Unavailable on exotic FS -> allow CreateFileW to decide */
+	}
+	return ((uint64_t)avail.QuadPart >= min_bytes) ? 1 : 0;
+}
+
 extern "C" int wmsstv_img_save_png_w(
 	const wchar_t *file_path, const uint8_t *rgb, uint16_t width, uint16_t height)
 {
@@ -181,6 +199,9 @@ extern "C" int wmsstv_img_save_png_w(
 	int res;
 
 	if (!file_path || !rgb || width == 0 || height == 0) {
+		return 0;
+	}
+	if (!has_min_free_space_w(file_path, 256U * 1024U)) {
 		return 0;
 	}
 	ctx.hFile = CreateFileW(file_path, GENERIC_WRITE, 0, NULL,
@@ -191,7 +212,11 @@ extern "C" int wmsstv_img_save_png_w(
 	ctx.ok = 1;
 	res = stbi_write_png_to_func(png_write_cb, &ctx, (int)width, (int)height, 3, rgb, (int)width * 3);
 	CloseHandle(ctx.hFile);
-	return (res != 0 && ctx.ok) ? 1 : 0;
+	if (res == 0 || !ctx.ok) {
+		DeleteFileW(file_path);
+		return 0;
+	}
+	return 1;
 }
 
 extern "C" int wmsstv_img_build_saved_path_w(

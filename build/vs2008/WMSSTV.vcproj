@@ -248,6 +248,9 @@
 			<File RelativePath="..\..\src\common\i18n_keys.h" />
 			<File RelativePath="..\..\src\common\i18n.h" />
 			<File RelativePath="..\..\src\common\i18n.cpp" />
+			<File RelativePath="..\..\src\common\diag_log.h" />
+			<File RelativePath="..\..\src\common\diag_log.cpp" />
+			<File RelativePath="..\..\src\common\version_info.h" />
 			<File RelativePath="..\..\src\platform\wm_shell_compat.h" />
 			<File RelativePath="..\..\src\platform\wm_shell_compat.cpp" />
 			<File RelativePath="..\..\src\platform\large_alloc.h" />

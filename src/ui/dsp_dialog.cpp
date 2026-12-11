@@ -177,16 +177,16 @@ extern "C" void wmsstv_show_dsp_dialog(HWND hParent, HINSTANCE hInst)
 		int bw = (cw - pad) / 2;
 		st.h_info = CreateWindowW(L"STATIC", L"", WS_CHILD | WS_VISIBLE, pad, cy, cw, h_info, hDlg, (HMENU)IDC_DSP_INFO, hInst, NULL);
 		cy += h_info + pad;
-		st.h_combo = CreateWindowW(L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL,
+		st.h_combo = CreateWindowW(L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST | WS_VSCROLL,
 			pad, cy, cw, sc_dpi(140, dpi), hDlg, (HMENU)IDC_DSP_COMBO, hInst, NULL);
 		cy += h_row + pad;
-		ctrls[0] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_DSP_APPLY), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, pad, cy, bw, h_row, hDlg, (HMENU)IDC_DSP_APPLY, hInst, NULL);
-		ctrls[1] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_DSP_RUN_BENCH), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, pad + bw + pad, cy, cw - bw - pad, h_row, hDlg, (HMENU)IDC_DSP_BENCH, hInst, NULL);
+		ctrls[0] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_DSP_APPLY), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, pad, cy, bw, h_row, hDlg, (HMENU)IDC_DSP_APPLY, hInst, NULL);
+		ctrls[1] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_DSP_RUN_BENCH), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, pad + bw + pad, cy, cw - bw - pad, h_row, hDlg, (HMENU)IDC_DSP_BENCH, hInst, NULL);
 		cy += h_row + pad;
 		st.h_result = CreateWindowW(L"STATIC", wmsstv_tr(STR_DSP_BENCH_PROMPT),
 			WS_CHILD | WS_VISIBLE | WS_BORDER, pad, cy, cw, h_res, hDlg, (HMENU)IDC_DSP_RESULT, hInst, NULL);
 		cy += h_res + pad;
-		ctrls[2] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_DSP_CLOSE), WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
+		ctrls[2] = CreateWindowW(L"BUTTON", wmsstv_tr(STR_DSP_CLOSE), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
 			pad + (cw - sc_dpi(76, dpi)) / 2, cy, sc_dpi(76, dpi), h_row, hDlg, (HMENU)IDC_DSP_CLOSE, hInst, NULL);
 		ctrls[3] = st.h_info; ctrls[4] = st.h_combo; ctrls[5] = st.h_result;
 	}
@@ -201,10 +201,13 @@ extern "C" void wmsstv_show_dsp_dialog(HWND hParent, HINSTANCE hInst)
 	if (hfont) for (i = 0; i < 6; ++i) SendMessage(ctrls[i], WM_SETFONT, (WPARAM)hfont, FALSE);
 	refresh_info_text(&st);
 
+	SetFocus(st.h_combo);
 	if (hParent) EnableWindow(hParent, FALSE);
 	while (!st.done && GetMessage(&msg, NULL, 0, 0)) {
-		TranslateMessage(&msg);
-		DispatchMessage(&msg);
+		if (!IsDialogMessageW(hDlg, &msg)) {
+			TranslateMessage(&msg);
+			DispatchMessage(&msg);
+		}
 	}
 	if (hParent) { EnableWindow(hParent, TRUE); SetForegroundWindow(hParent); }
 	DestroyWindow(hDlg);

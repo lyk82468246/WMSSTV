@@ -19,6 +19,7 @@
 #include "common/compat_types.h"
 #include "common/ini_config.h"
 #include "common/i18n.h"
+#include "common/diag_log.h"
 #include "platform/large_alloc.h"
 #include "platform/wm_shell_compat.h"
 #include "platform/power_lock.h"
@@ -379,9 +380,45 @@ static int test_m5_ini_config(void)
 	BENCH_CHECK(b.default_mode == 8 && b.sample_rate == 16000 && b.manual_slant_ppm == -1250 && b.manual_freq_offset_hz == 15, "sstv roundtrip");
 	BENCH_CHECK(strcmp(b.callsign, "BG7INI") == 0 && strcmp(b.subtitle, "GRID OL63") == 0 && b.overlay_enabled == 0, "overlay roundtrip");
 	BENCH_CHECK(b.preferred_backend == 2, "dsp backend roundtrip");
+
+	/* 3. Crash-recovery fallback: if primary .ini is truncated to 0 B, recover from .bak */
+	{
+		wchar_t bak_p[MAX_PATH];
+		HANDLE hf;
+		wmsstv_app_config_t c;
+		_snwprintf(bak_p, MAX_PATH - 1, L"%s.bak", ini_path); bak_p[MAX_PATH - 1] = L'\0';
+		DeleteFileW(bak_p);
+		BENCH_CHECK(MoveFileW(ini_path, bak_p) != 0, "simulate crash leaving .bak");
+		hf = CreateFileW(ini_path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hf != INVALID_HANDLE_VALUE) CloseHandle(hf); /* 0-byte corrupt primary */
+		BENCH_CHECK(wmsstv_config_load_w(&c, ini_path) == 1, "recover from .bak");
+		BENCH_CHECK(strcmp(c.callsign, "BG7INI") == 0 && strcmp(c.language, "zh-CN") == 0, "recovered values match");
+		DeleteFileW(bak_p);
+	}
 	DeleteFileW(ini_path);
 
-	printf("[PASS] ini_config (defaults fallback + save/load roundtrip)\n");
+	/* 4. Bounded 128 KiB diagnostic logger cap test */
+	{
+		wchar_t log_p[MAX_PATH];
+		int k;
+		HANDLE hf;
+		DWORD sz = 0;
+		_snwprintf(log_p, MAX_PATH - 1, L"%swmsstv_test_diag.log", tmp_dir); log_p[MAX_PATH - 1] = L'\0';
+		wmsstv_diag_begin_w(log_p, 1);
+		BENCH_CHECK(wmsstv_diag_is_enabled() == 1, "diag_log enabled");
+		for (k = 0; k < 2000; ++k) {
+			wmsstv_diag_logf("bench", "line=%d payload=0123456789abcdefghijklmnopqrstuvwxyz0123456789", k);
+		}
+		wmsstv_diag_end();
+		hf = CreateFileW(log_p, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		BENCH_CHECK(hf != INVALID_HANDLE_VALUE, "diag_log created");
+		sz = GetFileSize(hf, NULL);
+		CloseHandle(hf);
+		BENCH_CHECK(sz > 100000U && sz <= WMSSTV_DIAG_MAX_BYTES, "diag_log respects 128 KiB cap");
+		DeleteFileW(log_p);
+	}
+
+	printf("[PASS] ini_config (atomic swap + .bak recovery) + diag_log (128 KiB cap)\n");
 	return 0;
 }
 

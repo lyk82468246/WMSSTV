@@ -129,6 +129,34 @@ static void apply_kv(wmsstv_app_config_t *cfg, const char *sec, const char *key,
 	}
 }
 
+static HANDLE open_ini_with_fallback(const wchar_t *path)
+{
+	HANDLE hf = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (hf != INVALID_HANDLE_VALUE) {
+		DWORD sz = GetFileSize(hf, NULL);
+		if (sz != INVALID_FILE_SIZE && sz > 0 && sz <= 65536U) return hf;
+		CloseHandle(hf);
+	}
+	if (wcslen(path) + 5U < MAX_PATH) {
+		wchar_t alt[MAX_PATH];
+		_snwprintf(alt, MAX_PATH - 1, L"%s.bak", path); alt[MAX_PATH - 1] = L'\0';
+		hf = CreateFileW(alt, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hf != INVALID_HANDLE_VALUE) {
+			DWORD sz = GetFileSize(hf, NULL);
+			if (sz != INVALID_FILE_SIZE && sz > 0 && sz <= 65536U) return hf;
+			CloseHandle(hf);
+		}
+		_snwprintf(alt, MAX_PATH - 1, L"%s.tmp", path); alt[MAX_PATH - 1] = L'\0';
+		hf = CreateFileW(alt, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hf != INVALID_HANDLE_VALUE) {
+			DWORD sz = GetFileSize(hf, NULL);
+			if (sz != INVALID_FILE_SIZE && sz > 0 && sz <= 65536U) return hf;
+			CloseHandle(hf);
+		}
+	}
+	return INVALID_HANDLE_VALUE;
+}
+
 extern "C" int wmsstv_config_load_w(wmsstv_app_config_t *cfg, const wchar_t *path_or_null)
 {
 	wchar_t path[MAX_PATH];
@@ -146,7 +174,7 @@ extern "C" int wmsstv_config_load_w(wmsstv_app_config_t *cfg, const wchar_t *pat
 		return 0;
 	}
 
-	hf = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	hf = open_ini_with_fallback(path);
 	if (hf == INVALID_HANDLE_VALUE) return 0;
 	fsize = GetFileSize(hf, NULL);
 	if (fsize == INVALID_FILE_SIZE || fsize == 0 || fsize > 65536U) {
@@ -232,9 +260,41 @@ extern "C" int wmsstv_config_save_w(const wmsstv_app_config_t *cfg, const wchar_
 	buf[2047] = '\0';
 	if (n < 0) n = (int)strlen(buf);
 
+	/* Crash-safe atomic swap: write .tmp -> Flush -> rotate old to .bak -> move .tmp into place. */
+	if (wcslen(path) + 5U < MAX_PATH) {
+		wchar_t tmp_p[MAX_PATH], bak_p[MAX_PATH];
+		int wrote_ok = 0, had_orig = 0, moved_ok = 0;
+		_snwprintf(tmp_p, MAX_PATH - 1, L"%s.tmp", path); tmp_p[MAX_PATH - 1] = L'\0';
+		_snwprintf(bak_p, MAX_PATH - 1, L"%s.bak", path); bak_p[MAX_PATH - 1] = L'\0';
+		hf = CreateFileW(tmp_p, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hf != INVALID_HANDLE_VALUE) {
+			if (WriteFile(hf, buf, (DWORD)n, &wr, NULL) && wr == (DWORD)n) {
+				FlushFileBuffers(hf);
+				wrote_ok = 1;
+			}
+			CloseHandle(hf);
+		}
+		free(buf);
+		if (!wrote_ok) { DeleteFileW(tmp_p); return 0; }
+		DeleteFileW(bak_p);
+		if (GetFileAttributesW(path) != 0xFFFFFFFFUL) {
+			had_orig = MoveFileW(path, bak_p) ? 1 : 0;
+			if (!had_orig) DeleteFileW(path);
+		}
+		moved_ok = MoveFileW(tmp_p, path) ? 1 : 0;
+		if (moved_ok) {
+			if (had_orig) DeleteFileW(bak_p);
+			return 1;
+		}
+		if (had_orig) MoveFileW(bak_p, path);
+		DeleteFileW(tmp_p);
+		return 0;
+	}
+
 	hf = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hf == INVALID_HANDLE_VALUE) { free(buf); return 0; }
 	WriteFile(hf, buf, (DWORD)n, &wr, NULL);
+	FlushFileBuffers(hf);
 	CloseHandle(hf);
 	free(buf);
 	return (wr == (DWORD)n) ? 1 : 0;

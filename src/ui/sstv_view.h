@@ -48,6 +48,8 @@ HWND sstv_view_hwnd(const wmsstv_sstv_view_t *view);
 void sstv_view_show(wmsstv_sstv_view_t *view, int show);
 void sstv_view_resize(wmsstv_sstv_view_t *view, int x, int y, int w, int h);
 void sstv_view_stop_audio(wmsstv_sstv_view_t *view);
+void sstv_view_on_wakeup(wmsstv_sstv_view_t *view);
+void sstv_view_on_hibernate(wmsstv_sstv_view_t *view);
 void sstv_view_sync_callsign_from_stninfo(wmsstv_sstv_view_t *view, const wchar_t *callsign_w);
 
 /* Handle SSTV menu commands (returns 1 if handled, 0 otherwise). */

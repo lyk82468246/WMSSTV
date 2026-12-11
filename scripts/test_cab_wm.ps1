@@ -99,6 +99,18 @@ $expected = @(
 try {
     [void][WmsstvCabRapi]::CeCreateDirectory("\Temp", [IntPtr]::Zero)
     if (-not [WmsstvCabRapi]::CeCreateDirectory($rDir, [IntPtr]::Zero)) { throw "CeCreateDirectory($rDir) failed" }
+
+    # Pre-seed user data (wmsstv.ini + SavedSSTV\keep.txt) to verify CAB upgrade preserves user files!
+    [void][WmsstvCabRapi]::CeCreateDirectory("\Program Files\WMSSTV", [IntPtr]::Zero)
+    [void][WmsstvCabRapi]::CeCreateDirectory("\Program Files\WMSSTV\SavedSSTV", [IntPtr]::Zero)
+    $sentinelIni  = Join-Path $RepoRoot "tmp\cab_sentinel.ini"
+    $sentinelKeep = Join-Path $RepoRoot "tmp\cab_sentinel_keep.txt"
+    [IO.File]::WriteAllText($sentinelIni, "[General]`r`nLanguage=zh-CN`r`n[SSTV]`r`nCallsign=BG7KEEP`r`n")
+    [IO.File]::WriteAllText($sentinelKeep, "USER_SAVED_SSTV_OK")
+    Push-Dev $sentinelIni  "\Program Files\WMSSTV\wmsstv.ini"
+    Push-Dev $sentinelKeep "\Program Files\WMSSTV\SavedSSTV\keep.txt"
+    Remove-Item -Force $sentinelIni, $sentinelKeep -ErrorAction SilentlyContinue
+
     Write-Host "Uploading $CabPath ($((Get-Item $CabPath).Length) B) -> $rCab ..."
     Push-Dev $CabPath $rCab
 
@@ -124,6 +136,18 @@ try {
     }
     Write-Host "[PASS] All 7 CAB files & Start Menu shortcut verified on device:"
     foreach ($p in $expected) { Write-Host "  OK: $p" }
+
+    # Verify CAB install/upgrade preserved pre-existing wmsstv.ini & SavedSSTV\keep.txt
+    $iniAfter = Pull-Dev "\Program Files\WMSSTV\wmsstv.ini"
+    $keepAfter = Pull-Dev "\Program Files\WMSSTV\SavedSSTV\keep.txt"
+    if ($null -eq $iniAfter -or ([Text.Encoding]::ASCII.GetString($iniAfter) -notmatch "BG7KEEP")) {
+        throw "CAB upgrade wiped or altered user wmsstv.ini!"
+    }
+    if ($null -eq $keepAfter -or ([Text.Encoding]::ASCII.GetString($keepAfter) -notmatch "USER_SAVED_SSTV_OK")) {
+        throw "CAB upgrade wiped or altered SavedSSTV\keep.txt!"
+    }
+    Write-Host "[PASS] CAB upgrade preserved existing wmsstv.ini and SavedSSTV\ user data."
+    [void][WmsstvCabRapi]::CeDeleteFile("\Program Files\WMSSTV\SavedSSTV\keep.txt")
 
     # Run installed EXE from \Program Files\WMSSTV\WMSSTV.exe
     Start-Sleep -Seconds 1

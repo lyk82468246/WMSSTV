@@ -28,6 +28,7 @@ typedef BOOL  (WINAPI *pfn_SHInitDialog_t)(PSHINITDLGINFO);
 typedef BOOL  (WINAPI *pfn_SHHandleWMActivate_t)(HWND, WPARAM, LPARAM, SHACTIVATEINFO *, DWORD);
 typedef BOOL  (WINAPI *pfn_SHHandleWMSettingChange_t)(HWND, WPARAM, LPARAM, SHACTIVATEINFO *);
 typedef BOOL  (WINAPI *pfn_SHSipInfo_t)(UINT, UINT, PVOID, UINT);
+typedef BOOL  (WINAPI *pfn_SHSipPreference_t)(HWND, SIPSTATE);
 typedef DWORD (WINAPI *pfn_SHRecognizeGesture_t)(SHRGINFO *);
 
 /* Documented WM5/WM6 aygshell.dll ABI ordinals (fallback if export names stripped). */
@@ -46,6 +47,7 @@ struct wm_shell_state_t {
 	pfn_SHHandleWMActivate_t     pSHHandleWMActivate;
 	pfn_SHHandleWMSettingChange_t pSHHandleWMSettingChange;
 	pfn_SHSipInfo_t              pSHSipInfo;
+	pfn_SHSipPreference_t        pSHSipPreference;
 	pfn_SHRecognizeGesture_t     pSHRecognizeGesture;
 };
 
@@ -88,6 +90,8 @@ static void ensure_shell_loaded(void)
 		g_shell.hModule, L"SHHandleWMSettingChange", WMSSTV_ORD_SHHandleWMSettingChange);
 	g_shell.pSHSipInfo = (pfn_SHSipInfo_t)resolve_aygshell_proc(
 		g_shell.hModule, L"SHSipInfo", WMSSTV_ORD_SHSipInfo);
+	g_shell.pSHSipPreference = (pfn_SHSipPreference_t)resolve_aygshell_proc(
+		g_shell.hModule, L"SHSipPreference", 0);
 	g_shell.pSHRecognizeGesture = (pfn_SHRecognizeGesture_t)resolve_aygshell_proc(
 		g_shell.hModule, L"SHRecognizeGesture", WMSSTV_ORD_SHRecognizeGesture);
 }
@@ -110,6 +114,7 @@ extern "C" void wmsstv_sh_shutdown(void)
 	g_shell.pSHHandleWMActivate = NULL;
 	g_shell.pSHHandleWMSettingChange = NULL;
 	g_shell.pSHSipInfo = NULL;
+	g_shell.pSHSipPreference = NULL;
 	g_shell.pSHRecognizeGesture = NULL;
 }
 
@@ -168,6 +173,15 @@ extern "C" BOOL wmsstv_sh_sip_info(UINT uiAction, UINT uiParam, PVOID pvParam, U
 	return FALSE;
 }
 
+extern "C" BOOL wmsstv_sh_sip_show(HWND hwnd, int show)
+{
+	ensure_shell_loaded();
+	if (g_shell.pSHSipPreference != NULL && hwnd != NULL) {
+		return g_shell.pSHSipPreference(hwnd, show ? SIP_UP : SIP_DOWN);
+	}
+	return FALSE;
+}
+
 extern "C" DWORD wmsstv_sh_recognize_gesture(SHRGINFO *shrg)
 {
 	ensure_shell_loaded();
@@ -186,6 +200,12 @@ extern "C" BOOL wmsstv_sh_is_aygshell_available(void)
 
 extern "C" void wmsstv_sh_shutdown(void)
 {
+}
+
+extern "C" BOOL wmsstv_sh_sip_show(HWND hwnd, int show)
+{
+	(void)hwnd; (void)show;
+	return FALSE;
 }
 
 #endif /* WMSSTV_PLATFORM_WINCE */

@@ -35,6 +35,10 @@ int   wmsstv_sh_is_force_ce5(void);
 /* Releases cached aygshell.dll module handle on shutdown (optional). */
 void  wmsstv_sh_shutdown(void);
 
+/* Cross-platform soft-keyboard (SIP) hint: show=1 raises SIP, show=0 lowers SIP.
+ * Safe no-op on pure CE5 and Win32 desktop. */
+BOOL  wmsstv_sh_sip_show(HWND hwnd, int show);
+
 #if WMSSTV_PLATFORM_WINCE
 
 BOOL  wmsstv_sh_create_menubar(SHMENUBARINFO *pmbi);

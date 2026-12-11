@@ -21,6 +21,7 @@
 #include "resource.h"
 #include "common/ini_config.h"
 #include "common/i18n.h"
+#include "common/diag_log.h"
 #include "platform/wm_shell_compat.h"
 #include "platform/power_lock.h"
 #include "dsp_hal/cpu_probe.h"
@@ -73,12 +74,14 @@ TCHAR				szWindowClass[] = _T("POCKETDIGI"); // The window class name
 
 static wmsstv_sstv_view_t *s_pSstvView = NULL;
 static BOOL                s_bSstvWorkspace = TRUE;
+static HANDLE              s_hSingleMutex = NULL;
 static HMENU               s_hMenuSstv = 0;
 static HMENU               s_hMenuLang = 0;
 static BOOL                s_bGuiCapture = FALSE;
 static wchar_t             s_guiCapWav[MAX_PATH] = { 0 };
 static wchar_t             s_guiCapDir[MAX_PATH] = { 0 };
 static char                s_cliLang[16] = { 0 };
+static int                 s_cliDiagLog = 0;
 
 static void UpdateWindowTitleLocalized()
 {
@@ -135,6 +138,8 @@ void main_parse_startup_flags(const wchar_t *wcmd)
 	for (i = 0; i < argc; ++i) {
 		if (wcscmp(args[i], L"--force-ce5-shell") == 0) {
 			wmsstv_sh_set_force_ce5(1);
+		} else if (wcscmp(args[i], L"--diag-log") == 0) {
+			s_cliDiagLog = 1;
 		} else if (wcscmp(args[i], L"--lang") == 0 && i + 1 < argc) {
 			size_t k;
 			for (k = 0; k < sizeof(s_cliLang) - 1 && args[i + 1][k]; ++k)
@@ -401,27 +406,35 @@ int WINAPI SimWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmd
 
 	GetModuleFileName(0, exepath, MAX_PATH);
 
-	s_hWndMain = FindWindow(szWindowClass, szTitle);
-	if (s_hWndMain !=0) {
+	/* Single-instance check: use named mutex + class-only FindWindow (title changes with i18n/workspace). */
+	if (!s_bGuiCapture) {
+		s_hSingleMutex = CreateMutexW(NULL, FALSE, L"WMSSTV_SingleInstance_v1");
+		if (s_hSingleMutex != NULL && GetLastError() == ERROR_ALREADY_EXISTS) {
+			s_hWndMain = FindWindow(szWindowClass, NULL);
+			if (s_hWndMain != 0) {
+				CloseHandle(s_hSingleMutex);
+				s_hSingleMutex = NULL;
 #ifdef _WIN32_WCE
 #ifndef WIN32_PLATFORM_HPCPRO
-		if (_tcscmp(lpCmdLine, APP_RUN_AFTER_WAKEUP) == 0) {
-			SendMessage(s_hWndMain, WM_USER_WAKEUP, 0, 0);
-			return 0;
-		}
+				if (_tcscmp(lpCmdLine, APP_RUN_AFTER_WAKEUP) == 0) {
+					SendMessage(s_hWndMain, WM_USER_WAKEUP, 0, 0);
+					return 0;
+				}
 #endif /* WIN32_PLATFORM_HPCPRO */
 #endif /* _WIN32_WCE */
-		SetForegroundWindow((HWND)((ULONG)s_hWndMain|1)); // the |1 will activate any owned windows
-		if (lpCmdLine != 0 && _tcslen(lpCmdLine) != 0) {
-			COPYDATASTRUCT cs; 
-			cs.dwData = 0; 
-			cs.cbData = 2 + 2 * _tcslen(lpCmdLine); 
-			cs.lpData = lpCmdLine;
-			SendMessage(s_hWndMain, WM_COPYDATA, NULL, (LPARAM)&cs);
+				SetForegroundWindow((HWND)((ULONG)s_hWndMain | 1));
+				if (lpCmdLine != 0 && _tcslen(lpCmdLine) != 0) {
+					COPYDATASTRUCT cs;
+					cs.dwData = 0;
+					cs.cbData = (DWORD)(2 + 2 * _tcslen(lpCmdLine));
+					cs.lpData = lpCmdLine;
+					SendMessage(s_hWndMain, WM_COPYDATA, NULL, (LPARAM)&cs);
+				} else {
+					SendMessage(s_hWndMain, WM_APP, 0, 0);
+				}
+				return 0;
+			}
 		}
-		else 
-			SendMessage(s_hWndMain, WM_APP, 0, 0);
-		return 0;
 	}
 
 	// Perform application initialization:
@@ -512,7 +525,10 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	int		nStyle = 0;
 
 	g_hInst = hInstance;		// Store instance handle in our global variable
+	wmsstv_diag_begin_w(NULL, s_cliDiagLog);
 	wmsstv_i18n_init(hInstance, s_cliLang[0] ? s_cliLang : NULL);
+	wmsstv_diag_logf("init", "lang=%s aygshell=%d force_ce5=%d",
+		wmsstv_i18n_current_code(), wmsstv_sh_is_aygshell_available() ? 1 : 0, wmsstv_sh_is_force_ce5());
 
 #ifdef WIN32_PLATFORM_PSPC
 	{ 
@@ -2093,12 +2109,16 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 #ifdef _WIN32_WCE
 #ifdef WIN32_PLATFORM_PSPC
 		memset(&sai, 0, sizeof(SHACTIVATEINFO));
+		sai.cbSize = sizeof(SHACTIVATEINFO);
 #endif /* WIN32_PLATFORM_PSPC */
 #endif /* _WIN32_WCE */
 		return OnMainWindowCreate(hWnd, message, wParam, lParam);
 	case WM_USER_WAKEUP:
-		if (s_bSstvWorkspace)
+		wmsstv_diag_logf("power", "WM_USER_WAKEUP workspace=%s", s_bSstvWorkspace ? "sstv" : "digi");
+		if (s_bSstvWorkspace) {
+			if (s_pSstvView) sstv_view_on_wakeup(s_pSstvView);
 			break;
+		}
 		if (bSending) {
 			trx->stopflag = TRUE;
 			trx->state    = TRX_STATE_TXFLUSH;
@@ -2108,19 +2128,18 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		sndmodem_start_recording(&s_SndModem);
 		break;
 	case WM_ACTIVATE:
-//   		if (s_iChannelActive == -1) // exiting
-//			break;
 #ifdef _WIN32_WCE
 #ifdef WIN32_PLATFORM_PSPC
-		if (SPI_SETSIPINFO == wParam){
-//			memset(&sai, 0, sizeof(SHACTIVATEINFO));
-			wmsstv_sh_handle_wm_activate(hWnd, wParam, lParam, &sai, 0);
-		}
+		wmsstv_sh_handle_wm_activate(hWnd, wParam, lParam, &sai, 0);
 #endif /* WIN32_PLATFORM_PSPC */
-		//FIXME fullscreen
-//		SHFullScreen(hWnd, SHFS_HIDETASKBAR);
 #endif /* _WIN32_WCE */
 		break;
+#ifdef WM_HIBERNATE
+	case WM_HIBERNATE:
+		wmsstv_diag_logf("power", "WM_HIBERNATE");
+		if (s_pSstvView) sstv_view_on_hibernate(s_pSstvView);
+		return 0;
+#endif
 	case WM_CLOSE:
 		int i;
 		if (!s_bSstvWorkspace && trx_is_sending(trx))
@@ -2157,6 +2176,12 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		wmsstv_dsp_shutdown();
 		wmsstv_i18n_shutdown();
 		wmsstv_sh_shutdown();
+		wmsstv_diag_logf("exit", "clean shutdown");
+		wmsstv_diag_end();
+		if (s_hSingleMutex != NULL) {
+			CloseHandle(s_hSingleMutex);
+			s_hSingleMutex = NULL;
+		}
         PostQuitMessage(0);
         break;
 	case WM_SIZE:
@@ -2168,9 +2193,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	case WM_SETTINGCHANGE:
 #ifdef _WIN32_WCE
 #ifdef WIN32_PLATFORM_PSPC
-		if (wParam == SPI_SETSIPINFO) {
-//			memset(&sai, 0, sizeof(SHACTIVATEINFO));
-			wmsstv_sh_handle_wm_setting_change(hWnd, -1, 0, &sai);
+		wmsstv_sh_handle_wm_setting_change(hWnd, wParam, lParam, &sai);
+		if (wParam == SPI_SETSIPINFO || wParam == SETTINGCHANGE_RESET) {
+			DoLayout();
 		}
 #endif /* WIN32_PLATFORM_PSPC */
 #endif /* _WIN32_WCE */
