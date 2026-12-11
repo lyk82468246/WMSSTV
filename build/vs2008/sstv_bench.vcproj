@@ -112,6 +112,8 @@
 			<File RelativePath="..\..\src\platform\large_alloc.cpp" />
 			<File RelativePath="..\..\src\platform\wm_shell_compat.h" />
 			<File RelativePath="..\..\src\platform\wm_shell_compat.cpp" />
+			<File RelativePath="..\..\src\platform\power_lock.h" />
+			<File RelativePath="..\..\src\platform\power_lock.cpp" />
 			<File RelativePath="..\..\src\dsp_hal\dsp_abi.h" />
 			<File RelativePath="..\..\src\dsp_hal\cpu_probe.h" />
 			<File RelativePath="..\..\src\dsp_hal\cpu_probe.cpp" />
@@ -128,6 +130,11 @@
 			<File RelativePath="..\..\src\modems\sstv\sstv_tx.cpp" />
 			<File RelativePath="..\..\src\modems\sstv\sstv_rx.h" />
 			<File RelativePath="..\..\src\modems\sstv\sstv_rx.cpp" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_font8x8.h" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_image.h" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_image.cpp" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_session.h" />
+			<File RelativePath="..\..\src\modems\sstv\sstv_session.cpp" />
 		</Filter>
 		<Filter Name="Bench">
 			<File RelativePath="..\..\tests\sstv_bench\wav_io.h" />

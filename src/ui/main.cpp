@@ -20,7 +20,9 @@
 #include "sliderpopup.h"
 #include "resource.h"
 #include "platform/wm_shell_compat.h"
+#include "platform/power_lock.h"
 #include "dsp_hal/cpu_probe.h"
+#include "sstv_view.h"
 
 #ifdef _WIN32_WCE
 	#include "WinCE-Defines.h"
@@ -62,8 +64,32 @@ BOOL				s_bIsSmartPhone	 = FALSE;
 DWORD				s_dwTickIdle	 = 0;
 };
 
-TCHAR				szTitle[]       = _T("PocketDigi"); // The title bar text
+TCHAR				szTitle[]       = _T("WMSSTV"); // The title bar text
 TCHAR				szWindowClass[] = _T("POCKETDIGI"); // The window class name
+
+static wmsstv_sstv_view_t *s_pSstvView = NULL;
+static BOOL                s_bSstvWorkspace = TRUE;
+static HMENU               s_hMenuSstv = 0;
+
+static void sstv_ptt_bridge(void *ud, int ptt_on)
+{
+	(void)ud;
+	trxctrl_ptt(&g_TrxCtrl, ptt_on ? TRUE : FALSE);
+}
+
+static void SyncSstvCallsignFromStnInfo()
+{
+	if (!s_pSstvView || !g_StnInfo.strCall || !g_StnInfo.strCall[0])
+		return;
+#ifdef UNICODE
+	sstv_view_sync_callsign_from_stninfo(s_pSstvView, g_StnInfo.strCall);
+#else
+	wchar_t wcall[64];
+	wcall[0] = L'\0';
+	MultiByteToWideChar(CP_ACP, 0, g_StnInfo.strCall, -1, wcall, 64);
+	sstv_view_sync_callsign_from_stninfo(s_pSstvView, wcall);
+#endif
+}
 
 // Foward declarations of functions included in this code module:
 ATOM				MyRegisterClass	(HINSTANCE hInstance, LPTSTR szWindowClass);
@@ -132,6 +158,21 @@ static void DoLayout()
 		rectWnd.top += rectToolbar.bottom + 2;
 	}
 #endif /* _WIN32_WCE */
+
+	if (s_bSstvWorkspace && s_pSstvView != NULL) {
+		ShowWindow(s_Waterfall.hWnd, SW_HIDE);
+		for (i = 0; i < CHANNELS_MAX; ++ i)
+			if (s_aChannels[i] != 0)
+				ShowWindow(s_aChannels[i]->hWnd, SW_HIDE);
+		sstv_view_resize(s_pSstvView, rectWnd.left, rectWnd.top,
+			rectWnd.right - rectWnd.left, rectWnd.bottom - rectWnd.top);
+		sstv_view_show(s_pSstvView, 1);
+		return;
+	}
+	if (s_pSstvView != NULL) {
+		sstv_view_show(s_pSstvView, 0);
+		ShowWindow(s_Waterfall.hWnd, SW_SHOW);
+	}
 
 //#if defined(_WIN32_WCE) && ! defined(WIN32_PLATFORM_PSPC)
 #if 0
@@ -270,6 +311,14 @@ int WINAPI SimWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmd
 {
 	TCHAR exepath[MAX_PATH];
 
+#ifdef _WIN32_WCE
+	if (lpCmdLine != NULL && lpCmdLine[0] != L'\0') {
+		int smoke_rc = 0;
+		if (sstv_view_try_cli_smoke(lpCmdLine, &smoke_rc))
+			return smoke_rc;
+	}
+#endif
+
 	GetModuleFileName(0, exepath, MAX_PATH);
 
 	s_hWndMain = FindWindow(szWindowClass, szTitle);
@@ -399,6 +448,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	waterfall_register_class(hInstance);
 	sliderpopup_register_class(g_hInst);
 	trx_register_classes(g_hInst);
+	sstv_view_register_class(hInstance);
 #ifdef USE_RXVIEW
 	rxview_register_class(g_hInst);
 #endif /* USE_RXVIEW */
@@ -413,6 +463,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 #else /* _WIN32_WCE */
 	nStyle |= WS_OVERLAPPEDWINDOW;
 	s_hMenuTools			= CreatePopupMenu();
+	s_hMenuSstv				= CreatePopupMenu();
 	s_hMenuChannels			= CreatePopupMenu();
 	s_hMenuModem			= CreatePopupMenu();
 	s_hMenuMacros			= CreatePopupMenu();
@@ -435,6 +486,8 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	dxinfo_init(&s_DxInfo, &g_StnInfo);
 	waterfall_create(&s_Waterfall, WS_CHILD | WS_CLIPSIBLINGS | WS_VISIBLE, 0, 0, 240, 100, hWnd, hInstance);
 	sliderpopup_init(&s_SliderPopup);
+	s_pSstvView = sstv_view_create(hWnd, hInstance, sstv_ptt_bridge, NULL);
+	SyncSstvCallsignFromStnInfo();
 
 #ifndef _WIN32_WCE
 //	dbgwaterfall_create(&s_DbgWaterfall, WS_CAPTION | WS_POPUPWINDOW  | WS_CLIPSIBLINGS | WS_VISIBLE, 
@@ -445,8 +498,12 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 		return FALSE;
 
     DoLayout();
-	sndmodem_start_recording(&s_SndModem);
-	SetFocus(s_aChannels[s_iChannelActive]->hWndSend);
+	if (! s_bSstvWorkspace) {
+		sndmodem_start_recording(&s_SndModem);
+		SetFocus(s_aChannels[s_iChannelActive]->hWndSend);
+	} else {
+		SetWindowText(s_hWndMain, _T("WMSSTV - SSTV"));
+	}
 	return TRUE;
 }
 
@@ -767,10 +824,80 @@ extern "C" void RsIdSetModeSubmodeFreq(trx_mode_t nModeNew, int nSubmodeNew, int
 	waterfall_draw_ruler(&s_Waterfall, 0);
 }
 
+static void PopulateSstvMenu(HMENU hMenu)
+{
+	if (!hMenu) return;
+	for (int i = 0; i < 32; ++i)
+		if (!DeleteMenu(hMenu, 0, MF_BYPOSITION))
+			break;
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_WORKSPACE_SSTV,     _T("Workspace: &SSTV"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_WORKSPACE_DIGI,     _T("Workspace: &Digi Modes"));
+	AppendMenu(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_START_RX,      _T("Start &RX"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_START_TX,      _T("Start &TX"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_STOP,          _T("S&top Audio"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_RESYNC,        _T("Force R&esync"));
+	AppendMenu(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_LOAD_IMAGE,    _T("&Load TX Image..."));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_LOAD_TESTCARD, _T("Load Test &Card"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_DECODE_WAV,    _T("Decode &WAV File..."));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SAVE_PNG,      _T("Save RX &PNG"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OVERLAY_DLG,   _T("Callsign && &Overlay..."));
+	AppendMenu(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_AUTO,    _T("&Auto Slant"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_MINUS,   _T("Slant -500 ppm"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_PLUS,    _T("Slant +500 ppm"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_ZERO,    _T("Slant Reset (0)"));
+	AppendMenu(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OPT_AUTOSAVE,  _T("Auto-Save RX PNG"));
+	AppendMenu(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_OPT_BACKLIGHT, _T("Keep Backlight Awake"));
+	CheckMenuItem(hMenu, ID_WORKSPACE_SSTV, MF_BYCOMMAND | (s_bSstvWorkspace ? MF_CHECKED : MF_UNCHECKED));
+	CheckMenuItem(hMenu, ID_WORKSPACE_DIGI, MF_BYCOMMAND | (!s_bSstvWorkspace ? MF_CHECKED : MF_UNCHECKED));
+	if (s_pSstvView) sstv_view_update_menu_checks(s_pSstvView, hMenu);
+}
+
+static void SwitchWorkspace(BOOL bToSstv)
+{
+	if (s_bSstvWorkspace == bToSstv)
+		return;
+	if (bToSstv) {
+		Trx *trx = (s_iChannelActive == -1) ? 0 : s_aChannels[s_iChannelActive];
+		if (trx && trx_is_sending(trx)) {
+			trx->stopflag = TRUE;
+			trx->state    = TRX_STATE_TXFLUSH;
+			sndmodem_stop_playing(&s_SndModem);
+		}
+		sndmodem_stop_recording(&s_SndModem, FALSE);
+		s_bSstvWorkspace = TRUE;
+		SetWindowText(s_hWndMain, _T("WMSSTV - SSTV"));
+		DoLayout();
+	} else {
+		if (s_pSstvView) sstv_view_stop_audio(s_pSstvView);
+		s_bSstvWorkspace = FALSE;
+		SetWindowText(s_hWndMain, _T("WMSSTV - Digi"));
+		DoLayout();
+		sndmodem_start_recording(&s_SndModem);
+		if (s_iChannelActive != -1 && s_aChannels[s_iChannelActive])
+			SetFocus(s_aChannels[s_iChannelActive]->hWndSend);
+	}
+	if (s_hMenuSstv) PopulateSstvMenu(s_hMenuSstv);
+}
+
 LRESULT OnCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 {
 	int wmId    = LOWORD(wParam);
 	int wmEvent = HIWORD(wParam);
+
+	if (wmId == ID_WORKSPACE_SSTV) { SwitchWorkspace(TRUE);  return 0; }
+	if (wmId == ID_WORKSPACE_DIGI) { SwitchWorkspace(FALSE); return 0; }
+	if (wmId >= ID_SSTV_START_RX && wmId <= ID_SSTV_OPT_BACKLIGHT) {
+		if (!s_bSstvWorkspace) SwitchWorkspace(TRUE);
+		if (s_pSstvView) {
+			sstv_view_handle_command(s_pSstvView, wmId);
+			if (s_hMenuSstv) PopulateSstvMenu(s_hMenuSstv);
+		}
+		return 0;
+	}
 
 	// First kill the AutoCQ
 	if (wmId != ID_SENDBUF) {
@@ -1558,6 +1685,7 @@ static void CreateMainMenuBar(HWND hWnd, TBBUTTON *aButtons, int nButtons)
 		if (hMenu == 0) {
 			hMenu = CreateMenu();
 			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuTools,	_T("&Tools"));
+			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuSstv,		_T("&SSTV"));
 			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuChannels,	_T("&Channels"));
 			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuModem,	_T("&Modem"));
 			AppendMenu(hMenu, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuMacros,	_T("M&acros"));
@@ -1570,6 +1698,15 @@ static void CreateMainMenuBar(HWND hWnd, TBBUTTON *aButtons, int nButtons)
 	for (int i = 0; i < 30; ++ i)
 		if (! DeleteMenu(s_hMenuTools, 0, MF_BYPOSITION))
 			break;
+
+#ifdef _WIN32_WCE
+	s_hMenuSstv = CreatePopupMenu();
+	PopulateSstvMenu(s_hMenuSstv);
+	AppendMenu(s_hMenuTools, MF_POPUP | MF_ENABLED, (UINT_PTR)s_hMenuSstv, _T("SS&TV"));
+	AppendMenu(s_hMenuTools, MF_ENABLED | MF_SEPARATOR, 0, 0);
+#else
+	PopulateSstvMenu(s_hMenuSstv);
+#endif
 
 	s_hMenuWaterfallZoom = CreatePopupMenu();
 	AppendMenu(s_hMenuWaterfallZoom, nEnabledOnRX | MF_STRING, ID_FFTSIZE_025,  _T("/&4"));
@@ -1724,8 +1861,8 @@ LRESULT	OnMainWindowCreate(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam
 	GetWindowRect(s_hWndMain, &rectWnd);
 	GetClientRect(s_hWndMain, &rect);
 	MoveWindow(s_hWndMain, rectWnd.left, rectWnd.top,
-		240 + rectWnd.right - rectWnd.left - rect.right,
-		320 - MENU_HEIGHT + rectWnd.bottom - rectWnd.top - rect.bottom, FALSE);
+		400 + rectWnd.right - rectWnd.left - rect.right,
+		520 - MENU_HEIGHT + rectWnd.bottom - rectWnd.top - rect.bottom, FALSE);
 	GetWindowRect(s_hWndMain, &rect);
 #endif /* _WIN32_WCE */
 
@@ -1806,6 +1943,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 #endif /* _WIN32_WCE */
 		return OnMainWindowCreate(hWnd, message, wParam, lParam);
 	case WM_USER_WAKEUP:
+		if (s_bSstvWorkspace)
+			break;
 		if (bSending) {
 			trx->stopflag = TRUE;
 			trx->state    = TRX_STATE_TXFLUSH;
@@ -1830,8 +1969,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		break;
 	case WM_CLOSE:
 		int i;
-		if (trx_is_sending(trx))
+		if (!s_bSstvWorkspace && trx_is_sending(trx))
 			return 0;
+		if (s_pSstvView)
+			sstv_view_stop_audio(s_pSstvView);
+		wmsstv_power_lock_release();
 		trx_store(trx);
 		macro_store();
 		stninfo_store();
@@ -1845,6 +1987,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		DestroyWindow(s_hWndMain);
 		break;
 	case WM_DESTROY:
+		if (s_pSstvView) {
+			sstv_view_destroy(s_pSstvView);
+			s_pSstvView = NULL;
+		}
+		wmsstv_power_lock_release();
 		for (i = 0; i < CHANNELS_MAX; ++ i) {
 			if (s_aChannels[i] == 0)
 				continue;

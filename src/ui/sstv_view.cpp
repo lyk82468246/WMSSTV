@@ -1,0 +1,619 @@
+/*
+ * sstv_view.cpp -- High-DPI adaptive SSTV workspace view
+ *
+ * Strictly VC++ 9.0 (C++98) compatible. Zero large stack arrays.
+ * Part of WMSSTV (GPLv2).
+ */
+
+#include "sstv_view.h"
+#include "../modems/sstv/sstv_modes.h"
+#include "../modems/sstv/sstv_image.h"
+#include "../platform/wm_shell_compat.h"
+
+#include <commdlg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define SSTV_VIEW_CLASS   L"WMSSTV_VIEW_CLASS"
+#define IDC_SSTV_MODE     4101
+#define IDC_SSTV_BTN_RX   4102
+#define IDC_SSTV_BTN_TX   4103
+#define IDC_SSTV_BTN_STOP 4104
+#define IDC_SSTV_BTN_LOAD 4105
+#define IDC_SSTV_BTN_SAVE 4106
+
+#define WF_DIB_W          WMSSTV_SPEC_BINS
+#define WF_DIB_H          48
+
+extern "C" int sstv_show_overlay_modal(HWND hParent, HINSTANCE hInst, wmsstv_overlay_cfg_t *cfg);
+
+struct wmsstv_sstv_view_t {
+	HWND                   hwnd;
+	HWND                   hparent;
+	HINSTANCE              hinst;
+	HFONT                  hfont;
+	int                    dpi;
+
+	HWND                   h_combo;
+	HWND                   h_rx;
+	HWND                   h_tx;
+	HWND                   h_stop;
+	HWND                   h_load;
+	HWND                   h_save;
+
+	wmsstv_sstv_session_t *sess;
+	int                    show_tx_preview;
+	wmsstv_sstv_mode_id_t  selected_mode; /* WMSSTV_MODE_UNKNOWN = Auto VIS */
+
+	HDC                    canvas_dc;
+	HBITMAP                canvas_bmp;
+	HBITMAP                canvas_old;
+	uint8_t               *canvas_bits;
+	uint16_t               frame_w;
+	uint16_t               frame_h;
+
+	HDC                    wf_dc;
+	HBITMAP                wf_bmp;
+	HBITMAP                wf_old;
+	uint8_t               *wf_bits;
+
+	RECT                   rc_wf;
+	RECT                   rc_canvas;
+	RECT                   rc_status;
+	wchar_t                toast_msg[96];
+};
+
+static int scale_dpi(int px, int dpi)
+{
+	return (px * dpi + 48) / 96;
+}
+
+static void wf_color_map(uint8_t v, uint8_t *r, uint8_t *g, uint8_t *b)
+{
+	if (v < 64) {
+		*r = 0; *g = 0; *b = (uint8_t)(v * 3U);
+	} else if (v < 128) {
+		*r = 0; *g = (uint8_t)((v - 64) * 4U); *b = (uint8_t)(192 + (v - 64));
+	} else if (v < 192) {
+		*r = (uint8_t)((v - 128) * 4U); *g = 255; *b = (uint8_t)(255 - (v - 128) * 4U);
+	} else {
+		*r = 255; *g = (uint8_t)(255 - (v - 192) * 3U); *b = (uint8_t)((v - 192) * 4U);
+	}
+}
+
+static int create_topdown_dib(HDC ref_dc, int w, int h, HDC *out_dc, HBITMAP *out_bmp, HBITMAP *out_old, uint8_t **out_bits)
+{
+	BITMAPINFO bmi;
+	void *bits = NULL;
+	HDC dc = CreateCompatibleDC(ref_dc);
+	if (!dc) return 0;
+	memset(&bmi, 0, sizeof(bmi));
+	bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+	bmi.bmiHeader.biWidth = w;
+	bmi.bmiHeader.biHeight = -h; /* top-down */
+	bmi.bmiHeader.biPlanes = 1;
+	bmi.bmiHeader.biBitCount = 24;
+	bmi.bmiHeader.biCompression = BI_RGB;
+	*out_bmp = CreateDIBSection(dc, &bmi, DIB_RGB_COLORS, &bits, NULL, 0);
+	if (!*out_bmp || !bits) {
+		DeleteDC(dc);
+		return 0;
+	}
+	*out_dc = dc;
+	*out_old = (HBITMAP)SelectObject(dc, *out_bmp);
+	*out_bits = (uint8_t *)bits;
+	memset(bits, 0, (size_t)((((w * 3) + 3) & ~3) * h));
+	return 1;
+}
+
+static void push_wf_row(wmsstv_sstv_view_t *v, const uint8_t bins[WMSSTV_SPEC_BINS])
+{
+	uint32_t stride = (((uint32_t)WF_DIB_W * 3U) + 3U) & ~3U;
+	int y, x;
+	if (!v || !v->wf_bits) return;
+	for (y = WF_DIB_H - 1; y > 0; --y) {
+		memcpy(v->wf_bits + (size_t)y * stride, v->wf_bits + (size_t)(y - 1) * stride, stride);
+	}
+	for (x = 0; x < WF_DIB_W; ++x) {
+		uint8_t r, g, b;
+		wf_color_map(bins[x], &r, &g, &b);
+		v->wf_bits[x * 3 + 0] = b;
+		v->wf_bits[x * 3 + 1] = g;
+		v->wf_bits[x * 3 + 2] = r;
+	}
+}
+
+static void refresh_canvas_from_session(wmsstv_sstv_view_t *v)
+{
+	uint16_t w = 0, h = 0;
+	if (!v || !v->sess || !v->canvas_bits) return;
+	if (wmsstv_sstv_session_copy_frame_bgr(v->sess, v->show_tx_preview,
+		v->canvas_bits, WMSSTV_SSTV_MAX_WIDTH, WMSSTV_SSTV_MAX_HEIGHT, &w, &h)) {
+		v->frame_w = w;
+		v->frame_h = h;
+	}
+}
+
+static void layout_controls(wmsstv_sstv_view_t *v)
+{
+	RECT rc;
+	int w, h, wf_h, st_h, ctrl_h, pad, y_ctrl, btn_w, combo_w, x;
+	if (!v || !v->hwnd) return;
+	GetClientRect(v->hwnd, &rc);
+	w = rc.right - rc.left;
+	h = rc.bottom - rc.top;
+	if (w < 60 || h < 80) return;
+
+	pad = scale_dpi(3, v->dpi);
+	wf_h = h / 6;
+	if (wf_h < scale_dpi(38, v->dpi)) wf_h = scale_dpi(38, v->dpi);
+	if (wf_h > scale_dpi(72, v->dpi)) wf_h = scale_dpi(72, v->dpi);
+	st_h = scale_dpi(18, v->dpi);
+	ctrl_h = scale_dpi(22, v->dpi);
+
+	v->rc_wf.left = 0; v->rc_wf.top = 0; v->rc_wf.right = w; v->rc_wf.bottom = wf_h;
+	y_ctrl = h - ctrl_h - pad;
+	v->rc_status.left = 0; v->rc_status.top = y_ctrl - st_h - pad;
+	v->rc_status.right = w; v->rc_status.bottom = y_ctrl - pad;
+	v->rc_canvas.left = 0; v->rc_canvas.top = wf_h;
+	v->rc_canvas.right = w; v->rc_canvas.bottom = v->rc_status.top;
+
+	combo_w = (w * 34) / 100;
+	if (combo_w < scale_dpi(74, v->dpi)) combo_w = scale_dpi(74, v->dpi);
+	btn_w = (w - combo_w - pad * 7) / 5;
+	if (btn_w < scale_dpi(28, v->dpi)) btn_w = scale_dpi(28, v->dpi);
+
+	x = pad;
+	MoveWindow(v->h_combo, x, y_ctrl, combo_w, scale_dpi(160, v->dpi), TRUE); x += combo_w + pad;
+	MoveWindow(v->h_rx,    x, y_ctrl, btn_w, ctrl_h, TRUE); x += btn_w + pad;
+	MoveWindow(v->h_tx,    x, y_ctrl, btn_w, ctrl_h, TRUE); x += btn_w + pad;
+	MoveWindow(v->h_stop,  x, y_ctrl, btn_w, ctrl_h, TRUE); x += btn_w + pad;
+	MoveWindow(v->h_load,  x, y_ctrl, btn_w, ctrl_h, TRUE); x += btn_w + pad;
+	MoveWindow(v->h_save,  x, y_ctrl, w - x - pad, ctrl_h, TRUE);
+}
+
+static void draw_marker_line(HDC dc, const RECT *wf, int freq_hz, COLORREF col, const wchar_t *label)
+{
+	int x = wf->left + ((freq_hz - WMSSTV_SPEC_FREQ_MIN) * (wf->right - wf->left)) /
+		(WMSSTV_SPEC_FREQ_MAX - WMSSTV_SPEC_FREQ_MIN);
+	HPEN pen = CreatePen(PS_SOLID, 1, col);
+	HPEN oldp = (HPEN)SelectObject(dc, pen);
+	MoveToEx(dc, x, wf->top, NULL);
+	LineTo(dc, x, wf->bottom);
+	SelectObject(dc, oldp);
+	DeleteObject(pen);
+	SetTextColor(dc, col);
+	ExtTextOutW(dc, x + 2, wf->top + 1, 0, NULL, label, (UINT)wcslen(label), NULL);
+}
+
+static void paint_view(wmsstv_sstv_view_t *v, HDC dc)
+{
+	wmsstv_session_snapshot_t sn;
+	RECT rc_client, wf_plot, meter_rc;
+	HBRUSH bg_br = CreateSolidBrush(RGB(18, 22, 30));
+	HFONT oldf = NULL;
+	int meter_w = scale_dpi(10, v->dpi);
+
+	GetClientRect(v->hwnd, &rc_client);
+	FillRect(dc, &rc_client, bg_br);
+	wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+	if (v->hfont) oldf = (HFONT)SelectObject(dc, v->hfont);
+	SetBkMode(dc, TRANSPARENT);
+
+	/* 1. Waterfall + frequency ruler + right-side peak/clip meter */
+	wf_plot = v->rc_wf;
+	wf_plot.right -= (meter_w + 2);
+	if (wf_plot.right > wf_plot.left && v->wf_dc) {
+		int ruler_h = scale_dpi(13, v->dpi);
+		RECT r_top = wf_plot; r_top.bottom = wf_plot.top + ruler_h;
+		HBRUSH rbr = CreateSolidBrush(RGB(10, 14, 22));
+		FillRect(dc, &r_top, rbr);
+		DeleteObject(rbr);
+		StretchBlt(dc, wf_plot.left, wf_plot.top + ruler_h,
+			wf_plot.right - wf_plot.left, wf_plot.bottom - wf_plot.top - ruler_h,
+			v->wf_dc, 0, 0, WF_DIB_W, WF_DIB_H, SRCCOPY);
+		draw_marker_line(dc, &wf_plot, 1200, RGB(255, 220, 40), L"1.2");
+		draw_marker_line(dc, &wf_plot, 1500, RGB(80, 230, 255), L"1.5");
+		draw_marker_line(dc, &wf_plot, 1900, RGB(90, 255, 110), L"1.9");
+		draw_marker_line(dc, &wf_plot, 2300, RGB(255, 95, 95),  L"2.3");
+		if (sn.current_freq_hz >= WMSSTV_SPEC_FREQ_MIN && sn.current_freq_hz <= WMSSTV_SPEC_FREQ_MAX) {
+			int fx = wf_plot.left + ((sn.current_freq_hz - WMSSTV_SPEC_FREQ_MIN) * (wf_plot.right - wf_plot.left)) /
+				(WMSSTV_SPEC_FREQ_MAX - WMSSTV_SPEC_FREQ_MIN);
+			RECT dot = { fx - 2, wf_plot.top + ruler_h - 3, fx + 3, wf_plot.top + ruler_h + 2 };
+			HBRUSH dbr = CreateSolidBrush(RGB(255, 255, 255));
+			FillRect(dc, &dot, dbr);
+			DeleteObject(dbr);
+		}
+	}
+	meter_rc.left = wf_plot.right + 1; meter_rc.right = v->rc_wf.right - 1;
+	meter_rc.top = v->rc_wf.top + 1; meter_rc.bottom = v->rc_wf.bottom - 1;
+	if (meter_rc.bottom > meter_rc.top) {
+		int mh = meter_rc.bottom - meter_rc.top;
+		int fill_h = (int)(((int32_t)sn.peak_level * mh) / 32767);
+		RECT mfill = meter_rc;
+		HBRUSH mbr = CreateSolidBrush(sn.clipped ? RGB(255, 40, 40) : RGB(40, 220, 90));
+		mfill.top = meter_rc.bottom - fill_h;
+		FillRect(dc, &mfill, mbr);
+		DeleteObject(mbr);
+	}
+
+	/* 2. Center SSTV 24-bit DIB Canvas (aspect-preserving) */
+	if (v->canvas_dc && v->frame_w > 0 && v->frame_h > 0 &&
+		v->rc_canvas.right > v->rc_canvas.left && v->rc_canvas.bottom > v->rc_canvas.top) {
+		int cw = v->rc_canvas.right - v->rc_canvas.left - 4;
+		int ch = v->rc_canvas.bottom - v->rc_canvas.top - 4;
+		int dw = cw, dh = ch, dx, dy;
+		if ((int64_t)cw * (int64_t)v->frame_h > (int64_t)ch * (int64_t)v->frame_w) {
+			dw = (ch * (int)v->frame_w) / (int)v->frame_h;
+		} else {
+			dh = (cw * (int)v->frame_h) / (int)v->frame_w;
+		}
+		dx = v->rc_canvas.left + (v->rc_canvas.right - v->rc_canvas.left - dw) / 2;
+		dy = v->rc_canvas.top + (v->rc_canvas.bottom - v->rc_canvas.top - dh) / 2;
+		StretchBlt(dc, dx, dy, dw, dh, v->canvas_dc, 0, 0, v->frame_w, v->frame_h, SRCCOPY);
+		if (sn.state == WMSSTV_SESS_TX && dh > 4) {
+			int py = dy + (dh * (int)sn.tx_progress_pct) / 100;
+			HPEN p = CreatePen(PS_SOLID, 2, RGB(255, 60, 60));
+			HPEN op = (HPEN)SelectObject(dc, p);
+			MoveToEx(dc, dx, py, NULL); LineTo(dc, dx + dw, py);
+			SelectObject(dc, op); DeleteObject(p);
+		}
+	}
+
+	/* 3. Compact Status Bar */
+	{
+		wchar_t line[160];
+		const wmsstv_sstv_mode_spec_t *sp = wmsstv_sstv_get_mode_spec(sn.active_mode);
+		wchar_t mname[24];
+		size_t mi;
+		const char *mn = sp ? sp->name : "Auto";
+		for (mi = 0; mi < 23 && mn[mi]; ++mi) mname[mi] = (wchar_t)mn[mi];
+		mname[mi] = L'\0';
+		if (v->toast_msg[0] != L'\0') {
+			wcsncpy(line, v->toast_msg, 159); line[159] = L'\0';
+		} else if (sn.state == WMSSTV_SESS_TX) {
+			_snwprintf(line, 159, L"TX %s %u%% | Slant:%ldppm", mname, (unsigned)sn.tx_progress_pct, (long)sn.manual_slant_ppm);
+		} else if (sn.state == WMSSTV_SESS_RX) {
+			_snwprintf(line, 159, L"RX %s %s %u/%u | %ldHz | %ldppm%s",
+				sn.sync_locked ? L"SYNC" : L"WAIT", mname, (unsigned)sn.rx_lines, (unsigned)sn.rx_height,
+				(long)sn.current_freq_hz, (long)(sn.auto_slant ? sn.estimated_slant_ppm : sn.manual_slant_ppm),
+				sn.clipped ? L" CLIP!" : (sn.rx_overruns ? L" OVR" : L""));
+		} else {
+			_snwprintf(line, 159, L"IDLE (%s %ux%u) | %s", mname, (unsigned)v->frame_w, (unsigned)v->frame_h,
+				v->show_tx_preview ? L"TX Preview" : L"RX Image");
+		}
+		line[159] = L'\0';
+		SetTextColor(dc, RGB(220, 232, 245));
+		DrawTextW(dc, line, -1, &v->rc_status, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	}
+	if (oldf) SelectObject(dc, oldf);
+	DeleteObject(bg_br);
+}
+
+static int pick_open_file_w(HWND hOwner, const wchar_t *filter, const wchar_t *title, wchar_t *out_path, DWORD max_chars)
+{
+	OPENFILENAMEW ofn;
+	if (!out_path || max_chars < 4) return 0;
+	out_path[0] = L'\0';
+	memset(&ofn, 0, sizeof(ofn));
+	ofn.lStructSize = sizeof(ofn);
+	ofn.hwndOwner = hOwner;
+	ofn.lpstrFilter = filter;
+	ofn.lpstrFile = out_path;
+	ofn.nMaxFile = max_chars;
+	ofn.lpstrTitle = title;
+	ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
+	return GetOpenFileNameW(&ofn) ? 1 : 0;
+}
+
+static void set_toast(wmsstv_sstv_view_t *v, const wchar_t *msg)
+{
+	wcsncpy(v->toast_msg, msg ? msg : L"", 95);
+	v->toast_msg[95] = L'\0';
+	InvalidateRect(v->hwnd, &v->rc_status, FALSE);
+}
+
+static wmsstv_sstv_mode_id_t active_tx_mode(const wmsstv_sstv_view_t *v)
+{
+	return (v->selected_mode == WMSSTV_MODE_UNKNOWN) ? WMSSTV_MODE_MARTIN_M1 : v->selected_mode;
+}
+
+extern "C" int sstv_view_handle_command(wmsstv_sstv_view_t *v, int cmd_id)
+{
+	wchar_t path[MAX_PATH];
+	wmsstv_session_snapshot_t sn;
+	if (!v || !v->sess) return 0;
+
+	v->toast_msg[0] = L'\0';
+	switch (cmd_id) {
+	case ID_SSTV_START_RX:
+		v->show_tx_preview = 0;
+		wmsstv_sstv_session_set_forced_mode(v->sess, v->selected_mode);
+		if (!wmsstv_sstv_session_start_rx(v->sess)) {
+			set_toast(v, L"RX start failed (audio device busy?)");
+		}
+		InvalidateRect(v->hwnd, NULL, FALSE);
+		return 1;
+	case ID_SSTV_START_TX:
+		v->show_tx_preview = 1;
+		if (!wmsstv_sstv_session_start_tx(v->sess, active_tx_mode(v))) {
+			set_toast(v, L"TX start failed (audio device busy?)");
+		} else {
+			refresh_canvas_from_session(v);
+		}
+		InvalidateRect(v->hwnd, NULL, FALSE);
+		return 1;
+	case ID_SSTV_STOP:
+		wmsstv_sstv_session_stop(v->sess);
+		InvalidateRect(v->hwnd, NULL, FALSE);
+		return 1;
+	case ID_SSTV_RESYNC:
+		wmsstv_sstv_session_resync_rx(v->sess);
+		set_toast(v, L"RX resync requested");
+		return 1;
+	case ID_SSTV_LOAD_IMAGE:
+		if (pick_open_file_w(v->hwnd,
+			L"Images (*.jpg;*.jpeg;*.png;*.bmp)\0*.jpg;*.jpeg;*.png;*.bmp\0All Files (*.*)\0*.*\0",
+			L"Select SSTV TX Image", path, MAX_PATH)) {
+			if (wmsstv_sstv_session_load_tx_image_w(v->sess, path, active_tx_mode(v))) {
+				v->show_tx_preview = 1;
+				refresh_canvas_from_session(v);
+				set_toast(v, L"Loaded TX image");
+			} else {
+				set_toast(v, L"Image load failed");
+			}
+			InvalidateRect(v->hwnd, NULL, FALSE);
+		}
+		return 1;
+	case ID_SSTV_LOAD_TESTCARD:
+		wmsstv_sstv_session_prepare_test_card(v->sess, active_tx_mode(v));
+		v->show_tx_preview = 1;
+		refresh_canvas_from_session(v);
+		set_toast(v, L"Test card ready");
+		InvalidateRect(v->hwnd, NULL, FALSE);
+		return 1;
+	case ID_SSTV_SAVE_PNG:
+		if (wmsstv_sstv_session_save_rx_png_w(v->sess, NULL)) {
+			set_toast(v, L"Saved PNG to SavedSSTV\\");
+		} else {
+			set_toast(v, L"No RX image to save");
+		}
+		return 1;
+	case ID_SSTV_DECODE_WAV:
+		if (pick_open_file_w(v->hwnd, L"WAV Audio (*.wav)\0*.wav\0All Files (*.*)\0*.*\0",
+			L"Decode SSTV WAV", path, MAX_PATH)) {
+			v->show_tx_preview = 0;
+			wmsstv_sstv_session_set_forced_mode(v->sess, v->selected_mode);
+			if (wmsstv_sstv_session_decode_wav_w(v->sess, path)) {
+				refresh_canvas_from_session(v);
+				set_toast(v, L"Decoded WAV complete");
+			} else {
+				set_toast(v, L"WAV decode failed (need 16-bit mono)");
+			}
+			InvalidateRect(v->hwnd, NULL, FALSE);
+		}
+		return 1;
+	case ID_SSTV_OVERLAY_DLG: {
+		wmsstv_overlay_cfg_t ocfg;
+		wmsstv_sstv_session_get_overlay(v->sess, &ocfg);
+		if (sstv_show_overlay_modal(v->hwnd, v->hinst, &ocfg)) {
+			wmsstv_sstv_session_set_overlay(v->sess, &ocfg);
+			wmsstv_sstv_session_rebuild_tx_preview(v->sess, active_tx_mode(v));
+			v->show_tx_preview = 1;
+			refresh_canvas_from_session(v);
+			InvalidateRect(v->hwnd, NULL, FALSE);
+		}
+		return 1;
+	}
+	case ID_SSTV_SLANT_AUTO:
+	case ID_SSTV_SLANT_MINUS:
+	case ID_SSTV_SLANT_PLUS:
+	case ID_SSTV_SLANT_ZERO:
+		wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+		if (cmd_id == ID_SSTV_SLANT_AUTO) sn.auto_slant = !sn.auto_slant;
+		else if (cmd_id == ID_SSTV_SLANT_MINUS) sn.manual_slant_ppm -= 500;
+		else if (cmd_id == ID_SSTV_SLANT_PLUS)  sn.manual_slant_ppm += 500;
+		else sn.manual_slant_ppm = 0;
+		wmsstv_sstv_session_set_adjustments(v->sess, sn.manual_freq_offset_hz, sn.manual_slant_ppm, sn.auto_slant);
+		InvalidateRect(v->hwnd, &v->rc_status, FALSE);
+		return 1;
+	case ID_SSTV_OPT_AUTOSAVE:
+	case ID_SSTV_OPT_BACKLIGHT:
+		wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+		if (cmd_id == ID_SSTV_OPT_AUTOSAVE) sn.auto_save_png = !sn.auto_save_png;
+		else sn.keep_backlight = !sn.keep_backlight;
+		wmsstv_sstv_session_set_options(v->sess, sn.auto_save_png, sn.keep_backlight);
+		return 1;
+	default:
+		return 0;
+	}
+}
+
+static LRESULT CALLBACK SstvViewWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+	wmsstv_sstv_view_t *v = (wmsstv_sstv_view_t *)GetWindowLong(hWnd, GWL_USERDATA);
+	switch (msg) {
+	case WM_ERASEBKGND:
+		return 1;
+	case WM_SIZE:
+		if (v) layout_controls(v);
+		return 0;
+	case WM_PAINT: {
+		PAINTSTRUCT ps;
+		HDC dc = BeginPaint(hWnd, &ps);
+		if (v) paint_view(v, dc);
+		EndPaint(hWnd, &ps);
+		return 0;
+	}
+	case WM_APP_SSTV_SPECTRUM:
+		if (v) {
+			uint8_t bins[WMSSTV_SPEC_BINS];
+			if (wmsstv_sstv_session_copy_spectrum(v->sess, bins)) {
+				push_wf_row(v, bins);
+				InvalidateRect(hWnd, &v->rc_wf, FALSE);
+			}
+		}
+		return 0;
+	case WM_APP_SSTV_SCANLINE:
+		if (v && !v->show_tx_preview) {
+			refresh_canvas_from_session(v);
+			InvalidateRect(hWnd, &v->rc_canvas, FALSE);
+		}
+		return 0;
+	case WM_APP_SSTV_STATUS:
+		if (v) {
+			if (lParam == -100) {
+				/* TX finished cleanly -> auto return to RX */
+				v->show_tx_preview = 0;
+				wmsstv_sstv_session_start_rx(v->sess);
+			}
+			InvalidateRect(hWnd, &v->rc_status, FALSE);
+			InvalidateRect(hWnd, &v->rc_canvas, FALSE);
+		}
+		return 0;
+	case WM_COMMAND:
+		if (v) {
+			int id = LOWORD(wParam), code = HIWORD(wParam);
+			if (id == IDC_SSTV_MODE && code == CBN_SELCHANGE) {
+				int sel = (int)SendMessage(v->h_combo, CB_GETCURSEL, 0, 0);
+				v->selected_mode = (sel <= 0) ? WMSSTV_MODE_UNKNOWN : (wmsstv_sstv_mode_id_t)(sel - 1);
+				wmsstv_sstv_session_set_forced_mode(v->sess, v->selected_mode);
+				if (v->show_tx_preview) {
+					wmsstv_sstv_session_rebuild_tx_preview(v->sess, active_tx_mode(v));
+					refresh_canvas_from_session(v);
+				}
+				InvalidateRect(hWnd, NULL, FALSE);
+				return 0;
+			}
+			if (id == IDC_SSTV_BTN_RX)   { sstv_view_handle_command(v, ID_SSTV_START_RX); return 0; }
+			if (id == IDC_SSTV_BTN_TX)   { sstv_view_handle_command(v, ID_SSTV_START_TX); return 0; }
+			if (id == IDC_SSTV_BTN_STOP) { sstv_view_handle_command(v, ID_SSTV_STOP); return 0; }
+			if (id == IDC_SSTV_BTN_LOAD) { sstv_view_handle_command(v, ID_SSTV_LOAD_IMAGE); return 0; }
+			if (id == IDC_SSTV_BTN_SAVE) { sstv_view_handle_command(v, ID_SSTV_SAVE_PNG); return 0; }
+		}
+		break;
+	default:
+		break;
+	}
+	return DefWindowProcW(hWnd, msg, wParam, lParam);
+}
+
+extern "C" int sstv_view_register_class(HINSTANCE hInst)
+{
+	WNDCLASSW wc;
+	memset(&wc, 0, sizeof(wc));
+	wc.style = CS_HREDRAW | CS_VREDRAW;
+	wc.lpfnWndProc = SstvViewWndProc;
+	wc.hInstance = hInst;
+	wc.lpszClassName = SSTV_VIEW_CLASS;
+	return RegisterClassW(&wc) ? 1 : 0;
+}
+
+extern "C" wmsstv_sstv_view_t *sstv_view_create(HWND hParent, HINSTANCE hInst, wmsstv_ptt_cb_t ptt_cb, void *ptt_ud)
+{
+	wmsstv_sstv_view_t *v = (wmsstv_sstv_view_t *)calloc(1, sizeof(wmsstv_sstv_view_t));
+	HDC dc;
+	LOGFONTW lf;
+	int i;
+	if (!v) return NULL;
+	v->hparent = hParent;
+	v->hinst = hInst;
+	v->selected_mode = WMSSTV_MODE_UNKNOWN;
+	v->show_tx_preview = 1;
+
+	dc = GetDC(hParent);
+	v->dpi = dc ? GetDeviceCaps(dc, LOGPIXELSX) : 96;
+	if (v->dpi < 72) v->dpi = 96;
+	create_topdown_dib(dc, WMSSTV_SSTV_MAX_WIDTH, WMSSTV_SSTV_MAX_HEIGHT,
+		&v->canvas_dc, &v->canvas_bmp, &v->canvas_old, &v->canvas_bits);
+	create_topdown_dib(dc, WF_DIB_W, WF_DIB_H,
+		&v->wf_dc, &v->wf_bmp, &v->wf_old, &v->wf_bits);
+	if (dc) ReleaseDC(hParent, dc);
+
+	memset(&lf, 0, sizeof(lf));
+	lf.lfHeight = -scale_dpi(11, v->dpi);
+	lf.lfWeight = FW_NORMAL;
+	wcsncpy(lf.lfFaceName, L"Tahoma", LF_FACESIZE - 1);
+	v->hfont = CreateFontIndirectW(&lf);
+
+	v->hwnd = CreateWindowExW(0, SSTV_VIEW_CLASS, L"", WS_CHILD | WS_CLIPCHILDREN,
+		0, 0, 240, 240, hParent, NULL, hInst, NULL);
+	if (!v->hwnd) { sstv_view_destroy(v); return NULL; }
+	SetWindowLong(v->hwnd, GWL_USERDATA, (LONG)v);
+
+	v->h_combo = CreateWindowW(L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL,
+		0, 0, 80, 120, v->hwnd, (HMENU)IDC_SSTV_MODE, hInst, NULL);
+	v->h_rx   = CreateWindowW(L"BUTTON", L"RX",   WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_RX, hInst, NULL);
+	v->h_tx   = CreateWindowW(L"BUTTON", L"TX",   WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_TX, hInst, NULL);
+	v->h_stop = CreateWindowW(L"BUTTON", L"Stop", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_STOP, hInst, NULL);
+	v->h_load = CreateWindowW(L"BUTTON", L"Load", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_LOAD, hInst, NULL);
+	v->h_save = CreateWindowW(L"BUTTON", L"Save", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 0, 0, 32, 20, v->hwnd, (HMENU)IDC_SSTV_BTN_SAVE, hInst, NULL);
+
+	SendMessageW(v->h_combo, CB_ADDSTRING, 0, (LPARAM)L"Auto (VIS)");
+	for (i = 0; i < WMSSTV_MODE_COUNT; ++i) {
+		const wmsstv_sstv_mode_spec_t *sp = wmsstv_sstv_get_mode_spec((wmsstv_sstv_mode_id_t)i);
+		wchar_t nm[32];
+		size_t k;
+		for (k = 0; k < 31 && sp && sp->name[k]; ++k) nm[k] = (wchar_t)sp->name[k];
+		nm[k] = L'\0';
+		SendMessageW(v->h_combo, CB_ADDSTRING, 0, (LPARAM)nm);
+	}
+	SendMessageW(v->h_combo, CB_SETCURSEL, 0, 0);
+	if (v->hfont) {
+		HWND ctrls[6] = { v->h_combo, v->h_rx, v->h_tx, v->h_stop, v->h_load, v->h_save };
+		for (i = 0; i < 6; ++i) SendMessage(ctrls[i], WM_SETFONT, (WPARAM)v->hfont, FALSE);
+	}
+
+	v->sess = wmsstv_sstv_session_create(v->hwnd, ptt_cb, ptt_ud);
+	refresh_canvas_from_session(v);
+	return v;
+}
+
+extern "C" void sstv_view_destroy(wmsstv_sstv_view_t *v)
+{
+	if (!v) return;
+	if (v->sess) { wmsstv_sstv_session_destroy(v->sess); v->sess = NULL; }
+	if (v->hwnd) { DestroyWindow(v->hwnd); v->hwnd = NULL; }
+	if (v->canvas_dc) { SelectObject(v->canvas_dc, v->canvas_old); DeleteObject(v->canvas_bmp); DeleteDC(v->canvas_dc); }
+	if (v->wf_dc) { SelectObject(v->wf_dc, v->wf_old); DeleteObject(v->wf_bmp); DeleteDC(v->wf_dc); }
+	if (v->hfont) DeleteObject(v->hfont);
+	free(v);
+}
+
+extern "C" HWND sstv_view_hwnd(const wmsstv_sstv_view_t *v) { return v ? v->hwnd : NULL; }
+extern "C" void sstv_view_show(wmsstv_sstv_view_t *v, int show)
+{
+	if (v && v->hwnd) ShowWindow(v->hwnd, show ? SW_SHOW : SW_HIDE);
+}
+extern "C" void sstv_view_resize(wmsstv_sstv_view_t *v, int x, int y, int w, int h)
+{
+	if (v && v->hwnd) { MoveWindow(v->hwnd, x, y, w, h, TRUE); layout_controls(v); }
+}
+extern "C" void sstv_view_stop_audio(wmsstv_sstv_view_t *v)
+{
+	if (v && v->sess) wmsstv_sstv_session_stop(v->sess);
+}
+extern "C" void sstv_view_sync_callsign_from_stninfo(wmsstv_sstv_view_t *v, const wchar_t *callsign_w)
+{
+	wmsstv_overlay_cfg_t ocfg;
+	size_t i;
+	if (!v || !v->sess || !callsign_w || !callsign_w[0]) return;
+	wmsstv_sstv_session_get_overlay(v->sess, &ocfg);
+	for (i = 0; i < WMSSTV_OVERLAY_MAX_TEXT - 1 && callsign_w[i]; ++i) {
+		ocfg.callsign[i] = (callsign_w[i] < 128) ? (char)callsign_w[i] : '?';
+	}
+	ocfg.callsign[i] = '\0';
+	wmsstv_sstv_session_set_overlay(v->sess, &ocfg);
+	wmsstv_sstv_session_rebuild_tx_preview(v->sess, active_tx_mode(v));
+	refresh_canvas_from_session(v);
+}
+extern "C" void sstv_view_update_menu_checks(const wmsstv_sstv_view_t *v, HMENU hMenu)
+{
+	wmsstv_session_snapshot_t sn;
+	if (!v || !v->sess || !hMenu) return;
+	wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+	CheckMenuItem(hMenu, ID_SSTV_SLANT_AUTO, MF_BYCOMMAND | (sn.auto_slant ? MF_CHECKED : MF_UNCHECKED));
+	CheckMenuItem(hMenu, ID_SSTV_OPT_AUTOSAVE, MF_BYCOMMAND | (sn.auto_save_png ? MF_CHECKED : MF_UNCHECKED));
+	CheckMenuItem(hMenu, ID_SSTV_OPT_BACKLIGHT, MF_BYCOMMAND | (sn.keep_backlight ? MF_CHECKED : MF_UNCHECKED));
+}

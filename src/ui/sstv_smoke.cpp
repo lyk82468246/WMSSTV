@@ -1,0 +1,300 @@
+/*
+ * sstv_smoke.cpp -- Programmatic Callsign Overlay dialog & CLI headless smoke runner
+ *
+ * Strictly VC++ 9.0 (C++98) compatible. Zero large stack arrays.
+ * Part of WMSSTV (GPLv2).
+ */
+
+#include "sstv_view.h"
+#include "../dsp_hal/cpu_probe.h"
+#include "../platform/large_alloc.h"
+#include "../platform/wm_shell_compat.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define OVERLAY_DLG_CLASS L"WMSSTV_OVERLAY_DLG"
+#define IDC_OV_CALL       4201
+#define IDC_OV_SUB        4202
+#define IDC_OV_EN         4203
+#define IDC_OV_BANNER     4204
+#define IDC_OV_OK         IDOK
+#define IDC_OV_CANCEL     IDCANCEL
+
+struct overlay_dlg_state_t {
+	wmsstv_overlay_cfg_t *cfg;
+	HWND                  h_call;
+	HWND                  h_sub;
+	HWND                  h_en;
+	HWND                  h_banner;
+	int                   done;
+	int                   accepted;
+};
+
+static LRESULT CALLBACK OverlayDlgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+	struct overlay_dlg_state_t *st = (struct overlay_dlg_state_t *)GetWindowLong(hWnd, GWL_USERDATA);
+	switch (msg) {
+	case WM_COMMAND:
+		if (st && LOWORD(wParam) == IDC_OV_OK) {
+			wchar_t buf[WMSSTV_OVERLAY_MAX_TEXT];
+			size_t i;
+			GetWindowTextW(st->h_call, buf, WMSSTV_OVERLAY_MAX_TEXT);
+			for (i = 0; i < WMSSTV_OVERLAY_MAX_TEXT - 1 && buf[i]; ++i)
+				st->cfg->callsign[i] = (buf[i] < 128) ? (char)buf[i] : '?';
+			st->cfg->callsign[i] = '\0';
+			GetWindowTextW(st->h_sub, buf, WMSSTV_OVERLAY_MAX_TEXT);
+			for (i = 0; i < WMSSTV_OVERLAY_MAX_TEXT - 1 && buf[i]; ++i)
+				st->cfg->subtitle[i] = (buf[i] < 128) ? (char)buf[i] : '?';
+			st->cfg->subtitle[i] = '\0';
+			st->cfg->enabled = (SendMessage(st->h_en, BM_GETCHECK, 0, 0) == BST_CHECKED) ? 1 : 0;
+			st->cfg->draw_banner = (SendMessage(st->h_banner, BM_GETCHECK, 0, 0) == BST_CHECKED) ? 1 : 0;
+			st->accepted = 1;
+			st->done = 1;
+			return 0;
+		}
+		if (st && LOWORD(wParam) == IDC_OV_CANCEL) {
+			st->done = 1;
+			return 0;
+		}
+		break;
+	case WM_CLOSE:
+		if (st) st->done = 1;
+		return 0;
+	default:
+		break;
+	}
+	return DefWindowProcW(hWnd, msg, wParam, lParam);
+}
+
+extern "C" int sstv_show_overlay_modal(HWND hParent, HINSTANCE hInst, wmsstv_overlay_cfg_t *cfg)
+{
+	WNDCLASSW wc;
+	struct overlay_dlg_state_t st;
+	HWND hDlg;
+	RECT prc;
+	int w = 228, h = 178, x = 8, y = 24;
+	wchar_t wcall[WMSSTV_OVERLAY_MAX_TEXT], wsub[WMSSTV_OVERLAY_MAX_TEXT];
+	size_t i;
+	MSG msg;
+
+	if (!cfg) return 0;
+	memset(&wc, 0, sizeof(wc));
+	wc.lpfnWndProc = OverlayDlgProc;
+	wc.hInstance = hInst;
+	wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+	wc.lpszClassName = OVERLAY_DLG_CLASS;
+	RegisterClassW(&wc);
+
+	if (hParent && GetWindowRect(hParent, &prc)) {
+		x = prc.left + ((prc.right - prc.left) - w) / 2;
+		y = prc.top + ((prc.bottom - prc.top) - h) / 2;
+		if (x < 0) x = 4;
+		if (y < 0) y = 24;
+	}
+	memset(&st, 0, sizeof(st));
+	st.cfg = cfg;
+
+	hDlg = CreateWindowExW(WS_EX_DLGMODALFRAME, OVERLAY_DLG_CLASS, L"Callsign & Overlay",
+		WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE, x, y, w, h, hParent, NULL, hInst, NULL);
+	if (!hDlg) return 0;
+	SetWindowLong(hDlg, GWL_USERDATA, (LONG)&st);
+
+	for (i = 0; i < WMSSTV_OVERLAY_MAX_TEXT - 1 && cfg->callsign[i]; ++i) wcall[i] = (wchar_t)cfg->callsign[i];
+	wcall[i] = L'\0';
+	for (i = 0; i < WMSSTV_OVERLAY_MAX_TEXT - 1 && cfg->subtitle[i]; ++i) wsub[i] = (wchar_t)cfg->subtitle[i];
+	wsub[i] = L'\0';
+
+	CreateWindowW(L"STATIC", L"Callsign:", WS_CHILD | WS_VISIBLE, 10, 10, 62, 18, hDlg, NULL, hInst, NULL);
+	st.h_call = CreateWindowW(L"EDIT", wcall, WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL, 76, 8, 136, 22, hDlg, (HMENU)IDC_OV_CALL, hInst, NULL);
+	CreateWindowW(L"STATIC", L"Subtitle:", WS_CHILD | WS_VISIBLE, 10, 38, 62, 18, hDlg, NULL, hInst, NULL);
+	st.h_sub  = CreateWindowW(L"EDIT", wsub,  WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL, 76, 36, 136, 22, hDlg, (HMENU)IDC_OV_SUB, hInst, NULL);
+	st.h_en = CreateWindowW(L"BUTTON", L"Enable Overlay", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 10, 66, 190, 20, hDlg, (HMENU)IDC_OV_EN, hInst, NULL);
+	st.h_banner = CreateWindowW(L"BUTTON", L"Darken Banner Strip", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 10, 88, 190, 20, hDlg, (HMENU)IDC_OV_BANNER, hInst, NULL);
+	CreateWindowW(L"BUTTON", L"OK", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 32, 118, 72, 24, hDlg, (HMENU)IDC_OV_OK, hInst, NULL);
+	CreateWindowW(L"BUTTON", L"Cancel", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 116, 118, 72, 24, hDlg, (HMENU)IDC_OV_CANCEL, hInst, NULL);
+
+	SendMessage(st.h_en, BM_SETCHECK, cfg->enabled ? BST_CHECKED : BST_UNCHECKED, 0);
+	SendMessage(st.h_banner, BM_SETCHECK, cfg->draw_banner ? BST_CHECKED : BST_UNCHECKED, 0);
+
+	if (hParent) EnableWindow(hParent, FALSE);
+	while (!st.done && GetMessage(&msg, NULL, 0, 0)) {
+		TranslateMessage(&msg);
+		DispatchMessage(&msg);
+	}
+	if (hParent) { EnableWindow(hParent, TRUE); SetForegroundWindow(hParent); }
+	DestroyWindow(hDlg);
+	return st.accepted;
+}
+
+static int split_cmdline_w(const wchar_t *cmd, wchar_t args[6][MAX_PATH])
+{
+	int count = 0;
+	const wchar_t *p = cmd;
+	while (p && *p && count < 6) {
+		int len = 0;
+		while (*p == L' ' || *p == L'\t') ++p;
+		if (!*p) break;
+		if (*p == L'"') {
+			++p;
+			while (*p && *p != L'"' && len < MAX_PATH - 1) args[count][len++] = *p++;
+			if (*p == L'"') ++p;
+		} else {
+			while (*p && *p != L' ' && *p != L'\t' && len < MAX_PATH - 1) args[count][len++] = *p++;
+		}
+		args[count][len] = L'\0';
+		count++;
+	}
+	return count;
+}
+
+static wmsstv_sstv_mode_id_t parse_mode_w(const wchar_t *name)
+{
+	int i;
+	char slug[32];
+	size_t k;
+	if (!name) return WMSSTV_MODE_MARTIN_M1;
+	for (k = 0; k < 31 && name[k]; ++k) {
+		wchar_t c = name[k];
+		if (c >= L'A' && c <= L'Z') c = (wchar_t)(c - L'A' + L'a');
+		slug[k] = (c < 128) ? (char)c : '_';
+	}
+	slug[k] = '\0';
+	for (i = 0; i < WMSSTV_MODE_COUNT; ++i) {
+		const wmsstv_sstv_mode_spec_t *sp = wmsstv_sstv_get_mode_spec((wmsstv_sstv_mode_id_t)i);
+		if (sp && strcmp(sp->short_name, slug) == 0) return sp->id;
+	}
+	return WMSSTV_MODE_MARTIN_M1;
+}
+
+static int run_smoke_decode(const wchar_t *in_wav, const wchar_t *out_png, const wchar_t *log_path)
+{
+	FILE *fp = _wfopen(log_path, L"w");
+	wmsstv_sstv_session_t *sess;
+	wmsstv_session_snapshot_t sn;
+	wmsstv_large_alloc_stats_t lst;
+	DWORD t0 = GetTickCount(), elapsed;
+	int ok_dec = 0, ok_dib = 0, ok_png = 0, ok_reload = 0;
+	const wmsstv_sstv_mode_spec_t *sp = NULL;
+
+	wmsstv_dsp_init();
+	sess = wmsstv_sstv_session_create(NULL, NULL, NULL);
+	if (sess) {
+		wmsstv_sstv_session_set_options(sess, 0, 0);
+		ok_dec = wmsstv_sstv_session_decode_wav_w(sess, in_wav);
+		wmsstv_sstv_session_get_snapshot(sess, &sn);
+		sp = wmsstv_sstv_get_mode_spec(sn.active_mode);
+		if (ok_dec && sn.rx_width > 0 && sn.rx_height > 0) {
+			BITMAPINFO bmi;
+			void *bits = NULL;
+			HDC hdc = GetDC(NULL), mdc = CreateCompatibleDC(hdc);
+			HBITMAP bmp;
+			uint16_t fw = 0, fh = 0;
+			memset(&bmi, 0, sizeof(bmi));
+			bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+			bmi.bmiHeader.biWidth = sn.rx_width;
+			bmi.bmiHeader.biHeight = -(LONG)sn.rx_height;
+			bmi.bmiHeader.biPlanes = 1;
+			bmi.bmiHeader.biBitCount = 24;
+			bmi.bmiHeader.biCompression = BI_RGB;
+			bmp = CreateDIBSection(mdc, &bmi, DIB_RGB_COLORS, &bits, NULL, 0);
+			if (bmp && bits) {
+				ok_dib = wmsstv_sstv_session_copy_frame_bgr(sess, 0, (uint8_t *)bits, sn.rx_width, sn.rx_height, &fw, &fh);
+				DeleteObject(bmp);
+			}
+			if (mdc) DeleteDC(mdc);
+			if (hdc) ReleaseDC(NULL, hdc);
+			ok_png = wmsstv_sstv_session_save_rx_png_w(sess, out_png);
+			if (ok_png) {
+				uint8_t *chk = (uint8_t *)malloc(160U * 120U * 3U);
+				if (chk) {
+					ok_reload = wmsstv_img_load_and_fit_w(out_png, chk, 160, 120, 1);
+					free(chk);
+				}
+			}
+		}
+		wmsstv_sstv_session_destroy(sess);
+	}
+	elapsed = GetTickCount() - t0;
+	wmsstv_large_alloc_get_stats(&lst);
+	wmsstv_dsp_shutdown();
+	wmsstv_sh_shutdown();
+
+	if (fp) {
+		fprintf(fp, "=== WMSSTV CLI --smoke-decode ===\n");
+		fprintf(fp, "Mode=%s Res=%ux%u Lines=%u/%u Elapsed=%lu ms\n",
+			sp ? sp->name : "UNKNOWN", (unsigned)sn.rx_width, (unsigned)sn.rx_height,
+			(unsigned)sn.rx_lines, (unsigned)sn.rx_height, (unsigned long)elapsed);
+		fprintf(fp, "Checks: decode=%d dib24=%d save_png=%d reload_png=%d large_alloc_active=%u\n",
+			ok_dec, ok_dib, ok_png, ok_reload, (unsigned)lst.active_count);
+		fprintf(fp, "%s\n", (ok_dec && ok_dib && ok_png && ok_reload && lst.active_count == 0) ? "SMOKE_PASS" : "SMOKE_FAIL");
+		fclose(fp);
+	}
+	return (ok_dec && ok_dib && ok_png && ok_reload && lst.active_count == 0) ? 0 : 1;
+}
+
+static int run_smoke_tx_card(const wchar_t *call_w, const wchar_t *mode_w, const wchar_t *out_wav, const wchar_t *log_path)
+{
+	FILE *fp = _wfopen(log_path, L"w");
+	wmsstv_sstv_session_t *sess;
+	wmsstv_overlay_cfg_t ocfg;
+	wmsstv_sstv_mode_id_t mode = parse_mode_w(mode_w);
+	const wmsstv_sstv_mode_spec_t *sp = wmsstv_sstv_get_mode_spec(mode);
+	DWORD t0 = GetTickCount(), elapsed, fsize = 0;
+	int ok_wav = 0;
+	size_t i;
+
+	wmsstv_dsp_init();
+	sess = wmsstv_sstv_session_create(NULL, NULL, NULL);
+	if (sess) {
+		wmsstv_overlay_defaults(&ocfg);
+		for (i = 0; i < WMSSTV_OVERLAY_MAX_TEXT - 1 && call_w[i]; ++i)
+			ocfg.callsign[i] = (call_w[i] < 128) ? (char)call_w[i] : '?';
+		ocfg.callsign[i] = '\0';
+		strncpy(ocfg.subtitle, "WMSSTV TX SMOKE", WMSSTV_OVERLAY_MAX_TEXT - 1);
+		wmsstv_sstv_session_set_overlay(sess, &ocfg);
+		wmsstv_sstv_session_prepare_test_card(sess, mode);
+		ok_wav = wmsstv_sstv_session_export_tx_wav_w(sess, mode, out_wav);
+		wmsstv_sstv_session_destroy(sess);
+	}
+	if (ok_wav) {
+		HANDLE hf = CreateFileW(out_wav, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hf != INVALID_HANDLE_VALUE) { fsize = GetFileSize(hf, NULL); CloseHandle(hf); }
+	}
+	elapsed = GetTickCount() - t0;
+	wmsstv_dsp_shutdown();
+	wmsstv_sh_shutdown();
+
+	if (fp) {
+		fprintf(fp, "=== WMSSTV CLI --smoke-tx-card ===\n");
+		fprintf(fp, "Mode=%s WavBytes=%lu Elapsed=%lu ms\n",
+			sp ? sp->name : "UNKNOWN", (unsigned long)fsize, (unsigned long)elapsed);
+		fprintf(fp, "%s\n", (ok_wav && fsize > 44000U) ? "SMOKE_PASS" : "SMOKE_FAIL");
+		fclose(fp);
+	}
+	return (ok_wav && fsize > 44000U) ? 0 : 1;
+}
+
+extern "C" int sstv_view_try_cli_smoke(const wchar_t *cmd_line, int *out_exit)
+{
+	wchar_t (*args)[MAX_PATH];
+	int argc, rc = 1, matched = 0;
+	if (!cmd_line || !cmd_line[0]) return 0;
+	if (wcsstr(cmd_line, L"--smoke-decode") == NULL && wcsstr(cmd_line, L"--smoke-tx-card") == NULL) {
+		return 0;
+	}
+	args = (wchar_t (*)[MAX_PATH])calloc(6, sizeof(wchar_t) * MAX_PATH);
+	if (!args) { if (out_exit) *out_exit = 2; return 1; }
+	argc = split_cmdline_w(cmd_line, args);
+	if (argc >= 4 && wcscmp(args[0], L"--smoke-decode") == 0) {
+		rc = run_smoke_decode(args[1], args[2], args[3]);
+		matched = 1;
+	} else if (argc >= 5 && wcscmp(args[0], L"--smoke-tx-card") == 0) {
+		rc = run_smoke_tx_card(args[1], args[2], args[3], args[4]);
+		matched = 1;
+	}
+	free(args);
+	if (matched && out_exit) *out_exit = rc;
+	return matched;
+}

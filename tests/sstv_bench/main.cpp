@@ -19,8 +19,11 @@
 #include "common/compat_types.h"
 #include "platform/large_alloc.h"
 #include "platform/wm_shell_compat.h"
+#include "platform/power_lock.h"
 #include "dsp_hal/dsp_abi.h"
 #include "dsp_hal/cpu_probe.h"
+#include "modems/sstv/sstv_image.h"
+#include "modems/sstv/sstv_session.h"
 
 extern int bench_run_audio_tests(void);
 extern int bench_run_sstv_tests(void);
@@ -225,6 +228,78 @@ static int test_dsp_hal(void)
 	return 0;
 }
 
+static int test_m3_image_power_session(void)
+{
+	wmsstv_large_alloc_stats_t s0, s1;
+	uint8_t *big_img, *scaled;
+	wmsstv_overlay_cfg_t ocfg;
+	wchar_t tmp_dir[MAX_PATH], png_path[MAX_PATH], wav_path[MAX_PATH];
+	wmsstv_sstv_session_t *sess;
+	wmsstv_session_snapshot_t sn;
+	size_t i, diff_px = 0;
+
+	/* 1. Power lock lifecycle */
+	wmsstv_power_lock_acquire(1);
+	BENCH_CHECK(wmsstv_power_lock_is_active() == 1, "power_lock active");
+	wmsstv_power_lock_pulse();
+	wmsstv_power_lock_release();
+	BENCH_CHECK(wmsstv_power_lock_is_active() == 0, "power_lock released");
+
+	/* 2. Large (>3 MB) PNG save + large_alloc load_and_fit + immediate release */
+	GetTempPathW(MAX_PATH - 40, tmp_dir);
+	_snwprintf(png_path, MAX_PATH - 1, L"%swmsstv_test_big.png", tmp_dir);
+	png_path[MAX_PATH - 1] = L'\0';
+	_snwprintf(wav_path, MAX_PATH - 1, L"%swmsstv_test_sess.wav", tmp_dir);
+	wav_path[MAX_PATH - 1] = L'\0';
+
+	big_img = (uint8_t *)wmsstv_large_alloc(1200U * 900U * 3U);
+	scaled  = (uint8_t *)malloc(320U * 256U * 3U);
+	BENCH_CHECK(big_img != NULL && scaled != NULL, "alloc big_img + scaled");
+	wmsstv_img_generate_test_card(big_img, 1200, 900);
+	BENCH_CHECK(wmsstv_img_save_png_w(png_path, big_img, 1200, 900) == 1, "save 1200x900 png");
+	wmsstv_large_free(big_img);
+
+	wmsstv_large_alloc_get_stats(&s0);
+	BENCH_CHECK(wmsstv_img_load_and_fit_w(png_path, scaled, 320, 256, 1) == 1, "load_and_fit 1200x900->320x256");
+	wmsstv_large_alloc_get_stats(&s1);
+	BENCH_CHECK(s1.active_count == 0, "source image buffer freed immediately");
+	BENCH_CHECK(s1.total_virtual_allocs > s0.total_virtual_allocs, "stb_image used VirtualAlloc >= 2MB");
+
+	/* 3. Callsign overlay visibly modifies frame */
+	{
+		uint8_t *before = (uint8_t *)malloc(320U * 256U * 3U);
+		BENCH_CHECK(before != NULL, "alloc before");
+		memcpy(before, scaled, 320U * 256U * 3U);
+		wmsstv_overlay_defaults(&ocfg);
+		strncpy(ocfg.callsign, "BG7TEST", WMSSTV_OVERLAY_MAX_TEXT - 1);
+		wmsstv_img_apply_overlay(scaled, 320, 256, &ocfg);
+		for (i = 0; i < 320U * 256U * 3U; ++i) {
+			if (scaled[i] != before[i]) diff_px++;
+		}
+		free(before);
+		BENCH_CHECK(diff_px > 5000U, "overlay visibly rendered onto image");
+	}
+	free(scaled);
+	DeleteFileW(png_path);
+
+	/* 4. Session offline TX WAV export + RX WAV decode roundtrip */
+	wmsstv_dsp_init();
+	sess = wmsstv_sstv_session_create(NULL, NULL, NULL);
+	BENCH_CHECK(sess != NULL, "session create");
+	wmsstv_sstv_session_set_options(sess, 0, 0);
+	BENCH_CHECK(wmsstv_sstv_session_export_tx_wav_w(sess, WMSSTV_MODE_ROBOT_36, wav_path) == 1, "session export wav");
+	BENCH_CHECK(wmsstv_sstv_session_decode_wav_w(sess, wav_path) == 1, "session decode wav");
+	wmsstv_sstv_session_get_snapshot(sess, &sn);
+	BENCH_CHECK(sn.active_mode == WMSSTV_MODE_ROBOT_36 && sn.rx_lines == 240, "session decoded Robot 36 240 lines");
+	wmsstv_sstv_session_destroy(sess);
+	wmsstv_dsp_shutdown();
+	DeleteFileW(wav_path);
+
+	printf("[PASS] power_lock + sstv_image (large_alloc total_virtual=%u, active=%u) + sstv_session\n",
+		(unsigned)s1.total_virtual_allocs, (unsigned)s1.active_count);
+	return 0;
+}
+
 int main(int argc, char **argv)
 {
 	const char *export_dir = NULL;
@@ -264,6 +339,9 @@ int main(int argc, char **argv)
 	if (bench_run_sstv_tests() != 0) {
 		return 6;
 	}
-	printf("\n=== ALL MILESTONE 1 + 2 SELF-TESTS PASSED ===\n");
+	if (test_m3_image_power_session() != 0) {
+		return 7;
+	}
+	printf("\n=== ALL MILESTONE 1 + 2 + 3 SELF-TESTS PASSED ===\n");
 	return 0;
 }

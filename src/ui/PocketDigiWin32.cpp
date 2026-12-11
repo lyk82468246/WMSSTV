@@ -1,6 +1,7 @@
 #include "windows.h"
 #include "main.h"
 #include "sliderpopup.h"
+#include "sstv_view.h"
 
 extern SliderPopup			s_SliderPopup;
 
@@ -10,6 +11,14 @@ int APIENTRY WinMain /*_tWinMain */(
 	HINSTANCE hInstance, HINSTANCE hPrevInstance, 
 	LPTSTR lpCmdLine, int nCmdShow)
 {
+	if (lpCmdLine != NULL && lpCmdLine[0] != '\0') {
+		wchar_t wcmd[1024];
+		int smoke_rc = 0;
+		wcmd[0] = L'\0';
+		MultiByteToWideChar(CP_ACP, 0, lpCmdLine, -1, wcmd, 1024);
+		if (sstv_view_try_cli_smoke(wcmd, &smoke_rc))
+			return smoke_rc;
+	}
 	int res = SimWinMain(hInstance, hPrevInstance, lpCmdLine, nCmdShow);
 	if (res != 0)
 		return res;

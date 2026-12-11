@@ -17,10 +17,8 @@
 #include "modems/sstv/sstv_modes.h"
 #include "modems/sstv/sstv_tx.h"
 #include "modems/sstv/sstv_rx.h"
+#include "modems/sstv/sstv_image.h"
 #include "wav_io.h"
-
-#define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "../../third_party/stb/stb_image_write.h"
 
 #define SSTV_CHECK(cond, msg) \
 	do { \
@@ -606,7 +604,11 @@ int bench_export_samples(const char *out_dir)
 		png_path[sizeof(png_path) - 1] = '\0';
 
 		SSTV_CHECK(wav_write_mono16(wav_path, sample_rate, pcm, pcm_cnt), "write export wav");
-		SSTV_CHECK(stbi_write_png(png_path, sp->width, sp->height, 3, dec_rgb, sp->width * 3) != 0, "write export png");
+		{
+			wchar_t wpng[MAX_PATH];
+			MultiByteToWideChar(CP_ACP, 0, png_path, -1, wpng, MAX_PATH);
+			SSTV_CHECK(wmsstv_img_save_png_w(wpng, dec_rgb, sp->width, sp->height) != 0, "write export png");
+		}
 		printf("  [EXPORT] %-10s -> %s (%u samples) & %s\n",
 			sp->name, wav_path, (unsigned int)pcm_cnt, png_path);
 
