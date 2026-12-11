@@ -23,11 +23,15 @@ typedef struct wmsstv_large_alloc_stats_t {
 	size_t   active_bytes;
 	size_t   virtual_alloc_count;
 	size_t   heap_alloc_count;
+	size_t   total_virtual_allocs;
 } wmsstv_large_alloc_stats_t;
 
 /* Allocate a buffer of `size` bytes (zero-initialized). Uses VirtualAlloc
  * reserve+commit when size >= WMSSTV_LARGE_ALLOC_THRESHOLD. Returns NULL on failure. */
 void *wmsstv_large_alloc(size_t size);
+
+/* Reallocate a buffer returned by wmsstv_large_alloc() (or allocate if ptr==NULL). */
+void *wmsstv_large_realloc(void *ptr, size_t new_size);
 
 /* Free a buffer previously returned by wmsstv_large_alloc(). Safe with NULL. */
 void  wmsstv_large_free(void *ptr);
