@@ -62,6 +62,13 @@ struct wmsstv_sstv_view_t {
 	HBITMAP                wf_old;
 	uint8_t               *wf_bits;
 
+	HDC                    back_dc;
+	HBITMAP                back_bmp;
+	HBITMAP                back_old;
+	int                    back_w;
+	int                    back_h;
+	int                    last_tx_pct;
+
 	RECT                   rc_wf;
 	RECT                   rc_canvas;
 	RECT                   rc_status;
@@ -263,59 +270,100 @@ static void draw_marker_line(HDC dc, const RECT *wf, int freq_hz, COLORREF col, 
 	ExtTextOutW(dc, x + 2, wf->top + 1, 0, NULL, label, (UINT)wcslen(label), NULL);
 }
 
-static void paint_view(wmsstv_sstv_view_t *v, HDC dc)
+static HDC ensure_back_buffer(wmsstv_sstv_view_t *v, HDC ref_dc, int w, int h)
+{
+	HBITMAP bmp;
+	HDC bdc;
+	if (w <= 0 || h <= 0) return NULL;
+	if (v->back_dc && v->back_w == w && v->back_h == h) return v->back_dc;
+	if (v->back_dc) {
+		SelectObject(v->back_dc, v->back_old);
+		DeleteObject(v->back_bmp);
+		DeleteDC(v->back_dc);
+		v->back_dc = NULL; v->back_bmp = NULL; v->back_old = NULL;
+		v->back_w = 0; v->back_h = 0;
+	}
+	bdc = CreateCompatibleDC(ref_dc);
+	if (!bdc) return NULL;
+	bmp = CreateCompatibleBitmap(ref_dc, w, h);
+	if (!bmp) { DeleteDC(bdc); return NULL; }
+	v->back_dc  = bdc;
+	v->back_bmp = bmp;
+	v->back_old = (HBITMAP)SelectObject(bdc, bmp);
+	v->back_w   = w;
+	v->back_h   = h;
+	return bdc;
+}
+
+static void paint_view(wmsstv_sstv_view_t *v, HDC screen_dc, const RECT *rc_paint)
 {
 	wmsstv_session_snapshot_t sn;
-	RECT rc_client, wf_plot, meter_rc;
-	HBRUSH bg_br = CreateSolidBrush(RGB(18, 22, 30));
+	RECT rc_client, pr, tmp, wf_plot, meter_rc;
+	HDC dc, bdc;
+	HBRUSH bg_br;
 	HFONT oldf = NULL;
 	int meter_w = scale_dpi(10, v->dpi);
+	int use_bb = 0;
 
 	GetClientRect(v->hwnd, &rc_client);
-	FillRect(dc, &rc_client, bg_br);
+	if (rc_client.right <= 0 || rc_client.bottom <= 0) return;
+	if (rc_paint && rc_paint->right > rc_paint->left && rc_paint->bottom > rc_paint->top) {
+		if (!IntersectRect(&pr, &rc_client, rc_paint)) return;
+	} else {
+		pr = rc_client;
+	}
+
+	bdc = ensure_back_buffer(v, screen_dc, rc_client.right, rc_client.bottom);
+	if (bdc) { dc = bdc; use_bb = 1; } else { dc = screen_dc; }
+
+	bg_br = CreateSolidBrush(RGB(18, 22, 30));
+	FillRect(dc, &pr, bg_br);
 	wmsstv_sstv_session_get_snapshot(v->sess, &sn);
 	if (v->hfont) oldf = (HFONT)SelectObject(dc, v->hfont);
 	SetBkMode(dc, TRANSPARENT);
 
-	/* 1. Waterfall + frequency ruler + right-side peak/clip meter */
-	wf_plot = v->rc_wf;
-	wf_plot.right -= (meter_w + 2);
-	if (wf_plot.right > wf_plot.left && v->wf_dc) {
-		int ruler_h = scale_dpi(13, v->dpi);
-		RECT r_top = wf_plot; r_top.bottom = wf_plot.top + ruler_h;
-		HBRUSH rbr = CreateSolidBrush(RGB(10, 14, 22));
-		FillRect(dc, &r_top, rbr);
-		DeleteObject(rbr);
-		StretchBlt(dc, wf_plot.left, wf_plot.top + ruler_h,
-			wf_plot.right - wf_plot.left, wf_plot.bottom - wf_plot.top - ruler_h,
-			v->wf_dc, 0, 0, WF_DIB_W, WF_DIB_H, SRCCOPY);
-		draw_marker_line(dc, &wf_plot, 1200, RGB(255, 220, 40), L"1.2");
-		draw_marker_line(dc, &wf_plot, 1500, RGB(80, 230, 255), L"1.5");
-		draw_marker_line(dc, &wf_plot, 1900, RGB(90, 255, 110), L"1.9");
-		draw_marker_line(dc, &wf_plot, 2300, RGB(255, 95, 95),  L"2.3");
-		if (sn.current_freq_hz >= WMSSTV_SPEC_FREQ_MIN && sn.current_freq_hz <= WMSSTV_SPEC_FREQ_MAX) {
-			int fx = wf_plot.left + ((sn.current_freq_hz - WMSSTV_SPEC_FREQ_MIN) * (wf_plot.right - wf_plot.left)) /
-				(WMSSTV_SPEC_FREQ_MAX - WMSSTV_SPEC_FREQ_MIN);
-			RECT dot = { fx - 2, wf_plot.top + ruler_h - 3, fx + 3, wf_plot.top + ruler_h + 2 };
-			HBRUSH dbr = CreateSolidBrush(RGB(255, 255, 255));
-			FillRect(dc, &dot, dbr);
-			DeleteObject(dbr);
+	/* 1. Waterfall + frequency ruler + right-side peak/clip meter (only if dirty) */
+	if (IntersectRect(&tmp, &pr, &v->rc_wf)) {
+		wf_plot = v->rc_wf;
+		wf_plot.right -= (meter_w + 2);
+		if (wf_plot.right > wf_plot.left && v->wf_dc) {
+			int ruler_h = scale_dpi(13, v->dpi);
+			RECT r_top = wf_plot; r_top.bottom = wf_plot.top + ruler_h;
+			HBRUSH rbr = CreateSolidBrush(RGB(10, 14, 22));
+			FillRect(dc, &r_top, rbr);
+			DeleteObject(rbr);
+			StretchBlt(dc, wf_plot.left, wf_plot.top + ruler_h,
+				wf_plot.right - wf_plot.left, wf_plot.bottom - wf_plot.top - ruler_h,
+				v->wf_dc, 0, 0, WF_DIB_W, WF_DIB_H, SRCCOPY);
+			draw_marker_line(dc, &wf_plot, 1200, RGB(255, 220, 40), L"1.2");
+			draw_marker_line(dc, &wf_plot, 1500, RGB(80, 230, 255), L"1.5");
+			draw_marker_line(dc, &wf_plot, 1900, RGB(90, 255, 110), L"1.9");
+			draw_marker_line(dc, &wf_plot, 2300, RGB(255, 95, 95),  L"2.3");
+			if (sn.current_freq_hz >= WMSSTV_SPEC_FREQ_MIN && sn.current_freq_hz <= WMSSTV_SPEC_FREQ_MAX) {
+				int fx = wf_plot.left + ((sn.current_freq_hz - WMSSTV_SPEC_FREQ_MIN) * (wf_plot.right - wf_plot.left)) /
+					(WMSSTV_SPEC_FREQ_MAX - WMSSTV_SPEC_FREQ_MIN);
+				RECT dot = { fx - 2, wf_plot.top + ruler_h - 3, fx + 3, wf_plot.top + ruler_h + 2 };
+				HBRUSH dbr = CreateSolidBrush(RGB(255, 255, 255));
+				FillRect(dc, &dot, dbr);
+				DeleteObject(dbr);
+			}
+		}
+		meter_rc.left = wf_plot.right + 1; meter_rc.right = v->rc_wf.right - 1;
+		meter_rc.top = v->rc_wf.top + 1; meter_rc.bottom = v->rc_wf.bottom - 1;
+		if (meter_rc.bottom > meter_rc.top) {
+			int mh = meter_rc.bottom - meter_rc.top;
+			int fill_h = (int)(((int32_t)sn.peak_level * mh) / 32767);
+			RECT mfill = meter_rc;
+			HBRUSH mbr = CreateSolidBrush(sn.clipped ? RGB(255, 40, 40) : RGB(40, 220, 90));
+			mfill.top = meter_rc.bottom - fill_h;
+			FillRect(dc, &mfill, mbr);
+			DeleteObject(mbr);
 		}
 	}
-	meter_rc.left = wf_plot.right + 1; meter_rc.right = v->rc_wf.right - 1;
-	meter_rc.top = v->rc_wf.top + 1; meter_rc.bottom = v->rc_wf.bottom - 1;
-	if (meter_rc.bottom > meter_rc.top) {
-		int mh = meter_rc.bottom - meter_rc.top;
-		int fill_h = (int)(((int32_t)sn.peak_level * mh) / 32767);
-		RECT mfill = meter_rc;
-		HBRUSH mbr = CreateSolidBrush(sn.clipped ? RGB(255, 40, 40) : RGB(40, 220, 90));
-		mfill.top = meter_rc.bottom - fill_h;
-		FillRect(dc, &mfill, mbr);
-		DeleteObject(mbr);
-	}
 
-	/* 2. Center SSTV 24-bit DIB Canvas (aspect-preserving) */
-	if (v->canvas_dc && v->frame_w > 0 && v->frame_h > 0 &&
+	/* 2. Center SSTV 24-bit DIB Canvas (aspect-preserving, only if dirty) */
+	if (IntersectRect(&tmp, &pr, &v->rc_canvas) &&
+		v->canvas_dc && v->frame_w > 0 && v->frame_h > 0 &&
 		v->rc_canvas.right > v->rc_canvas.left && v->rc_canvas.bottom > v->rc_canvas.top) {
 		int cw = v->rc_canvas.right - v->rc_canvas.left - 4;
 		int ch = v->rc_canvas.bottom - v->rc_canvas.top - 4;
@@ -337,8 +385,8 @@ static void paint_view(wmsstv_sstv_view_t *v, HDC dc)
 		}
 	}
 
-	/* 3. Compact Status Bar */
-	{
+	/* 3. Compact Status Bar (only if dirty) */
+	if (IntersectRect(&tmp, &pr, &v->rc_status)) {
 		wchar_t line[160];
 		const wmsstv_sstv_mode_spec_t *sp = wmsstv_sstv_get_mode_spec(sn.active_mode);
 		wchar_t mname[24];
@@ -373,6 +421,12 @@ static void paint_view(wmsstv_sstv_view_t *v, HDC dc)
 	}
 	if (oldf) SelectObject(dc, oldf);
 	DeleteObject(bg_br);
+
+	/* Atomic single-shot blit of dirty region only -> zero flicker */
+	if (use_bb) {
+		BitBlt(screen_dc, pr.left, pr.top, pr.right - pr.left, pr.bottom - pr.top,
+			dc, pr.left, pr.top, SRCCOPY);
+	}
 }
 
 static void build_filter_w(wchar_t *dst, size_t cap, const wchar_t *lbl1, const wchar_t *pat1, const wchar_t *lbl2)
@@ -578,7 +632,7 @@ static LRESULT CALLBACK SstvViewWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
 	case WM_PAINT: {
 		PAINTSTRUCT ps;
 		HDC dc = BeginPaint(hWnd, &ps);
-		if (v) paint_view(v, dc);
+		if (v) paint_view(v, dc, &ps.rcPaint);
 		EndPaint(hWnd, &ps);
 		return 0;
 	}
@@ -599,13 +653,27 @@ static LRESULT CALLBACK SstvViewWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
 		return 0;
 	case WM_APP_SSTV_STATUS:
 		if (v) {
+			wmsstv_session_snapshot_t sn;
+			int need_canvas = 0;
 			if (lParam == -100) {
 				/* TX finished cleanly -> auto return to RX */
 				v->show_tx_preview = 0;
+				v->last_tx_pct = -1;
 				wmsstv_sstv_session_start_rx(v->sess);
+				need_canvas = 1;
+			}
+			wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+			if (sn.state == WMSSTV_SESS_TX) {
+				if ((int)sn.tx_progress_pct != v->last_tx_pct) {
+					v->last_tx_pct = (int)sn.tx_progress_pct;
+					need_canvas = 1;
+				}
+			} else if (v->last_tx_pct >= 0) {
+				v->last_tx_pct = -1;
+				need_canvas = 1;
 			}
 			InvalidateRect(hWnd, &v->rc_status, FALSE);
-			InvalidateRect(hWnd, &v->rc_canvas, FALSE);
+			if (need_canvas) InvalidateRect(hWnd, &v->rc_canvas, FALSE);
 		}
 		return 0;
 	case WM_COMMAND:
@@ -658,6 +726,7 @@ extern "C" wmsstv_sstv_view_t *sstv_view_create(HWND hParent, HINSTANCE hInst, w
 	v->hinst = hInst;
 	v->selected_mode = WMSSTV_MODE_UNKNOWN;
 	v->show_tx_preview = 1;
+	v->last_tx_pct = -1;
 
 	dc = GetDC(hParent);
 	v->dpi = dc ? GetDeviceCaps(dc, LOGPIXELSX) : 96;
@@ -762,6 +831,7 @@ extern "C" void sstv_view_destroy(wmsstv_sstv_view_t *v)
 	if (v->hwnd) { DestroyWindow(v->hwnd); v->hwnd = NULL; }
 	if (v->canvas_dc) { SelectObject(v->canvas_dc, v->canvas_old); DeleteObject(v->canvas_bmp); DeleteDC(v->canvas_dc); }
 	if (v->wf_dc) { SelectObject(v->wf_dc, v->wf_old); DeleteObject(v->wf_bmp); DeleteDC(v->wf_dc); }
+	if (v->back_dc) { SelectObject(v->back_dc, v->back_old); DeleteObject(v->back_bmp); DeleteDC(v->back_dc); }
 	if (v->hfont) DeleteObject(v->hfont);
 	free(v);
 }
@@ -819,7 +889,7 @@ extern "C" int sstv_view_capture_size_png_w(wmsstv_sstv_view_t *v, int w, int h,
 
 	ref_dc = GetDC(v->hwnd);
 	if (create_topdown_dib(ref_dc, w, h, &mdc, &bmp, &oldb, &bits)) {
-		paint_view(v, mdc);
+		paint_view(v, mdc, NULL);
 		/* Overlay child button/combo chrome so offscreen capture matches live UI */
 		ctrls[0] = v->h_combo; ctrls[1] = v->h_rx; ctrls[2] = v->h_tx;
 		ctrls[3] = v->h_stop;  ctrls[4] = v->h_load; ctrls[5] = v->h_save;

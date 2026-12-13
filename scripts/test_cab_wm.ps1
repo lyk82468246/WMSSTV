@@ -108,11 +108,14 @@ try {
     if (-not [WmsstvCabRapi]::CeCreateDirectory($rDir, [IntPtr]::Zero)) { throw "CeCreateDirectory($rDir) failed" }
 
     # Pre-seed user data (wmsstv.ini + SavedSSTV\keep.txt) to verify CAB upgrade preserves user files!
+    # Back up any real user wmsstv.ini first; clean up sentinel afterwards so device keeps Language=auto!
     [void][WmsstvCabRapi]::CeCreateDirectory("\Program Files\WMSSTV", [IntPtr]::Zero)
     [void][WmsstvCabRapi]::CeCreateDirectory("\Program Files\WMSSTV\SavedSSTV", [IntPtr]::Zero)
+    $prevIniBytes = Pull-Dev "\Program Files\WMSSTV\wmsstv.ini"
+    $hadRealIni = ($null -ne $prevIniBytes -and $prevIniBytes.Length -gt 0 -and ([Text.Encoding]::ASCII.GetString($prevIniBytes) -notmatch "BG7KEEP"))
     $sentinelIni  = Join-Path $RepoRoot "tmp\cab_sentinel.ini"
     $sentinelKeep = Join-Path $RepoRoot "tmp\cab_sentinel_keep.txt"
-    [IO.File]::WriteAllText($sentinelIni, "[General]`r`nLanguage=zh-CN`r`n[SSTV]`r`nCallsign=BG7KEEP`r`n")
+    [IO.File]::WriteAllText($sentinelIni, "[General]`r`nLanguage=auto`r`n[SSTV]`r`nCallsign=BG7KEEP`r`n")
     [IO.File]::WriteAllText($sentinelKeep, "USER_SAVED_SSTV_OK")
     Push-Dev $sentinelIni  "\Program Files\WMSSTV\wmsstv.ini"
     Push-Dev $sentinelKeep "\Program Files\WMSSTV\SavedSSTV\keep.txt"
@@ -155,6 +158,14 @@ try {
     }
     Write-Host "[PASS] CAB upgrade preserved existing wmsstv.ini and SavedSSTV\ user data."
     [void][WmsstvCabRapi]::CeDeleteFile("\Program Files\WMSSTV\SavedSSTV\keep.txt")
+    if ($hadRealIni) {
+        $restIni = Join-Path $RepoRoot "tmp\cab_restore.ini"
+        [IO.File]::WriteAllBytes($restIni, $prevIniBytes)
+        Push-Dev $restIni "\Program Files\WMSSTV\wmsstv.ini"
+        Remove-Item -Force $restIni -ErrorAction SilentlyContinue
+    } else {
+        [void][WmsstvCabRapi]::CeDeleteFile("\Program Files\WMSSTV\wmsstv.ini")
+    }
 
     # Run installed EXE from \Program Files\WMSSTV\WMSSTV.exe
     Start-Sleep -Seconds 1

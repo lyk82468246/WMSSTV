@@ -234,8 +234,18 @@ static void DoLayout()
 		s_nSliderPopupX = rectWnd.right - s_nSliderPopupW;
 
 #ifdef _WIN32_WCE
-	if (!wmsstv_sh_is_aygshell_available() && s_hWndCommandBar != 0)
+	if (!wmsstv_sh_is_aygshell_available() && s_hWndCommandBar != 0) {
 		rectWnd.top = CommandBar_Height(s_hWndCommandBar);
+	} else if (wmsstv_sh_is_aygshell_available() && s_hWndCommandBar != 0) {
+		RECT rcWin, rcMB;
+		if (GetWindowRect(s_hWndMain, &rcWin) && GetWindowRect(s_hWndCommandBar, &rcMB)) {
+			if (rcMB.top > rcWin.top && rcWin.bottom > rcMB.top) {
+				int overlap = rcWin.bottom - rcMB.top;
+				if (rectWnd.bottom - overlap > rectWnd.top + 80)
+					rectWnd.bottom -= overlap;
+			}
+		}
+	}
 #else
 	{
 		RECT rectToolbar;
@@ -606,6 +616,20 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	/* Populate all menus (Tools, SSTV, Channels, Macros, CAT) immediately at startup,
 	 * even when SSTV workspace skips PocketDigi's legacy sndmodem_start_recording(). */
 	UpdateMainMenuBar(0);
+#ifdef _WIN32_WCE
+	/* On WM5/WM6 (aygshell), CreateWindow(CW_USEDEFAULT) initially extends behind the
+	 * bottom SHCreateMenuBar until the first WM_SETTINGCHANGE/menu tap. Shrink the
+	 * main window immediately above the bottom menu bar so buttons are never occluded. */
+	if (wmsstv_sh_is_aygshell_available() && s_hWndCommandBar != 0 && s_hWndMain != 0) {
+		RECT rcWin, rcMB;
+		if (GetWindowRect(s_hWndMain, &rcWin) && GetWindowRect(s_hWndCommandBar, &rcMB)) {
+			if (rcMB.top > rcWin.top && rcWin.bottom > rcMB.top) {
+				MoveWindow(s_hWndMain, rcWin.left, rcWin.top,
+					rcWin.right - rcWin.left, rcMB.top - rcWin.top, TRUE);
+			}
+		}
+	}
+#endif /* _WIN32_WCE */
     DoLayout();
 	if (! s_bSstvWorkspace) {
 		sndmodem_start_recording(&s_SndModem);
