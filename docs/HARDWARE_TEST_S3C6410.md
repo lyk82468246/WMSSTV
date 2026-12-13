@@ -70,14 +70,12 @@
 
 ---
 
-## 5. S3C6410 真机横屏 GUI 实窗截图验收（`scripts/run_wm_gui_gate.ps1`）
+## 5. S3C6410 真机实况与横屏 GUI 截图验收
 
-全部三组真机实窗截图一次通过自动像素分布与尺寸门禁（`ALL GUI SCREENSHOT GATES PASSED`）：
+### 5.1 真实空口麦克风接收实况（原生横屏 WM6.1 `800×480` @ `192 DPI`，Robot 36）
+真机直接通过内置麦克风声学接收解码完成的 `240/240` 行 Robot 36 实况全屏截图（完整含 WM6.1 顶部任务栏与底部 AygShell 菜单栏、右侧实时瀑布图与 1.2/1.5/1.9/2.3 kHz 标尺，自动斜率补偿实测 `1334 ppm` 拉直全图，底部按钮零遮挡）：
 
-### 5.1 原生横屏 WM6.1 AygShell（`800×376` @ `192 DPI`，Robot 36 解码完成）
-左侧 4:3 画布铺满、右侧顶部 1.2/1.5/1.9/2.3 kHz 频率标尺瀑布图 + 模式框 + 两排触控大按钮 + 双行状态文字完整无遮挡：
-
-![S3C6410 原生横屏 800x376](assets/s3c6410_hardware_test/s3c6410_landscape_800x376.png)
+![S3C6410 真机实况接收 Robot 36 800x480](assets/s3c6410_hardware_test/s3c6410_live_rx_800x480.png)
 
 ### 5.2 纯 CE5 降级模式（`--force-ce5-shell`，`800×402`）
 不加载 `aygshell.dll`，自动切换至顶部 `CommandBar`（`工具 / 通道 / 调制 / 宏 / CAT`）与横屏左右分栏视图：
