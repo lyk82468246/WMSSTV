@@ -86,6 +86,7 @@ In addition to source code, `WMSSTV` maintains reusable engineering guides for W
 - **Real-Time Audio, Fixed-Point SSTV & Multi-ISA Plugin ABI**: [docs/DSP_AND_PLUGINS.md](docs/DSP_AND_PLUGINS.md)
 - **Building & CAB Packaging**: [docs/BUILDING.md](docs/BUILDING.md)
 - **Testing & RAPI 1 Device Gates**: [docs/TESTING.md](docs/TESTING.md)
+- **First Real Hardware Report (TI AM3715 ARMv7 / WM6.5 + Screenshots)**: [docs/FIRST_HARDWARE_TEST_AM3715.md](docs/FIRST_HARDWARE_TEST_AM3715.md)
 - **Troubleshooting**: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 - **Localization / i18n Extension Guide**: [docs/I18N_GUIDE.md](docs/I18N_GUIDE.md)
 - **Engineering Contract & Audits**: [AGENTS.md](AGENTS.md) | [docs/pocketdigi_audit.md](docs/pocketdigi_audit.md) | [docs/toolchain_detected.md](docs/toolchain_detected.md) | [docs/RELEASE_NOTES_v1.0.md](docs/RELEASE_NOTES_v1.0.md)

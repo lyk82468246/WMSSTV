@@ -12,6 +12,7 @@
 | 深入无锁音频引擎、纯定点 SSTV 算法与多 ISA/VFP 插件 ABI | [DSP_AND_PLUGINS.md](DSP_AND_PLUGINS.md) |
 | 配置 VS2008 / WM6 SDK / CeGCC 工具链、编译与 CAB 打包 | [BUILDING.md](BUILDING.md) |
 | 运行宿主机回归测试、RAPI 1 真机/模拟器自动化门禁 | [TESTING.md](TESTING.md) |
+| **查看首次真实 ARMv7 硬件（TI AM3715 / WM6.5）图文实测报告** | [FIRST_HARDWARE_TEST_AM3715.md](FIRST_HARDWARE_TEST_AM3715.md) |
 | 排查编译、DLL 缓存、WM5 Standard 缺组件、RAPI 或音频故障 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 | 新增多语言 `.lang` 翻译包（零重编译扩展 i18n） | [I18N_GUIDE.md](I18N_GUIDE.md) |
 | 查看上游 PocketDigi 1.0.12 原始代码审计与迁移清单 | [pocketdigi_audit.md](pocketdigi_audit.md) |
