@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "v1.0.0",
+    [string]$Channel = "nightly",
     [ValidateSet("Release", "Debug")]
     [string]$Configuration = "Release"
 )
@@ -62,13 +62,13 @@ if ($LASTEXITCODE -ne 0) {
 }
 $rawCab = Join-Path $StageDir "wmsstv.CAB"
 if (-not (Test-Path $rawCab)) { $rawCab = Join-Path $StageDir "wmsstv.cab" }
-$finalCab = Join-Path $RelDir "WMSSTV_${Version}_ARMV4I.cab"
+$finalCab = Join-Path $RelDir "wmsstv-${Channel}-armv4i.cab"
 if (Test-Path $finalCab) { Remove-Item -Force $finalCab }
 Move-Item $rawCab $finalCab
 
-# Build portable ZIP packages
-$armZip = Join-Path $RelDir "WMSSTV_${Version}_WM_CE5_Portable.zip"
-$x86Zip = Join-Path $RelDir "WMSSTV_${Version}_Win32_Desktop.zip"
+# Build portable ZIP packages (fixed nightly names following Positron convention)
+$armZip = Join-Path $RelDir "wmsstv-${Channel}-wm-ce5-portable.zip"
+$x86Zip = Join-Path $RelDir "wmsstv-${Channel}-win32-desktop.zip"
 if (Test-Path $armZip) { Remove-Item -Force $armZip }
 if (Test-Path $x86Zip) { Remove-Item -Force $x86Zip }
 

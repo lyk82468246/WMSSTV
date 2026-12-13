@@ -7,6 +7,7 @@
 
 #include "sstv_view.h"
 #include "../common/i18n.h"
+#include "../common/version_info.h"
 #include "../dsp_hal/cpu_probe.h"
 #include "../platform/large_alloc.h"
 #include "../platform/wm_shell_compat.h"
@@ -437,6 +438,7 @@ extern "C" void wmsstv_show_about_dialog(HWND hParent, HINSTANCE hInst)
 
 	_snwprintf(msg, 639,
 		wmsstv_tr(STR_ABOUT_BODY_FMT),
+		WMSSTV_VER_DISPLAY_W,
 		arch_w, (unsigned)ci->os_reported_mask, (unsigned)ci->seh_verified_mask,
 		be_w, dll_w,
 		wmsstv_sh_is_aygshell_available() ? wmsstv_tr(STR_ABOUT_SHELL_AYG) : wmsstv_tr(STR_ABOUT_SHELL_CE5),

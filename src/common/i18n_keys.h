@@ -128,7 +128,7 @@ WMSSTV_STR(STR_DSP_PREF_X86_FP,      "dsp_pref_x86_fp",      L"x86 FP Reference 
 WMSSTV_STR(STR_DSP_REJECT_TITLE,     "dsp_reject_title",     L"WMSSTV DSP")
 WMSSTV_STR(STR_DSP_REJECT_FMT,       "dsp_reject_fmt",       L"Selected DSP plugin rejected (%s).\r\nSafely reverted to built-in Fixed Q15.")
 WMSSTV_STR(STR_ABOUT_TITLE,          "about_title",          L"About WMSSTV")
-WMSSTV_STR(STR_ABOUT_BODY_FMT,       "about_body_fmt",       L"WMSSTV v1.0.0 (GPLv2)\r\nAll-Mode Digital Radio & 10-Mode SSTV Transceiver\r\n\r\nCredits: PocketDigi (OK1IAK / OH2BNS), PicoSSTV, nothings/stb\r\n\r\nCPU / ISA: %s  (OS=0x%08X, SEH=0x%08X)\r\nDSP Backend: %s  [%s]\r\nShell: %s\r\nLanguage: %s\r\nPhys RAM: %lu / %lu KB free\r\nSlot-0 Virt: %lu / %lu KB free")
+WMSSTV_STR(STR_ABOUT_BODY_FMT,       "about_body_fmt",       L"WMSSTV %s (GPLv2)\r\nAll-Mode Digital Radio & 10-Mode SSTV Transceiver\r\n\r\nCredits: PocketDigi (OK1IAK / OH2BNS), PicoSSTV, nothings/stb\r\n\r\nCPU / ISA: %s  (OS=0x%08X, SEH=0x%08X)\r\nDSP Backend: %s  [%s]\r\nShell: %s\r\nLanguage: %s\r\nPhys RAM: %lu / %lu KB free\r\nSlot-0 Virt: %lu / %lu KB free")
 WMSSTV_STR(STR_ABOUT_SHELL_AYG,      "about_shell_ayg",      L"WM AygShell (dynamic)")
 WMSSTV_STR(STR_ABOUT_SHELL_CE5,      "about_shell_ce5",      L"CE5 / Standard CommandBar")
 WMSSTV_STR(STR_MENU_IMG_FIT,         "menu_img_fit",         L"Image Fit")

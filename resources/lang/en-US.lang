@@ -126,7 +126,7 @@ dsp_pref_x86_fp=x86 FP Reference Plugin
 dsp_reject_title=WMSSTV DSP
 dsp_reject_fmt=Selected DSP plugin rejected (%s).\nSafely reverted to built-in Fixed Q15.
 about_title=About WMSSTV
-about_body_fmt=WMSSTV v1.0.0 (GPLv2)\nAll-Mode Digital Radio & 10-Mode SSTV Transceiver\n\nCredits: PocketDigi (OK1IAK / OH2BNS), PicoSSTV, nothings/stb\n\nCPU / ISA: %s  (OS=0x%08X, SEH=0x%08X)\nDSP Backend: %s  [%s]\nShell: %s\nLanguage: %s\nPhys RAM: %lu / %lu KB free\nSlot-0 Virt: %lu / %lu KB free
+about_body_fmt=WMSSTV %s (GPLv2)\nAll-Mode Digital Radio & 10-Mode SSTV Transceiver\n\nCredits: PocketDigi (OK1IAK / OH2BNS), PicoSSTV, nothings/stb\n\nCPU / ISA: %s  (OS=0x%08X, SEH=0x%08X)\nDSP Backend: %s  [%s]\nShell: %s\nLanguage: %s\nPhys RAM: %lu / %lu KB free\nSlot-0 Virt: %lu / %lu KB free
 about_shell_ayg=WM AygShell (dynamic)
 about_shell_ce5=CE5 / Standard CommandBar
 menu_img_fit=Image Fit

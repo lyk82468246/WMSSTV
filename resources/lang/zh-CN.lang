@@ -126,7 +126,7 @@ dsp_pref_x86_fp=x86 浮点参考插件
 dsp_reject_title=WMSSTV DSP 加速
 dsp_reject_fmt=所选 DSP 插件未通过安全检测 (%s)。\n已安全回退至内置定点 Q15 后端。
 about_title=关于 WMSSTV
-about_body_fmt=WMSSTV v1.0.0 (GPLv2)\n复古全模式数字电台与 10 模式 SSTV 慢扫描电视收发器\n\n致谢: PocketDigi (OK1IAK / OH2BNS), PicoSSTV, nothings/stb\n\nCPU / 指令集: %s  (OS=0x%08X, SEH=0x%08X)\nDSP 后端: %s  [%s]\n外壳模式: %s\n界面语言: %s\n物理内存: %lu / %lu KB 可用\nSlot-0 虚存: %lu / %lu KB 可用
+about_body_fmt=WMSSTV %s (GPLv2)\n复古全模式数字电台与 10 模式 SSTV 慢扫描电视收发器\n\n致谢: PocketDigi (OK1IAK / OH2BNS), PicoSSTV, nothings/stb\n\nCPU / 指令集: %s  (OS=0x%08X, SEH=0x%08X)\nDSP 后端: %s  [%s]\n外壳模式: %s\n界面语言: %s\n物理内存: %lu / %lu KB 可用\nSlot-0 虚存: %lu / %lu KB 可用
 about_shell_ayg=WM AygShell (动态加载)
 about_shell_ce5=CE5 / 标准 CommandBar
 menu_img_fit=图像缩放

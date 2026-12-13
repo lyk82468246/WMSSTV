@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "v1.0.0",
+    [string]$Channel = "nightly",
     [int]$TimeoutSeconds = 120
 )
 
@@ -8,12 +8,12 @@ $ErrorActionPreference = "Stop"
 if ([IntPtr]::Size -ne 4) {
     $ps32 = Join-Path $env:WINDIR "SysWOW64\WindowsPowerShell\v1.0\powershell.exe"
     & $ps32 -NoProfile -ExecutionPolicy Bypass -File $MyInvocation.MyCommand.Path `
-        -Version $Version -TimeoutSeconds $TimeoutSeconds
+        -Channel $Channel -TimeoutSeconds $TimeoutSeconds
     exit $LASTEXITCODE
 }
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$CabPath  = Join-Path $RepoRoot "build\release\WMSSTV_${Version}_ARMV4I.cab"
+$CabPath  = Join-Path $RepoRoot "build\release\wmsstv-${Channel}-armv4i.cab"
 if (-not (Test-Path $CabPath)) { throw "CAB not found: $CabPath. Run scripts\build_release.ps1 first." }
 
 $rapiCode = @"
@@ -84,7 +84,7 @@ Write-Host "=== WMSSTV WM6 CAB Installation & Smoke Test ==="
 
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $rDir  = "\Temp\WMSSTV-cab-$stamp"
-$rCab  = "$rDir\WMSSTV_${Version}_ARMV4I.cab"
+$rCab  = "$rDir\wmsstv-${Channel}-armv4i.cab"
 $rWav  = "$rDir\cab_tx.wav"
 $rLog  = "$rDir\cab_tx.log"
 $sbProg = New-Object System.Text.StringBuilder 260
