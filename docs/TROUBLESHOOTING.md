@@ -25,6 +25,10 @@
 - **原因**：触发了微软 **KB947894**（漏传 `/QRfpe-`）或 CeGCC 漏传 `-mfpu=vfpv3-d16`。
 - **解法**：核对 `dsp_vfpv2.vcproj` 命令行含 `/QRarch5t /QRfpe- /Ot`，CeGCC 含 `-march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations`，并用 `dumpbin /disasm` 复验。
 
+### 1.5 CeGCC DLL 在 WM6.1/6.5 真机报 `LOADLIB_ERR_193`（`ERROR_BAD_EXE_FORMAT`）
+- **原因**：WM6.1/6.5 (`CE 5.2 Build 19209+`) 的 Slot-60/61 DLL 加载器会拒载默认 CeGCC `ld` 产出的可写 `.text` 段（`E0300020`）、非零 `DataDirectory[IAT]`、零 `SizeOfRawData` 的 `.bss` 节以及缺失的 `COREDLL.dll` `sqrtf` 导入。
+- **解法**：使用 [scripts/build_plugins_cegcc.sh](../scripts/build_plugins_cegcc.sh) 构建，其内置 `-fno-math-errno`、自定义链接脚本 [plugins/dsp_armv7/wince_dll.ld](../plugins/dsp_armv7/wince_dll.ld) 与 [scripts/fix_cegcc_pe.py](../scripts/fix_cegcc_pe.py)，无需修改设备 `LoadModuleLow` 注册表即可直接加载。
+
 ---
 
 ## 2. 真机与模拟器运行时问题

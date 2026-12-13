@@ -75,11 +75,25 @@ Windows Mobile 5/6 与 WinCE 5.0 硬件跨度极大：从无 FPU 的 ARM920T / A
 ### 3.3 三条极易踩坑的 ARM 编译器红线
 1. **微软 KB947894（VS2008 VFP 开关陷阱）**：在 VS2008 `ARMV4I` 下，即使设置了架构选项，若不在命令行手动传入 **`/QRfpe-`**，编译器仍会生成慢速软件浮点调用 `__adds`/`__muls`。必须用 `dumpbin /disasm` 眼见为实确认生成了 `fmuls`/`fadds`。
 2. **WM6 / WinCE 5.2 VFP 寄存器 `d0-d15` 红线**：WinCE 5.2 内核的惰性 FPU 上下文切换仅保证保存 **VFPv2 的 `d0–d15`（`s0–s31`）**；在 ARMv7 芯片上若编译出使用 `d16–d31`（NEON / VFPv3-D32）的代码，线程切换后会发生隐蔽数据踩踏！CeGCC 必须指定 `-mfpu=vfpv3-d16 -mfloat-abi=softfp`。
-3. **CeGCC WinCE 加载器重定位陷阱（`-mword-relocations`）**：ARMv7 默认可能发射 `MOVW`/`MOVT` 立即数重定位，但 WinCE 5.x PE 加载器不识别该重定位类型导致 `LoadLibrary` 失败；必须附加 `-mword-relocations` 强制走传统 32 位字重定位。
+3. **CeGCC WinCE 6.1/6.5 加载器重定位与 `ERROR_BAD_EXE_FORMAT (193)` 陷阱**：
+   - ARMv7 默认可能发射 `MOVW`/`MOVT` 立即数重定位，但 WinCE 5.x 不支持，必须附加 `-mword-relocations`；
+   - CeGCC `-O3` 可能把 `sqrt()` 优化成 `COREDLL.dll` 缺失的 `sqrtf`，必须加 `-fno-math-errno` 或内联 `vsqrt.f32`；
+   - **WM 6.1/6.5 (`CE 5.2 Build 19209+`) Slot-60/61 DLL 加载器**会以 `ERROR_BAD_EXE_FORMAT (193)` 拒载默认 CeGCC DLL（可写 `.text` `E0300020`、非零 `DataDirectory[IAT]`、零 `SizeOfRawData` 的 `.bss` 节、COFF 保留对齐位与 `Machine=0x01C0`）。`WMSSTV` 通过 [plugins/dsp_armv7/wince_dll.ld](../plugins/dsp_armv7/wince_dll.ld)（合并 `.bss`→`.data`、零导入）与 [scripts/fix_cegcc_pe.py](../scripts/fix_cegcc_pe.py) 彻底修复，**无需 `LoadModuleLow` 注册表魔改**即可在真实 WM6.5 ARMv7 设备加载运行。
 
-### 3.4 Win32 SEH 实测探针与 Slot-0 节俭加载（`cpu_probe.cpp` + `plugin_loader.cpp`）
+### 3.4 真实 ARMv7 WM6.5 硬件四后端实测数据（`CE 5.2 Build 29153`, 388 MB RAM）
+
+| 后端 | 10s `sstv_fm_demod` | `fft256` | Martin M1 RX / PSNR |
+| --- | ---: | ---: | ---: |
+| Built-in Fixed Q15 | `196 ms` (`51.2× RTF`) | `28 ms` | `5862 ms` / `46.39 dB` |
+| **`wmsstv_dsp_armv5te.dll`** (`armasm` `SMLABB`) | **`44 ms` (`228.0× RTF`, 4.45×)** | **`20 ms` (`1.40×`)** | **`5020 ms` (`22.95×` 实时) / `46.39 dB`** |
+| `wmsstv_dsp_armv7.dll` (CeGCC VFPv3-D16) | `398 ms` (`25.2× RTF`) | `81 ms` | `7790 ms` (`14.79×` 实时) / `46.40 dB` |
+| `wmsstv_dsp_vfpv2.dll` (VS2008 `/QRfpe-`) | `464 ms` (`21.6× RTF`) | `330 ms` | — |
+
+> **关键微架构结论**：第一代 ARMv7 手机 SoC（如 QSD8250 / Cortex-A8）的标量 VFP 为非流水线单元，实测远慢于单周期整数 `SMLABB/SMULBB`；因此 `Auto` 模式将 `wmsstv_dsp_armv5te.dll` 排在最高优先级，同时保留 `vfpv2` 与 `armv7` 供用户在跑分对话框自由切换 A/B 对比。
+
+### 3.5 Win32 SEH 实测探针与 Slot-0 节俭加载（`cpu_probe.cpp` + `plugin_loader.cpp`）
 - **绝不盲信 `IsProcessorFeaturePresent()`**：部分 OEM ROM 会误报或漏报 VFP/ARMv5TE 能力。
 - 加载候选 DLL 并校验 ABI 后，主程序在 `__try { ok = info.self_test(); } __except(EXCEPTION_ILLEGAL_INSTRUCTION) { ok = 0; }` 内真实执行目标指令并校验数值输出：
   - 一旦目标 CPU 不支持（如在 ARM920T 模拟器或旧机上探测 `vfpv2` / `armv7` / `armv5te`），内核抛出 `0xC000001D` 被 SEH 零崩溃捕获，记录原因 `SEH_ILLEGAL_INSTRUCTION` 并**立即调用 `FreeLibrary`** 释放 Slot-0 空间；
-  - 自动模式（`Auto`）按优先级 `ARMv7 -> VFPv2 -> ARMv5TE -> Built-in Q15` 探测，保证进程内**最多仅驻留 1 枚有效 DLL**；
+  - 自动模式（`Auto`）按优先级 `ARMv5TE -> ARMv7 -> VFPv2 -> Built-in Q15` 探测，保证进程内**最多仅驻留 1 枚有效 DLL**；
   - 用户也可在 `工具 → DSP 加速与跑分...` 中手动锁定任意后端并一键跑 2 秒合成音频 A/B 微基准对比加速比。

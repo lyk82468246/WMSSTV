@@ -363,6 +363,11 @@ extern "C" int wmsstv_capture_hwnd_to_png_w(HWND hWnd, const wchar_t *out_png_pa
 	int ok = 0;
 
 	if (!hWnd || !out_png_path) return 0;
+	SetForegroundWindow(hWnd);
+	BringWindowToTop(hWnd);
+	InvalidateRect(hWnd, NULL, TRUE);
+	UpdateWindow(hWnd);
+	Sleep(150);
 	if (!GetClientRect(hWnd, &rc)) return 0;
 	w = rc.right - rc.left;
 	h = rc.bottom - rc.top;

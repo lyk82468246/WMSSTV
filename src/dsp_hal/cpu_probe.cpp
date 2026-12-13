@@ -9,6 +9,7 @@
 #include "cpu_probe.h"
 
 #include <windows.h>
+#include <stdio.h>
 #include <string.h>
 #include <math.h>
 
@@ -831,7 +832,15 @@ extern "C" int wmsstv_dsp_try_load_plugin(const wchar_t *dll_path)
 
 	hMod = LoadLibraryW(dll_path);
 	if (hMod == NULL) {
-		set_last_reason("DLL_NOT_FOUND");
+		DWORD err = GetLastError();
+		char buf[48];
+		if (GetFileAttributesW(dll_path) == 0xFFFFFFFFUL) {
+			set_last_reason("DLL_NOT_FOUND");
+		} else {
+			_snprintf(buf, sizeof(buf) - 1, "LOADLIB_ERR_%lu", (unsigned long)err);
+			buf[sizeof(buf) - 1] = '\0';
+			set_last_reason(buf);
+		}
 		return 0;
 	}
 

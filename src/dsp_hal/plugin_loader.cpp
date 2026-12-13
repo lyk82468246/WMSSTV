@@ -86,11 +86,14 @@ extern "C" int wmsstv_dsp_loader_apply(wmsstv_dsp_pref_t pref, int save_ini)
 		return ok;
 	}
 
-	/* WMSSTV_DSP_PREF_AUTO: try highest-priority safe plugin, else built-in */
+	/* WMSSTV_DSP_PREF_AUTO: try highest-priority safe plugin, else built-in.
+	 * On real ARMv7 (QSD8250/Cortex-A8) WM6.5 devices, single-cycle integer
+	 * ARMv5TE SMLABB/SMULBB outperforms non-pipelined VFPv2 by ~10x, so
+	 * ARMv5TE takes precedence over VFPv2 in Auto mode. */
 #if WMSSTV_ARCH_ARM
+	if (try_named_plugin(L"wmsstv_dsp_armv5te.dll")) return 1;
 	if (try_named_plugin(L"wmsstv_dsp_armv7.dll"))   return 1;
 	if (try_named_plugin(L"wmsstv_dsp_vfpv2.dll"))   return 1;
-	if (try_named_plugin(L"wmsstv_dsp_armv5te.dll")) return 1;
 #elif WMSSTV_ARCH_X86
 	if (try_named_plugin(L"wmsstv_dsp_x86_fp.dll"))  return 1;
 #endif

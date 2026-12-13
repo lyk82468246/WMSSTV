@@ -58,7 +58,7 @@
 ```powershell
 wsl -e sh scripts/build_plugins_cegcc.sh
 ```
-输出位于 `build\out\bin\ARMV4I\Release\wmsstv_dsp_armv7.dll`（通过 `-march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations` 编译，并受同样 `5.00` + 仅 `COREDLL.dll` + 零 `d16-d31` 校验）。
+输出位于 `build\out\ARMV4I\Release\wmsstv_dsp_armv7.dll`（通过 `-march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations -fno-math-errno -nostdlib` + 自定义链接脚本 [plugins/dsp_armv7/wince_dll.ld](../plugins/dsp_armv7/wince_dll.ld) + [scripts/fix_cegcc_pe.py](../scripts/fix_cegcc_pe.py) 编译并规范化 PE 头，实现零 `.bss`、零外部导入，无需 `LoadModuleLow` 注册表补丁即可直接运行在 WM6.1/6.5 真机）。
 
 ---
 

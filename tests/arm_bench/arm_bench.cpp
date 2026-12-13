@@ -387,8 +387,18 @@ static int run_m4_plugin_ab_tests(double base_m1_psnr, DWORD base_m1_rx, double 
 		int loaded_v7 = wmsstv_dsp_loader_apply(WMSSTV_DSP_PREF_ARMV7, 0);
 		log_printf("  [Scenario A2: wmsstv_dsp_armv7.dll] loaded=%d, reason=%s, active=%s\n",
 			loaded_v7, wmsstv_dsp_get_last_reason(), wmsstv_dsp_get_vtable()->backend_name);
-		if (loaded_v7) wmsstv_dsp_unload_plugin();
-		else log_printf("  [PASS] ARMv7 CeGCC plugin safely rejected without crash (reason=%s)\n", wmsstv_dsp_get_last_reason());
+		if (loaded_v7) {
+			wmsstv_dsp_bench_result_t b_v7;
+			double v7_m1_psnr = 0.0;
+			DWORD  v7_m1_rx = 0;
+			wmsstv_dsp_run_microbench(wmsstv_dsp_get_vtable(), 108U, &b_v7);
+			log_printf("  [ARMv7 CeGCC active] dds=%lu ms | demod=%lu ms (%.2fx RTF) | fft256=%lu ms\n",
+				(unsigned long)b_v7.dds_ms, (unsigned long)b_v7.demod_ms, b_v7.demod_rtf, (unsigned long)b_v7.fft_ms);
+			errs += bench_mode_ex(WMSSTV_MODE_MARTIN_M1, &v7_m1_psnr, &v7_m1_rx);
+			wmsstv_dsp_unload_plugin();
+		} else {
+			log_printf("  [PASS] ARMv7 CeGCC plugin safely rejected without crash (reason=%s)\n", wmsstv_dsp_get_last_reason());
+		}
 	}
 
 	/* Scenario B: Load wmsstv_dsp_armv5te.dll and run A/B vs built-in Q15 */

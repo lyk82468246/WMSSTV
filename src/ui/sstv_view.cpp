@@ -158,27 +158,35 @@ static void layout_controls(wmsstv_sstv_view_t *v)
 		int rx = cw + pad;
 		int rw = w - rx - pad;
 		int r_wf_h = h / 3;
-		int y = pad, bw3, bw2;
+		int l_ctrl_h = ctrl_h;
+		int st_min = scale_dpi(18, v->dpi);
+		int y = pad, bw3, bw2, max_ctrl;
+		if (st_min > h / 8) st_min = h / 8;
+		if (st_min < 16) st_min = 16;
 		if (r_wf_h < scale_dpi(42, v->dpi)) r_wf_h = scale_dpi(42, v->dpi);
 		if (r_wf_h > scale_dpi(84, v->dpi)) r_wf_h = scale_dpi(84, v->dpi);
+		if (r_wf_h > (h * 30) / 100) r_wf_h = (h * 30) / 100;
+		max_ctrl = (h - r_wf_h - st_min - pad * 6) / 3;
+		if (max_ctrl < 20) max_ctrl = 20;
+		if (l_ctrl_h > max_ctrl) l_ctrl_h = max_ctrl;
 
 		v->rc_canvas.left = 0; v->rc_canvas.top = 0; v->rc_canvas.right = cw; v->rc_canvas.bottom = h;
 		v->rc_wf.left = rx; v->rc_wf.top = y; v->rc_wf.right = w - pad; v->rc_wf.bottom = y + r_wf_h;
 		y += r_wf_h + pad;
 
 		MoveWindow(v->h_combo, rx, y, rw, scale_dpi(140, v->dpi), TRUE);
-		y += ctrl_h + pad;
+		y += l_ctrl_h + pad;
 
 		bw3 = (rw - pad * 2) / 3;
-		MoveWindow(v->h_rx,   rx,                 y, bw3, ctrl_h, TRUE);
-		MoveWindow(v->h_tx,   rx + bw3 + pad,     y, bw3, ctrl_h, TRUE);
-		MoveWindow(v->h_stop, rx + (bw3 + pad)*2, y, rw - (bw3 + pad)*2, ctrl_h, TRUE);
-		y += ctrl_h + pad;
+		MoveWindow(v->h_rx,   rx,                 y, bw3, l_ctrl_h, TRUE);
+		MoveWindow(v->h_tx,   rx + bw3 + pad,     y, bw3, l_ctrl_h, TRUE);
+		MoveWindow(v->h_stop, rx + (bw3 + pad)*2, y, rw - (bw3 + pad)*2, l_ctrl_h, TRUE);
+		y += l_ctrl_h + pad;
 
 		bw2 = (rw - pad) / 2;
-		MoveWindow(v->h_load, rx,           y, bw2, ctrl_h, TRUE);
-		MoveWindow(v->h_save, rx + bw2 + pad, y, rw - bw2 - pad, ctrl_h, TRUE);
-		y += ctrl_h + pad;
+		MoveWindow(v->h_load, rx,           y, bw2, l_ctrl_h, TRUE);
+		MoveWindow(v->h_save, rx + bw2 + pad, y, rw - bw2 - pad, l_ctrl_h, TRUE);
+		y += l_ctrl_h + pad;
 
 		v->rc_status.left = rx; v->rc_status.top = y;
 		v->rc_status.right = w - pad; v->rc_status.bottom = h - pad;

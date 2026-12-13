@@ -26,12 +26,15 @@ fi
 echo "Building wmsstv_dsp_armv7.dll using $CC ..."
 "$CC" \
     -march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations \
+    -fno-math-errno -fno-zero-initialized-in-bss -fno-common -fno-builtin \
     -O3 -Wall -Wextra -DNDEBUG -D_WIN32_WCE=0x500 -DUNDER_CE \
     -I"$REPO_ROOT/src" \
-    -shared -static-libgcc \
+    -shared -nostdlib -Wl,--entry=DllMain \
+    -Wl,-T,"$REPO_ROOT/plugins/dsp_armv7/wince_dll.ld" \
     "$REPO_ROOT/plugins/dsp_armv7/dsp_armv7.c" \
     "$REPO_ROOT/plugins/dsp_armv7/dsp_armv7.def" \
     -o "$OUT_DIR/wmsstv_dsp_armv7.dll" \
-    -lm -Wl,--subsystem,wince:5.00 -Wl,--strip-all
+    -lgcc -Wl,--subsystem,wince:5.00 -Wl,--strip-all
 
+python3 "$REPO_ROOT/scripts/fix_cegcc_pe.py" "$OUT_DIR/wmsstv_dsp_armv7.dll"
 echo "Built: $OUT_DIR/wmsstv_dsp_armv7.dll"

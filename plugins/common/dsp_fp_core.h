@@ -194,6 +194,31 @@ static void fp_sstv_fm_demod(
 	state->prev_q    = (int32_t)prev_q;
 }
 
+static WMSSTV_INLINE float fp_sqrtf_local(float x)
+{
+	if (x <= 0.0f) return 0.0f;
+#if defined(__GNUC__) && defined(__VFP_FP__)
+	{
+		float r;
+		__asm__ ("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+		return r;
+	}
+#else
+	/* Fast single-precision sqrt via IEEE-754 initial guess + 2 Newton steps
+	 * (zero COREDLL double sqrt() cross-DLL call overhead). */
+	{
+		union { float f; uint32_t u; } v;
+		float g;
+		v.f = x;
+		v.u = (v.u >> 1) + 0x1FC00000U;
+		g = v.f;
+		g = 0.5f * (g + x / g);
+		g = 0.5f * (g + x / g);
+		return g;
+	}
+#endif
+}
+
 static void fp_fft256_mag(const int16_t *pcm_256, uint32_t *mag_128)
 {
 	float re[256], im[256];
@@ -228,7 +253,7 @@ static void fp_fft256_mag(const int16_t *pcm_256, uint32_t *mag_128)
 		}
 	}
 	for (i = 0; i < 128; ++i) {
-		float m = (float)sqrt(re[i] * re[i] + im[i] * im[i]);
+		float m = fp_sqrtf_local(re[i] * re[i] + im[i] * im[i]);
 		mag_128[i] = (m > 0.0f) ? (uint32_t)m : 0U;
 	}
 }
