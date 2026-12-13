@@ -133,6 +133,10 @@ try {
     if ($pi.hThread -ne [IntPtr]::Zero)  { [void][WmsstvCabRapi]::CeCloseHandle($pi.hThread) }
     if ($pi.hProcess -ne [IntPtr]::Zero) { [void][WmsstvCabRapi]::CeCloseHandle($pi.hProcess) }
 
+    # When upgrading over an existing install, all 7 paths may already exist before
+    # wceload.exe finishes uninstalling old files and extracting new ones. Give
+    # wceload.exe a short settle window, then retry CeCreateProcess if momentarily absent.
+    Start-Sleep -Seconds 6
     $dl = (Get-Date).AddSeconds($TimeoutSeconds)
     $allFound = $false
     while ((Get-Date) -lt $dl) {
