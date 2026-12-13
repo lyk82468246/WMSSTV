@@ -25,6 +25,7 @@
 #define IDC_SSTV_BTN_STOP 4104
 #define IDC_SSTV_BTN_LOAD 4105
 #define IDC_SSTV_BTN_SAVE 4106
+#define IDT_SSTV_TOAST    4199
 
 #define WF_DIB_W          WMSSTV_SPEC_BINS
 #define WF_DIB_H          48
@@ -473,7 +474,11 @@ static void set_toast(wmsstv_sstv_view_t *v, const wchar_t *msg)
 {
 	wcsncpy(v->toast_msg, msg ? msg : L"", 95);
 	v->toast_msg[95] = L'\0';
-	InvalidateRect(v->hwnd, &v->rc_status, FALSE);
+	if (v->hwnd) {
+		if (v->toast_msg[0] != L'\0') SetTimer(v->hwnd, IDT_SSTV_TOAST, 1800, NULL);
+		else KillTimer(v->hwnd, IDT_SSTV_TOAST);
+		InvalidateRect(v->hwnd, &v->rc_status, FALSE);
+	}
 }
 
 static void save_view_to_ini(wmsstv_sstv_view_t *v)
@@ -606,8 +611,14 @@ extern "C" int sstv_view_handle_command(wmsstv_sstv_view_t *v, int cmd_id)
 		save_view_to_ini(v);
 		v->show_tx_preview = 1;
 		refresh_canvas_from_session(v);
-		set_toast(v, wmsstv_tr((fm == WMSSTV_IMG_FIT_LETTERBOX) ? STR_IMG_FIT_LETTERBOX
-			: (fm == WMSSTV_IMG_FIT_STRETCH) ? STR_IMG_FIT_STRETCH : STR_IMG_FIT_CROP));
+		{
+			wchar_t tbuf[96];
+			_snwprintf(tbuf, 95, L"%s: %s", wmsstv_tr(STR_MENU_IMG_FIT),
+				wmsstv_tr((fm == WMSSTV_IMG_FIT_LETTERBOX) ? STR_IMG_FIT_LETTERBOX
+					: (fm == WMSSTV_IMG_FIT_STRETCH) ? STR_IMG_FIT_STRETCH : STR_IMG_FIT_CROP));
+			tbuf[95] = L'\0';
+			set_toast(v, tbuf);
+		}
 		InvalidateRect(v->hwnd, &v->rc_canvas, FALSE);
 		return 1;
 	}
@@ -646,6 +657,33 @@ static LRESULT CALLBACK SstvViewWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
 	case WM_SIZE:
 		if (v) layout_controls(v);
 		return 0;
+	case WM_TIMER:
+		if (v && wParam == IDT_SSTV_TOAST) {
+			KillTimer(hWnd, IDT_SSTV_TOAST);
+			v->toast_msg[0] = L'\0';
+			InvalidateRect(hWnd, &v->rc_status, FALSE);
+			return 0;
+		}
+		break;
+	case WM_LBUTTONUP:
+		if (v && v->sess && v->show_tx_preview) {
+			POINT pt;
+			pt.x = (int)(short)LOWORD(lParam);
+			pt.y = (int)(short)HIWORD(lParam);
+			if (PtInRect(&v->rc_canvas, pt)) {
+				wmsstv_session_snapshot_t sn;
+				wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+				if (sn.state == WMSSTV_SESS_IDLE) {
+					int next_cmd = (sn.image_fit_mode == WMSSTV_IMG_FIT_CROP) ? ID_SSTV_FIT_LETTERBOX
+					             : (sn.image_fit_mode == WMSSTV_IMG_FIT_LETTERBOX) ? ID_SSTV_FIT_STRETCH
+					                                                               : ID_SSTV_FIT_CROP;
+					if (v->hparent) SendMessage(v->hparent, WM_COMMAND, (WPARAM)next_cmd, 0);
+					else sstv_view_handle_command(v, next_cmd);
+					return 0;
+				}
+			}
+		}
+		break;
 	case WM_PAINT: {
 		PAINTSTRUCT ps;
 		HDC dc = BeginPaint(hWnd, &ps);
