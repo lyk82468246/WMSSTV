@@ -50,6 +50,7 @@ typedef struct wmsstv_session_snapshot_t {
 	int                    auto_slant;
 	int                    auto_save_png;
 	int                    keep_backlight;
+	int                    image_fit_mode;  /* WMSSTV_IMG_FIT_* */
 	int16_t                peak_level;
 	int                    clipped;
 	uint32_t               rx_overruns;
@@ -73,6 +74,7 @@ void wmsstv_sstv_session_resync_rx(wmsstv_sstv_session_t *sess);
 void wmsstv_sstv_session_set_forced_mode(wmsstv_sstv_session_t *sess, wmsstv_sstv_mode_id_t mode);
 void wmsstv_sstv_session_set_adjustments(wmsstv_sstv_session_t *sess, int32_t freq_hz, int32_t slant_ppm, int auto_slant);
 void wmsstv_sstv_session_set_options(wmsstv_sstv_session_t *sess, int auto_save_png, int keep_backlight);
+void wmsstv_sstv_session_set_image_fit(wmsstv_sstv_session_t *sess, int image_fit_mode);
 void wmsstv_sstv_session_set_overlay(wmsstv_sstv_session_t *sess, const wmsstv_overlay_cfg_t *cfg);
 void wmsstv_sstv_session_get_overlay(wmsstv_sstv_session_t *sess, wmsstv_overlay_cfg_t *out_cfg);
 

@@ -65,7 +65,9 @@ extern "C" void wmsstv_img_scale_fit(
 
 	lhs = (uint64_t)src_w * (uint64_t)dst_h;
 	rhs = (uint64_t)dst_w * (uint64_t)src_h;
-	if (crop_fill) {
+	if (crop_fill == WMSSTV_IMG_FIT_STRETCH) {
+		/* Stretch full source directly into full destination (ox=0, oy=0, rw=dst_w, rh=dst_h) */
+	} else if (crop_fill == WMSSTV_IMG_FIT_CROP) {
 		if (lhs > rhs) {
 			sw = (int32_t)(((uint64_t)src_h * (uint64_t)dst_w) / (uint64_t)dst_h);
 			if (sw < 1) sw = 1;

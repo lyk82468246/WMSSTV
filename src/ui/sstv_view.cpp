@@ -495,6 +495,7 @@ static void save_view_to_ini(wmsstv_sstv_view_t *v)
 	strncpy(cfg.subtitle, ocfg.subtitle, WMSSTV_INI_TEXT_MAX - 1);
 	cfg.subtitle[WMSSTV_INI_TEXT_MAX - 1] = '\0';
 	cfg.overlay_enabled = ocfg.enabled;
+	cfg.image_fit_mode = sn.image_fit_mode;
 	wmsstv_config_save_w(&cfg, NULL);
 }
 
@@ -592,6 +593,22 @@ extern "C" int sstv_view_handle_command(wmsstv_sstv_view_t *v, int cmd_id)
 			refresh_canvas_from_session(v);
 			InvalidateRect(v->hwnd, NULL, FALSE);
 		}
+		return 1;
+	}
+	case ID_SSTV_FIT_LETTERBOX:
+	case ID_SSTV_FIT_CROP:
+	case ID_SSTV_FIT_STRETCH: {
+		int fm = (cmd_id == ID_SSTV_FIT_LETTERBOX) ? WMSSTV_IMG_FIT_LETTERBOX
+		       : (cmd_id == ID_SSTV_FIT_STRETCH)   ? WMSSTV_IMG_FIT_STRETCH
+		                                           : WMSSTV_IMG_FIT_CROP;
+		wmsstv_sstv_session_set_image_fit(v->sess, fm);
+		wmsstv_sstv_session_rebuild_tx_preview(v->sess, active_tx_mode(v));
+		save_view_to_ini(v);
+		v->show_tx_preview = 1;
+		refresh_canvas_from_session(v);
+		set_toast(v, wmsstv_tr((fm == WMSSTV_IMG_FIT_LETTERBOX) ? STR_IMG_FIT_LETTERBOX
+			: (fm == WMSSTV_IMG_FIT_STRETCH) ? STR_IMG_FIT_STRETCH : STR_IMG_FIT_CROP));
+		InvalidateRect(v->hwnd, &v->rc_canvas, FALSE);
 		return 1;
 	}
 	case ID_SSTV_SLANT_AUTO:
@@ -783,6 +800,7 @@ extern "C" wmsstv_sstv_view_t *sstv_view_create(HWND hParent, HINSTANCE hInst, w
 		wmsstv_overlay_cfg_t ocfg;
 		wmsstv_config_load_w(&cfg, NULL);
 		wmsstv_sstv_session_set_options(v->sess, cfg.auto_save_rx, cfg.keep_backlight);
+		wmsstv_sstv_session_set_image_fit(v->sess, cfg.image_fit_mode);
 		wmsstv_sstv_session_set_adjustments(v->sess, cfg.manual_freq_offset_hz, cfg.manual_slant_ppm, 1);
 		wmsstv_overlay_defaults(&ocfg);
 		ocfg.enabled = cfg.overlay_enabled;
@@ -871,6 +889,9 @@ extern "C" void sstv_view_update_menu_checks(const wmsstv_sstv_view_t *v, HMENU 
 	CheckMenuItem(hMenu, ID_SSTV_SLANT_AUTO, MF_BYCOMMAND | (sn.auto_slant ? MF_CHECKED : MF_UNCHECKED));
 	CheckMenuItem(hMenu, ID_SSTV_OPT_AUTOSAVE, MF_BYCOMMAND | (sn.auto_save_png ? MF_CHECKED : MF_UNCHECKED));
 	CheckMenuItem(hMenu, ID_SSTV_OPT_BACKLIGHT, MF_BYCOMMAND | (sn.keep_backlight ? MF_CHECKED : MF_UNCHECKED));
+	CheckMenuItem(hMenu, ID_SSTV_FIT_CROP, MF_BYCOMMAND | (sn.image_fit_mode == WMSSTV_IMG_FIT_CROP ? MF_CHECKED : MF_UNCHECKED));
+	CheckMenuItem(hMenu, ID_SSTV_FIT_LETTERBOX, MF_BYCOMMAND | (sn.image_fit_mode == WMSSTV_IMG_FIT_LETTERBOX ? MF_CHECKED : MF_UNCHECKED));
+	CheckMenuItem(hMenu, ID_SSTV_FIT_STRETCH, MF_BYCOMMAND | (sn.image_fit_mode == WMSSTV_IMG_FIT_STRETCH ? MF_CHECKED : MF_UNCHECKED));
 }
 
 extern "C" int sstv_view_capture_size_png_w(wmsstv_sstv_view_t *v, int w, int h, const wchar_t *out_png_path)

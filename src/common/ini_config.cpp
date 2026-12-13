@@ -72,6 +72,7 @@ extern "C" void wmsstv_config_defaults(wmsstv_app_config_t *cfg)
 	strncpy(cfg->callsign, "N0CALL", WMSSTV_INI_TEXT_MAX - 1);
 	strncpy(cfg->subtitle, "WMSSTV", WMSSTV_INI_TEXT_MAX - 1);
 	cfg->overlay_enabled        = 1;
+	cfg->image_fit_mode         = 1; /* 1=crop */
 	cfg->preferred_backend      = 0; /* AUTO */
 }
 
@@ -121,6 +122,12 @@ static void apply_kv(wmsstv_app_config_t *cfg, const char *sec, const char *key,
 			cfg->subtitle[WMSSTV_INI_TEXT_MAX - 1] = '\0';
 		} else if (ascii_icmp(key, "OverlayEnabled") == 0) {
 			cfg->overlay_enabled = atoi(val) ? 1 : 0;
+		} else if (ascii_icmp(key, "ImageFitMode") == 0) {
+			int fm = atoi(val);
+			if (ascii_icmp(val, "letterbox") == 0 || ascii_icmp(val, "fit") == 0) fm = 0;
+			else if (ascii_icmp(val, "crop") == 0) fm = 1;
+			else if (ascii_icmp(val, "stretch") == 0) fm = 2;
+			if (fm >= 0 && fm <= 2) cfg->image_fit_mode = fm;
 		}
 	} else if (ascii_icmp(sec, "DSP") == 0) {
 		if (ascii_icmp(key, "PreferredBackend") == 0 || ascii_icmp(key, "Backend") == 0) {
@@ -242,7 +249,8 @@ extern "C" int wmsstv_config_save_w(const wmsstv_app_config_t *cfg, const wchar_
 		"ManualFreqOffsetHz=%ld\r\n"
 		"Callsign=%s\r\n"
 		"Subtitle=%s\r\n"
-		"OverlayEnabled=%d\r\n\r\n"
+		"OverlayEnabled=%d\r\n"
+		"ImageFitMode=%d\r\n\r\n"
 		"[DSP]\r\n"
 		"PreferredBackend=%s\r\n",
 		cfg->default_workspace_sstv ? "SSTV" : "DIGI",
@@ -256,6 +264,7 @@ extern "C" int wmsstv_config_save_w(const wmsstv_app_config_t *cfg, const wchar_
 		cfg->callsign,
 		cfg->subtitle,
 		cfg->overlay_enabled ? 1 : 0,
+		(cfg->image_fit_mode >= 0 && cfg->image_fit_mode <= 2) ? cfg->image_fit_mode : 1,
 		backend_to_ini(cfg->preferred_backend));
 	buf[2047] = '\0';
 	if (n < 0) n = (int)strlen(buf);

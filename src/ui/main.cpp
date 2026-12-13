@@ -992,6 +992,14 @@ static void PopulateSstvMenu(HMENU hMenu)
 	AppendSstvItem(hMenu, ID_SSTV_SAVE_PNG,      STR_SSTV_SAVE_PNG,      L'5');
 	AppendSstvItem(hMenu, ID_SSTV_LOAD_TESTCARD, STR_SSTV_LOAD_TESTCARD, L'6');
 	AppendSstvItem(hMenu, ID_SSTV_OVERLAY_DLG,   STR_SSTV_OVERLAY,       L'7');
+	{
+		HMENU hFit = CreatePopupMenu();
+		AppendMenuW(hFit, MF_ENABLED | MF_STRING, ID_SSTV_FIT_CROP,      wmsstv_tr(STR_IMG_FIT_CROP));
+		AppendMenuW(hFit, MF_ENABLED | MF_STRING, ID_SSTV_FIT_LETTERBOX, wmsstv_tr(STR_IMG_FIT_LETTERBOX));
+		AppendMenuW(hFit, MF_ENABLED | MF_STRING, ID_SSTV_FIT_STRETCH,   wmsstv_tr(STR_IMG_FIT_STRETCH));
+		if (s_pSstvView) sstv_view_update_menu_checks(s_pSstvView, hFit);
+		AppendMenuW(hMenu, MF_ENABLED | MF_POPUP, (UINT_PTR)hFit, wmsstv_tr(STR_MENU_IMG_FIT));
+	}
 	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_DECODE_WAV,    wmsstv_tr(STR_SSTV_DECODE_WAV));
 	AppendMenuW(hMenu, MF_ENABLED | MF_SEPARATOR, 0, 0);
 	AppendMenuW(hMenu, MF_ENABLED | MF_STRING, ID_SSTV_SLANT_AUTO,    wmsstv_tr(STR_SSTV_SLANT_AUTO));

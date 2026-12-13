@@ -128,3 +128,7 @@ about_title=About WMSSTV
 about_body_fmt=WMSSTV v1.0.0 (GPLv2)\nAll-Mode Digital Radio & 10-Mode SSTV Transceiver\n\nCredits: PocketDigi (OK1IAK / OH2BNS), PicoSSTV, nothings/stb\n\nCPU / ISA: %s  (OS=0x%08X, SEH=0x%08X)\nDSP Backend: %s  [%s]\nShell: %s\nLanguage: %s\nPhys RAM: %lu / %lu KB free\nSlot-0 Virt: %lu / %lu KB free
 about_shell_ayg=WM AygShell (dynamic)
 about_shell_ce5=CE5 / Standard CommandBar
+menu_img_fit=Image Fit
+img_fit_crop=Center Crop (Fill)
+img_fit_letterbox=Fit with Black Bars
+img_fit_stretch=Stretch to Fill

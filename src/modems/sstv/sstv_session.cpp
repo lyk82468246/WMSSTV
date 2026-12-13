@@ -46,6 +46,7 @@ struct wmsstv_sstv_session_t {
 	int                    auto_slant;
 	int                    auto_save_png;
 	int                    keep_backlight;
+	int                    image_fit_mode;
 	int                    auto_return_rx;
 	wmsstv_overlay_cfg_t   overlay;
 
@@ -195,6 +196,7 @@ extern "C" wmsstv_sstv_session_t *wmsstv_sstv_session_create(
 	s->auto_slant = 1;
 	s->auto_save_png = 1;
 	s->keep_backlight = 1;
+	s->image_fit_mode = WMSSTV_IMG_FIT_CROP;
 	s->auto_return_rx = 1;
 	wmsstv_overlay_defaults(&s->overlay);
 	InitializeCriticalSection(&s->cs);
@@ -280,6 +282,16 @@ extern "C" void wmsstv_sstv_session_set_options(wmsstv_sstv_session_t *s, int au
 	}
 }
 
+extern "C" void wmsstv_sstv_session_set_image_fit(wmsstv_sstv_session_t *s, int image_fit_mode)
+{
+	if (!s) return;
+	if (image_fit_mode < WMSSTV_IMG_FIT_LETTERBOX || image_fit_mode > WMSSTV_IMG_FIT_STRETCH)
+		image_fit_mode = WMSSTV_IMG_FIT_CROP;
+	EnterCriticalSection(&s->cs);
+	s->image_fit_mode = image_fit_mode;
+	LeaveCriticalSection(&s->cs);
+}
+
 extern "C" void wmsstv_sstv_session_set_overlay(wmsstv_sstv_session_t *s, const wmsstv_overlay_cfg_t *cfg)
 {
 	if (!s || !cfg) return;
@@ -303,7 +315,7 @@ static int rebuild_tx_locked(wmsstv_sstv_session_t *s, wmsstv_sstv_mode_id_t mod
 	if (!spec || !s->tx_rgb) return 0;
 
 	if (s->tx_has_file && s->tx_file_path[0] != L'\0') {
-		if (!wmsstv_img_load_and_fit_w(s->tx_file_path, s->tx_rgb, spec->width, spec->height, 1)) {
+		if (!wmsstv_img_load_and_fit_w(s->tx_file_path, s->tx_rgb, spec->width, spec->height, s->image_fit_mode)) {
 			wmsstv_img_generate_test_card(s->tx_rgb, spec->width, spec->height);
 			s->tx_has_file = 0;
 		}
@@ -323,12 +335,16 @@ extern "C" int wmsstv_sstv_session_load_tx_image_w(
 	const wmsstv_sstv_mode_spec_t *spec;
 	uint8_t *tmp;
 	int ok;
+	int fit_mode;
 	if (!s || !path || !path[0]) return 0;
+	EnterCriticalSection(&s->cs);
+	fit_mode = s->image_fit_mode;
+	LeaveCriticalSection(&s->cs);
 	spec = wmsstv_sstv_get_mode_spec(mode);
 	if (!spec) spec = wmsstv_sstv_get_mode_spec(WMSSTV_MODE_MARTIN_M1);
 	tmp = (uint8_t *)malloc((size_t)spec->width * (size_t)spec->height * 3U);
 	if (!tmp) return 0;
-	ok = wmsstv_img_load_and_fit_w(path, tmp, spec->width, spec->height, 1);
+	ok = wmsstv_img_load_and_fit_w(path, tmp, spec->width, spec->height, fit_mode);
 	if (!ok) {
 		free(tmp);
 		return 0;
@@ -755,6 +771,7 @@ extern "C" void wmsstv_sstv_session_get_snapshot(wmsstv_sstv_session_t *s, wmsst
 	out->auto_slant = s->auto_slant;
 	out->auto_save_png = s->auto_save_png;
 	out->keep_backlight = s->keep_backlight;
+	out->image_fit_mode = s->image_fit_mode;
 	out->peak_level = s->peak_level;
 	out->clipped = s->clipped;
 	out->rx_overruns = s->rx_overruns;

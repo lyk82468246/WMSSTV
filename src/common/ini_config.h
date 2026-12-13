@@ -32,6 +32,7 @@ typedef struct wmsstv_app_config_t {
 	char    callsign[WMSSTV_INI_TEXT_MAX];
 	char    subtitle[WMSSTV_INI_TEXT_MAX];
 	int     overlay_enabled;     /* 0/1 */
+	int     image_fit_mode;      /* 0=letterbox, 1=crop (default), 2=stretch */
 
 	/* [DSP] */
 	int     preferred_backend;   /* 0=AUTO,1=FIXED,2=ARMV5TE,3=VFPV2,4=ARMV7,5=X86_FP */

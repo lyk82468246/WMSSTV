@@ -19,6 +19,11 @@ WMSSTV_EXTERN_C_BEGIN
 
 #define WMSSTV_OVERLAY_MAX_TEXT 48
 
+/* TX image aspect-ratio scaling modes */
+#define WMSSTV_IMG_FIT_LETTERBOX 0  /* Preserve aspect ratio + black bars */
+#define WMSSTV_IMG_FIT_CROP      1  /* Preserve aspect ratio + center crop (default) */
+#define WMSSTV_IMG_FIT_STRETCH   2  /* Stretch to fill target SSTV resolution */
+
 typedef struct wmsstv_overlay_cfg_t {
 	int  enabled;
 	char callsign[WMSSTV_OVERLAY_MAX_TEXT];
