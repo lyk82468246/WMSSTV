@@ -31,38 +31,47 @@ foreach ($f in @($cabAsset, $armZip, $x86Zip, $shaFile)) {
 $shaBlock = (Get-Content -Raw $shaFile).Trim()
 
 $body = @"
-# WMSSTV $Channel pre-release
+# WMSSTV $Channel pre-release (中 / EN)
 
-Retro all-mode amateur digital radio (full PocketDigi 1.0.12 legacy modes) & 10-mode pure fixed-point SSTV transceiver for **Windows Mobile 6.x / 5.0 (Pro & Standard), Windows CE 5.0 (`ARMV4I`)**, and **Win32 desktop (`x86`)** (GNU GPLv2).
+复古全模式业余无线电数字通信（完整保留 PocketDigi 1.0.12 传统电传模式）与 10 模式纯定点 SSTV 慢扫描电视收发软件，面向 **Windows Mobile 6.x / 5.0（Professional & Standard）、Windows CE 5.0 (``ARMV4I``)** 以及 **Win32 桌面端 (``x86``)**（GNU GPLv2）。
 
+Retro all-mode amateur digital radio (full PocketDigi 1.0.12 legacy modes) & 10-mode pure fixed-point SSTV transceiver for **Windows Mobile 6.x / 5.0 (Pro & Standard), Windows CE 5.0 (``ARMV4I``)**, and **Win32 desktop (``x86``)** (GNU GPLv2).
+
+> 滚动预发布通道（沿用 Positron 方案）：固定 tag ``$Channel`` 与固定资产文件名，通过日历构建号 ``YYYY.MM.DD.NN`` 与精确源提交追踪版本。  
 > Rolling pre-release channel (Positron convention): fixed tag ``$Channel`` and fixed asset filenames, tracked by calendar build version ``YYYY.MM.DD.NN`` and exact source commit.
 
-## Package Metadata
+## 构建元数据 / Package Metadata
 - **Channel / Tag**: ``$Channel``
-- **Version**: ``$calVer``
-- **Build Date**: ``$buildDate`` (UTC published: ``$utcNow``)
-- **Source Commit**: ``$commit`` (``$shortSha``)
-- **Configuration**: ``Release`` (Static ``/MT``, ``/SUBSYSTEM:WINDOWSCE,5.00``, zero static ``aygshell.lib`` / ``imaging.lib``, ``HI_RES_AWARE``)
-- **Worktree at packaging time**: ``clean``
+- **Version / 版本号**: ``$calVer``
+- **Build Date / 构建日期**: ``$buildDate`` (UTC published: ``$utcNow``)
+- **Source Commit / 源提交**: ``$commit`` (``$shortSha``)
+- **Configuration / 构建配置**: ``Release`` (静态 ``/MT``, ``/SUBSYSTEM:WINDOWSCE,5.00``, 零静态 ``aygshell.lib`` / ``imaging.lib``, ``HI_RES_AWARE``)
+- **Worktree / 工作区状态**: ``clean``
 
-## Assets
-- **``wmsstv-${Channel}-armv4i.cab``** — Standard Windows Mobile / WinCE 5.0–6.5 CAB installer (``WMSSTV.exe`` + 4 optional SEH-guarded DSP plugins: ``armv5te``, ``armv6``, ``vfpv2``, ``armv7`` + Start Menu shortcut). Installs to ``\Program Files\WMSSTV\``.
-- **``wmsstv-${Channel}-wm-ce5-portable.zip``** — Zero-install portable archive for WM5/WM6/CE5 (extract anywhere; stores ``wmsstv.ini`` and ``SavedSSTV\`` next to ``WMSSTV.exe``).
-- **``wmsstv-${Channel}-win32-desktop.zip``** — Win32 x86 desktop portable build (``WMSSTV.exe`` + ``wmsstv_dsp_x86_fp.dll``).
-- **``SHA256SUMS.txt``** — SHA-256 verification manifest.
+## 发布资产与校验 / Assets & SHA-256
+- **``wmsstv-${Channel}-armv4i.cab``** — 标准 WM5/WM6/CE5 CAB 安装包（含主程序 + 4 枚 SEH 探测可选加速插件 ``armv5te`` / ``armv6`` / ``vfpv2`` / ``armv7`` + 开始菜单快捷方式，安装至 ``\Program Files\WMSSTV\``）。  
+  Standard Windows Mobile / WinCE 5.0–6.5 CAB installer (``WMSSTV.exe`` + 4 optional SEH-guarded DSP plugins + Start Menu shortcut; installs to ``\Program Files\WMSSTV\``).
+- **``wmsstv-${Channel}-wm-ce5-portable.zip``** — WM5/WM6/CE5 绿色免安装包（解压即用，配置 ``wmsstv.ini`` 与收图 ``SavedSSTV\`` 保存在同目录）。  
+  Zero-install portable archive for WM5/WM6/CE5 (extract anywhere; keeps ``wmsstv.ini`` and ``SavedSSTV\`` next to ``WMSSTV.exe``).
+- **``wmsstv-${Channel}-win32-desktop.zip``** — Win32 x86 桌面绿色版（含 ``WMSSTV.exe`` 与 ``wmsstv_dsp_x86_fp.dll``）。  
+  Win32 x86 desktop portable build (``WMSSTV.exe`` + ``wmsstv_dsp_x86_fp.dll``).
+- **``SHA256SUMS.txt``** — SHA-256 校验清单 / SHA-256 verification manifest.
 
 ``````text
 $shaBlock
 ``````
 
-## Highlights & Real Hardware Verification
-- **10 SSTV Modes (RX/TX)**: Martin M1/M2, Scottie S1/S2, Robot 36/72, PD50/90/120/180 with automatic VIS detection, flywheel line sync, and ±1.0% (±10,000 ppm) auto slant correction.
-- **32 MB Slot-0 Safe**: ``>= 2 MiB`` image buffers route through WinCE ``0x42000000+`` shared memory (``large_alloc``); selectable TX Image Fit (Center Crop / Letterbox / Stretch; tap TX preview to cycle) + callsign overlay.
-- **Bilingual UI (i18n)**: Built-in English & Simplified Chinese with auto system language detection and zero-recompile external ``.lang`` drop-in support.
-- **Verified on Real Hardware**:
-  - **TI AM3715** (ARMv7 Cortex-A8, WM6.5 WVGA ``480x800`` @ 192 DPI): ``wmsstv_dsp_armv7.dll`` **5.19x** demod speedup (Martin M1 RX 27.6x real-time, 3.6% CPU).
-  - **Samsung S3C6410** (ARMv6Z ARM1176JZF-S + VFP11, WM6.1 WVGA ``800x480`` @ 192 DPI): ``wmsstv_dsp_armv6.dll`` **2.32x** demod speedup (Martin M1 RX 22.1x real-time, 4.5% CPU; verified over-the-air acoustic Robot 36 RX).
-  - **WM5 Standard (Smartphone)** & **WM6 Pro Emulator**: keypad shortcuts, pure CE5 fallback (``CommandBar``), and built-in file picker without ``commdlg.dll``.
+## 核心亮点与真机实测 / Highlights & Real Hardware Verification
+- **10 种主流 SSTV 模式收发 / 10 SSTV Modes (RX/TX)**：支持 Martin M1/M2、Scottie S1/S2、Robot 36/72、PD50/90/120/180，内置自动 VIS 识别、抗噪飞轮行同步与 ±1.0%（±10,000 ppm）自动斜率校正。  
+  Martin M1/M2, Scottie S1/S2, Robot 36/72, PD50/90/120/180 with automatic VIS detection, flywheel line sync, and ±1.0% (±10,000 ppm) auto slant correction.
+- **32 MB Slot-0 内存安全与发射图管线 / 32 MB Slot-0 Safe & TX Pipeline**：``>= 2 MiB`` 图像缓冲经 WinCE ``0x42000000+`` 共享大内存区分配（``large_alloc``）；支持三种发射图缩放模式（居中裁剪 / 黑边适配 / 拉伸铺满，轻点发射预览图即可循环切换）与呼号水印。  
+  ``>= 2 MiB`` image buffers route through WinCE ``0x42000000+`` shared memory (``large_alloc``); selectable TX Image Fit (Center Crop / Letterbox / Stretch; tap TX preview to cycle) + callsign overlay.
+- **中英双语与外部扩展 / Bilingual UI (i18n)**：内置简体中文与英文，默认自动跟随系统语言，支持同目录 ``lang\`` 零重编译新增语言包。  
+  Built-in Simplified Chinese & English with automatic OS language detection and zero-recompile external ``lang\`` drop-in support.
+- **多机实测验收 / Verified on Real Hardware**：
+  - **TI AM3715**（ARMv7 Cortex-A8, WM6.5 WVGA ``480x800`` @ 192 DPI）：``wmsstv_dsp_armv7.dll`` 解调提速 **5.19×**（Martin M1 RX 27.6× 实时，CPU 3.6%）。
+  - **Samsung S3C6410**（ARMv6Z ARM1176JZF-S + VFP11, WM6.1 原生横屏 WVGA ``800x480`` @ 192 DPI）：``wmsstv_dsp_armv6.dll`` 解调提速 **2.32×**（Martin M1 RX 22.1× 实时，CPU 4.5%；完成真实麦克风空口 Robot 36 接收验证）。
+  - **WM5 Standard (Smartphone)** 与 **WM6 Pro 模拟器**：通过物理数字键快捷操作、纯 CE5 ``CommandBar`` 降级与无 ``commdlg.dll`` 内置选图器验收。
 "@
 
 $notesPath = Join-Path $RepoRoot "tmp\release-notes-${Channel}.md"
