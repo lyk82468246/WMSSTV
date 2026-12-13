@@ -87,12 +87,13 @@ extern "C" int wmsstv_dsp_loader_apply(wmsstv_dsp_pref_t pref, int save_ini)
 	}
 
 	/* WMSSTV_DSP_PREF_AUTO: try highest-priority safe plugin, else built-in.
-	 * On real ARMv7 (QSD8250/Cortex-A8) WM6.5 devices, single-cycle integer
-	 * ARMv5TE SMLABB/SMULBB outperforms non-pipelined VFPv2 by ~10x, so
-	 * ARMv5TE takes precedence over VFPv2 in Auto mode. */
+	 * Verified on real TI AM3715 (Cortex-A8) WM6.5 hardware:
+	 *   1. armv7_smlad_simd (SMLAD + branchless CLZ CORDIC + RBIT FFT): 5.19x demod, 2.15x FFT
+	 *   2. armv5te_asm_dsp  (SMLABB/SMULBB):                            4.36x demod, 1.40x FFT
+	 *   3. vfpv2_hw_float   (kept as fallback / manual A/B benchmark option) */
 #if WMSSTV_ARCH_ARM
-	if (try_named_plugin(L"wmsstv_dsp_armv5te.dll")) return 1;
 	if (try_named_plugin(L"wmsstv_dsp_armv7.dll"))   return 1;
+	if (try_named_plugin(L"wmsstv_dsp_armv5te.dll")) return 1;
 	if (try_named_plugin(L"wmsstv_dsp_vfpv2.dll"))   return 1;
 #elif WMSSTV_ARCH_X86
 	if (try_named_plugin(L"wmsstv_dsp_x86_fp.dll"))  return 1;

@@ -25,7 +25,7 @@
 - **Optional SEH-Guarded Hardware DSP Plugin DLLs (`COREDLL.dll`-only)**:
   - `wmsstv_dsp_armv5te.dll` (`7.5 KB`, VS2008 `armasm.exe` `SMULBB`/`SMLABB`/`SMULWB`/`QADD`)
   - `wmsstv_dsp_vfpv2.dll` (`12 KB`, VS2008 KB947894 `/QRfpe-`, strict `d0-d15`)
-  - `wmsstv_dsp_armv7.dll` (`9 KB`, CeGCC `-march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations`, strict `d0-d15`)
+  - `wmsstv_dsp_armv7.dll` (`12.5 KB`, CeGCC ARMv7 `SMLAD` dual-16-bit SIMD + branchless `CLZ` CORDIC + `RBIT` FFT, zero external imports, runs on WM6.1/6.5 without `LoadModuleLow`)
   - Built-in `Tools → DSP Acceleration...` switcher & live A/B benchmark dialog; unsupported hardware cleanly caught via Win32 SEH with zero crashes.
 
 ---

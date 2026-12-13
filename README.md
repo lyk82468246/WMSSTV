@@ -25,7 +25,7 @@
 - **可选 SEH 安全加速插件 DLL（零强依赖，仅导入 `COREDLL.dll`）**：
   - `wmsstv_dsp_armv5te.dll`（7.5 KB，VS2008 `armasm.exe` `SMULBB`/`SMLABB`/`SMULWB`/`QADD`）
   - `wmsstv_dsp_vfpv2.dll`（12 KB，VS2008 KB947894 `/QRfpe-`，严格 `d0-d15`）
-  - `wmsstv_dsp_armv7.dll`（9 KB，CeGCC `-march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations`，严格 `d0-d15`）
+  - `wmsstv_dsp_armv7.dll`（12.5 KB，CeGCC ARMv7 `SMLAD` 双通道 16-bit SIMD + 无分支 `CLZ` CORDIC + `RBIT` FFT，零外部导入，无需 `LoadModuleLow` 直跑 WM6.1/6.5）
   - 内置 `Tools → DSP Acceleration...` 后端切换与一键 A/B 跑分对比页；不支持硬件指令时通过 Win32 SEH 零崩溃拦截并安全回退内置纯定点基线。
 
 ---

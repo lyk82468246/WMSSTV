@@ -69,7 +69,7 @@ Windows Mobile 5/6 与 WinCE 5.0 硬件跨度极大：从无 FPU 的 ARM920T / A
 | --- | --- | --- | --- | --- |
 | `wmsstv_dsp_armv5te.dll` | VS2008 `ARMV4I` `/QRarch5t /Ot` + `armasm.exe` | PXA270/310, OMAP850, S3C2440, ARM11, ARMv7 | `SMULBB` / `SMLABB` / `SMULWB` / `QADD` | `5.00`, 仅 `COREDLL.dll`, 反汇编含 `smlabb` |
 | `wmsstv_dsp_vfpv2.dll` | VS2008 `ARMV4I` `/QRarch5t /QRfpe- /Ot` | ARM11 / ARMv7 (MSM7201A, Touch Pro2, HD2) | 硬件 VFPv2 (`fmuls` / `fadds` / `fmacs` / `flds`) | `5.00`, 仅 `COREDLL.dll`, **绝无 `d16`–`d31`** |
-| `wmsstv_dsp_armv7.dll` | CeGCC (`arm-mingw32ce-gcc`) `-march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mword-relocations -O3` | ARMv7 Snapdragon (HTC HD2 等) | ARMv7 + VFPv3-D16 (`vmla.f32`, `vldr`, `vmul.f32`) | `5.00`, 仅 `COREDLL.dll`, **绝无 `d16`–`d31`** |
+| `wmsstv_dsp_armv7.dll` | CeGCC (`arm-mingw32ce-gcc`) `-march=armv7-a -mword-relocations -O3 -nostdlib` + `wince_dll.ld` + `fix_cegcc_pe.py` | ARMv7 Cortex-A8 (TI AM3715) / Scorpion (HTC HD2) | 双通道 16-bit 整数 SIMD `SMLAD` + 无分支 `CLZ` CORDIC + `RBIT` / `SMULWB` FFT | `5.00`, **0 外部导入**, 反汇编含 `smlad`/`clz`/`smulwb`, **绝无 `d16`–`d31`** |
 | `wmsstv_dsp_x86_fp.dll` | VS2008 `Win32` `/MT /O2` | Win32 x86 桌面（宿主机对照与测试） | x87/SSE 浮点（与 VFPv2 共享核心算法） | 10+20 回归全过，850×–1122× 实时 |
 
 ### 3.3 三条极易踩坑的 ARM 编译器红线
@@ -80,20 +80,20 @@ Windows Mobile 5/6 与 WinCE 5.0 硬件跨度极大：从无 FPU 的 ARM920T / A
    - CeGCC `-O3` 可能把 `sqrt()` 优化成 `COREDLL.dll` 缺失的 `sqrtf`，必须加 `-fno-math-errno` 或内联 `vsqrt.f32`；
    - **WM 6.1/6.5 (`CE 5.2 Build 19209+`) Slot-60/61 DLL 加载器**会以 `ERROR_BAD_EXE_FORMAT (193)` 拒载默认 CeGCC DLL（可写 `.text` `E0300020`、非零 `DataDirectory[IAT]`、零 `SizeOfRawData` 的 `.bss` 节、COFF 保留对齐位与 `Machine=0x01C0`）。`WMSSTV` 通过 [plugins/dsp_armv7/wince_dll.ld](../plugins/dsp_armv7/wince_dll.ld)（合并 `.bss`→`.data`、零导入）与 [scripts/fix_cegcc_pe.py](../scripts/fix_cegcc_pe.py) 彻底修复，**无需 `LoadModuleLow` 注册表魔改**即可在真实 WM6.5 ARMv7 设备加载运行。
 
-### 3.4 真实 ARMv7 WM6.5 硬件四后端实测数据（`CE 5.2 Build 29153`, 388 MB RAM）
+### 3.4 真实 ARMv7 WM6.5 硬件四后端实测数据（TI AM3715 Cortex-A8, `CE 5.2 Build 29153`, 388 MB RAM）
 
-| 后端 | 10s `sstv_fm_demod` | `fft256` | Martin M1 RX / PSNR |
-| --- | ---: | ---: | ---: |
-| Built-in Fixed Q15 | `196 ms` (`51.2× RTF`) | `28 ms` | `5862 ms` / `46.39 dB` |
-| **`wmsstv_dsp_armv5te.dll`** (`armasm` `SMLABB`) | **`44 ms` (`228.0× RTF`, 4.45×)** | **`20 ms` (`1.40×`)** | **`5020 ms` (`22.95×` 实时) / `46.39 dB`** |
-| `wmsstv_dsp_armv7.dll` (CeGCC VFPv3-D16) | `398 ms` (`25.2× RTF`) | `81 ms` | `7790 ms` (`14.79×` 实时) / `46.40 dB` |
-| `wmsstv_dsp_vfpv2.dll` (VS2008 `/QRfpe-`) | `464 ms` (`21.6× RTF`) | `330 ms` | — |
+| 后端 | 10s `dds` | 10s `sstv_fm_demod` | `fft256` | Martin M1 RX / PSNR |
+| --- | ---: | ---: | ---: | ---: |
+| Built-in Fixed Q15 | `7 ms` | `192 ms` (`52.2× RTF`) | `28 ms` | `5763 ms` (`20.0×`) / `46.39 dB` |
+| **`wmsstv_dsp_armv7.dll`** (`SMLAD` + 无分支 `CLZ` + `RBIT`) | **`4 ms`** | **`37 ms` (`271.1× RTF`, 5.19×)** | **`13 ms` (`2.15×`)** | **`4177 ms` (`27.6×`, CPU 3.6%) / `46.39 dB`** |
+| `wmsstv_dsp_armv5te.dll` (`armasm` `SMLABB`/`SMULBB`) | `14 ms` | `44 ms` (`228.0× RTF`, 4.36×) | `20 ms` (`1.40×`) | `5185 ms` (`22.2×`, CPU 4.5%) / `46.39 dB` |
+| `wmsstv_dsp_vfpv2.dll` (VS2008 `/QRfpe-` VFPv2) | `26 ms` | `474 ms` (`21.2× RTF`) | `336 ms` | — |
 
-> **关键微架构结论**：第一代 ARMv7 手机 SoC（如 QSD8250 / Cortex-A8）的标量 VFP 为非流水线单元，实测远慢于单周期整数 `SMLABB/SMULBB`；因此 `Auto` 模式将 `wmsstv_dsp_armv5te.dll` 排在最高优先级，同时保留 `vfpv2` 与 `armv7` 供用户在跑分对话框自由切换 A/B 对比。
+> **关键微架构结论**：ARM Cortex-A8 (TI AM3715) 配备非流水线的标量 **VFP Lite**（且 VFP↔ARM 搬运存在 15–20 周期停顿），导致标量 VFP 比整数慢一个数量级；改用纯整数 ARMv7 **`SMLAD`（单周期双 16×16 乘加）+ 无分支 `CLZ` CORDIC + `RBIT` FFT** 后全面登顶（解调比基线快 **5.19×**、比 VFPv2 快 **12.8×**，FFT 快 **2.15×**，且 100% 免疫 WM6 `d16–d31` 上下文切换风险）。因此 `Auto` 模式优先级为 **`ARMv7 -> ARMv5TE -> VFPv2 -> Built-in Q15`**。
 
 ### 3.5 Win32 SEH 实测探针与 Slot-0 节俭加载（`cpu_probe.cpp` + `plugin_loader.cpp`）
 - **绝不盲信 `IsProcessorFeaturePresent()`**：部分 OEM ROM 会误报或漏报 VFP/ARMv5TE 能力。
 - 加载候选 DLL 并校验 ABI 后，主程序在 `__try { ok = info.self_test(); } __except(EXCEPTION_ILLEGAL_INSTRUCTION) { ok = 0; }` 内真实执行目标指令并校验数值输出：
   - 一旦目标 CPU 不支持（如在 ARM920T 模拟器或旧机上探测 `vfpv2` / `armv7` / `armv5te`），内核抛出 `0xC000001D` 被 SEH 零崩溃捕获，记录原因 `SEH_ILLEGAL_INSTRUCTION` 并**立即调用 `FreeLibrary`** 释放 Slot-0 空间；
-  - 自动模式（`Auto`）按优先级 `ARMv5TE -> ARMv7 -> VFPv2 -> Built-in Q15` 探测，保证进程内**最多仅驻留 1 枚有效 DLL**；
+  - 自动模式（`Auto`）按优先级 `ARMv7 -> ARMv5TE -> VFPv2 -> Built-in Q15` 探测，保证进程内**最多仅驻留 1 枚有效 DLL**；
   - 用户也可在 `工具 → DSP 加速与跑分...` 中手动锁定任意后端并一键跑 2 秒合成音频 A/B 微基准对比加速比。
