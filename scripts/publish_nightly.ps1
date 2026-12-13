@@ -75,9 +75,13 @@ if ($DryRun) {
 }
 
 # Recreate rolling nightly release if it already exists (refreshes GitHub publish date)
-$existing = gh release view $Channel --json isImmutable 2>$null
-if ($LASTEXITCODE -eq 0) {
-    if ($existing -match '"isImmutable"\s*:\s*true') {
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+$existing = (& gh release view $Channel --json isImmutable 2>&1)
+$viewRc = $LASTEXITCODE
+$ErrorActionPreference = $prevEap
+if ($viewRc -eq 0) {
+    if (($existing -join "`n") -match '"isImmutable"\s*:\s*true') {
         throw "Existing release '$Channel' is marked immutable on GitHub; aborting."
     }
     Write-Host "Deleting existing rolling release '$Channel' to refresh publish date ..."
