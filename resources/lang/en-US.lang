@@ -119,6 +119,7 @@ dsp_close=Close
 dsp_pref_auto=Auto (Best Safe)
 dsp_pref_fixed=Built-in Fixed Q15 (Safe)
 dsp_pref_armv5te=ARMv5TE DSP Plugin
+dsp_pref_armv6=ARMv6 SIMD Plugin
 dsp_pref_vfpv2=VFPv2 Hardware Float Plugin
 dsp_pref_armv7=ARMv7 Plugin (Exp)
 dsp_pref_x86_fp=x86 FP Reference Plugin

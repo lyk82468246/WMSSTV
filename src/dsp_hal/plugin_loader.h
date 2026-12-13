@@ -19,7 +19,8 @@ typedef enum wmsstv_dsp_pref_t {
 	WMSSTV_DSP_PREF_ARMV5TE = 2,
 	WMSSTV_DSP_PREF_VFPV2   = 3,
 	WMSSTV_DSP_PREF_ARMV7   = 4,
-	WMSSTV_DSP_PREF_X86_FP  = 5
+	WMSSTV_DSP_PREF_X86_FP  = 5,
+	WMSSTV_DSP_PREF_ARMV6   = 6
 } wmsstv_dsp_pref_t;
 
 typedef struct wmsstv_dsp_bench_result_t {

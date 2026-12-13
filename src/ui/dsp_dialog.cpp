@@ -91,6 +91,25 @@ static void run_dialog_benchmark(struct dsp_dlg_state_t *st)
 	SetWindowTextW(st->h_result, buf);
 }
 
+static const wmsstv_dsp_pref_t kDspComboPrefs[7] = {
+	WMSSTV_DSP_PREF_AUTO,
+	WMSSTV_DSP_PREF_BUILTIN,
+	WMSSTV_DSP_PREF_ARMV5TE,
+	WMSSTV_DSP_PREF_ARMV6,
+	WMSSTV_DSP_PREF_VFPV2,
+	WMSSTV_DSP_PREF_ARMV7,
+	WMSSTV_DSP_PREF_X86_FP
+};
+
+static int pref_to_combo_idx(wmsstv_dsp_pref_t p)
+{
+	int i;
+	for (i = 0; i < 7; ++i) {
+		if (kDspComboPrefs[i] == p) return i;
+	}
+	return 0;
+}
+
 static LRESULT CALLBACK DspDlgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	struct dsp_dlg_state_t *st = (struct dsp_dlg_state_t *)GetWindowLong(hWnd, GWL_USERDATA);
@@ -98,7 +117,7 @@ static LRESULT CALLBACK DspDlgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lP
 	case WM_COMMAND:
 		if (st && LOWORD(wParam) == IDC_DSP_APPLY) {
 			int sel = (int)SendMessage(st->h_combo, CB_GETCURSEL, 0, 0);
-			wmsstv_dsp_pref_t pref = (sel >= 0 && sel <= 5) ? (wmsstv_dsp_pref_t)sel : WMSSTV_DSP_PREF_AUTO;
+			wmsstv_dsp_pref_t pref = (sel >= 0 && sel < 7) ? kDspComboPrefs[sel] : WMSSTV_DSP_PREF_AUTO;
 			if (!wmsstv_dsp_loader_apply(pref, 1)) {
 				wchar_t rsn[64], msgw[192];
 				ascii_to_wide(wmsstv_dsp_get_last_reason(), rsn, 64);
@@ -199,10 +218,11 @@ extern "C" void wmsstv_show_dsp_dialog(HWND hParent, HINSTANCE hInst)
 	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_AUTO));
 	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_FIXED));
 	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_ARMV5TE));
+	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_ARMV6));
 	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_VFPV2));
 	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_ARMV7));
 	SendMessageW(st.h_combo, CB_ADDSTRING, 0, (LPARAM)wmsstv_tr(STR_DSP_PREF_X86_FP));
-	SendMessageW(st.h_combo, CB_SETCURSEL, (WPARAM)wmsstv_dsp_loader_get_pref(), 0);
+	SendMessageW(st.h_combo, CB_SETCURSEL, (WPARAM)pref_to_combo_idx(wmsstv_dsp_loader_get_pref()), 0);
 	if (hfont) for (i = 0; i < 6; ++i) SendMessage(ctrls[i], WM_SETFONT, (WPARAM)hfont, FALSE);
 	refresh_info_text(&st);
 

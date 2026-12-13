@@ -33,7 +33,7 @@ static wmsstv_dsp_pref_t load_pref_ini(void)
 {
 	wmsstv_app_config_t cfg;
 	wmsstv_config_load_w(&cfg, NULL);
-	if (cfg.preferred_backend >= 0 && cfg.preferred_backend <= 5) {
+	if (cfg.preferred_backend >= 0 && cfg.preferred_backend <= 6) {
 		return (wmsstv_dsp_pref_t)cfg.preferred_backend;
 	}
 	return WMSSTV_DSP_PREF_AUTO;
@@ -80,6 +80,11 @@ extern "C" int wmsstv_dsp_loader_apply(wmsstv_dsp_pref_t pref, int save_ini)
 		if (!ok) wmsstv_dsp_unload_plugin();
 		return ok;
 	}
+	if (pref == WMSSTV_DSP_PREF_ARMV6) {
+		ok = try_named_plugin(L"wmsstv_dsp_armv6.dll");
+		if (!ok) wmsstv_dsp_unload_plugin();
+		return ok;
+	}
 	if (pref == WMSSTV_DSP_PREF_X86_FP) {
 		ok = try_named_plugin(L"wmsstv_dsp_x86_fp.dll");
 		if (!ok) wmsstv_dsp_unload_plugin();
@@ -87,12 +92,13 @@ extern "C" int wmsstv_dsp_loader_apply(wmsstv_dsp_pref_t pref, int save_ini)
 	}
 
 	/* WMSSTV_DSP_PREF_AUTO: try highest-priority safe plugin, else built-in.
-	 * Verified on real TI AM3715 (Cortex-A8) WM6.5 hardware:
-	 *   1. armv7_smlad_simd (SMLAD + branchless CLZ CORDIC + RBIT FFT): 5.19x demod, 2.15x FFT
-	 *   2. armv5te_asm_dsp  (SMLABB/SMULBB):                            4.36x demod, 1.40x FFT
-	 *   3. vfpv2_hw_float   (kept as fallback / manual A/B benchmark option) */
+	 *   1. armv7_smlad_simd (ARMv7 SMLAD + CLZ + RBIT FFT)
+	 *   2. armv6_smlad_simd (ARMv6 SMLAD + CLZ + LUT FFT, e.g. S3C6410/MSM72xx)
+	 *   3. armv5te_asm_dsp  (ARMv5TE SMLABB/SMULBB)
+	 *   4. vfpv2_hw_float   (VFPv2 d0-d15 fallback / manual A/B option) */
 #if WMSSTV_ARCH_ARM
 	if (try_named_plugin(L"wmsstv_dsp_armv7.dll"))   return 1;
+	if (try_named_plugin(L"wmsstv_dsp_armv6.dll"))   return 1;
 	if (try_named_plugin(L"wmsstv_dsp_armv5te.dll")) return 1;
 	if (try_named_plugin(L"wmsstv_dsp_vfpv2.dll"))   return 1;
 #elif WMSSTV_ARCH_X86

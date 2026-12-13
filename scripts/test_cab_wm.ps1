@@ -96,6 +96,7 @@ $progDir = if ($progLen -gt 0) { $sbProg.ToString().TrimEnd('\') } else { "\Wind
 $expected = @(
     "\Program Files\WMSSTV\WMSSTV.exe",
     "\Program Files\WMSSTV\wmsstv_dsp_armv5te.dll",
+    "\Program Files\WMSSTV\wmsstv_dsp_armv6.dll",
     "\Program Files\WMSSTV\wmsstv_dsp_vfpv2.dll",
     "\Program Files\WMSSTV\wmsstv_dsp_armv7.dll",
     "\Program Files\WMSSTV\LICENSE.txt",
@@ -148,7 +149,7 @@ try {
         $missing = @($expected | Where-Object { -not (Test-DevExists $_) })
         throw ("CAB install timed out; missing: " + ($missing -join ", "))
     }
-    Write-Host "[PASS] All 7 CAB files & Start Menu shortcut verified on device:"
+    Write-Host "[PASS] All $($expected.Count) CAB files & Start Menu shortcut verified on device:"
     foreach ($p in $expected) { Write-Host "  OK: $p" }
 
     # Verify CAB install/upgrade preserved pre-existing wmsstv.ini & SavedSSTV\keep.txt

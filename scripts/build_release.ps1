@@ -14,10 +14,11 @@ $StageDir = Join-Path $RepoRoot "tmp\cab_stage"
 $CabWiz = "C:\Program Files (x86)\Microsoft Visual Studio 9.0\SmartDevices\SDK\SDKTools\cabwiz.exe"
 if (-not (Test-Path $CabWiz)) { throw "cabwiz.exe not found at $CabWiz" }
 
-# Ensure ARMv7 CeGCC plugin exists if WSL2 CeGCC is available
+# Ensure ARMv6 & ARMv7 CeGCC plugins exist if WSL2 CeGCC is available
+$ArmV6Dll = Join-Path $ArmDir "wmsstv_dsp_armv6.dll"
 $ArmV7Dll = Join-Path $ArmDir "wmsstv_dsp_armv7.dll"
-if (-not (Test-Path $ArmV7Dll)) {
-    Write-Host "wmsstv_dsp_armv7.dll not found; invoking WSL2 build_plugins_cegcc.sh ..."
+if (-not (Test-Path $ArmV6Dll) -or -not (Test-Path $ArmV7Dll)) {
+    Write-Host "CeGCC ARMv6/ARMv7 plugins missing; invoking WSL2 build_plugins_cegcc.sh ..."
     $wslScript = "/mnt/" + ($RepoRoot.Substring(0,1).ToLower()) + ($RepoRoot.Substring(2) -replace '\\','/') + "/scripts/build_plugins_cegcc.sh"
     wsl -e sh $wslScript
 }
@@ -25,6 +26,7 @@ if (-not (Test-Path $ArmV7Dll)) {
 $armFiles = @(
     (Join-Path $ArmDir "WMSSTV.exe"),
     (Join-Path $ArmDir "wmsstv_dsp_armv5te.dll"),
+    $ArmV6Dll,
     (Join-Path $ArmDir "wmsstv_dsp_vfpv2.dll"),
     $ArmV7Dll
 )

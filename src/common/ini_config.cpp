@@ -41,6 +41,7 @@ static const char *backend_to_ini(int b)
 	case 3: return "VFPV2";
 	case 4: return "ARMV7";
 	case 5: return "X86_FP";
+	case 6: return "ARMV6";
 	default: return "AUTO";
 	}
 }
@@ -53,6 +54,7 @@ static int ini_to_backend(const char *v)
 	if (ascii_icmp(v, "VFPV2") == 0)   return 3;
 	if (ascii_icmp(v, "ARMV7") == 0)   return 4;
 	if (ascii_icmp(v, "X86_FP") == 0)  return 5;
+	if (ascii_icmp(v, "ARMV6") == 0)   return 6;
 	return 0;
 }
 

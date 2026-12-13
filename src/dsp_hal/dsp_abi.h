@@ -28,6 +28,7 @@ WMSSTV_EXTERN_C_BEGIN
 #define WMSSTV_CPU_FEAT_WMMX      0x00000004U
 #define WMSSTV_CPU_FEAT_VFPV2     0x00000008U
 #define WMSSTV_CPU_FEAT_ARMV7     0x00000010U
+#define WMSSTV_CPU_FEAT_ARMV6     0x00000020U
 #define WMSSTV_CPU_FEAT_X86_SSE2  0x00000100U
 
 /* Maximum FIR tap count supported by inline SSTV baseband FM demodulator state */

@@ -669,6 +669,9 @@ static void probe_cpu_features(wmsstv_cpu_info_t *info)
 	if (IsProcessorFeaturePresent(PF_ARM_V5)) {
 		os_mask |= WMSSTV_CPU_FEAT_ARMV5TE;
 	}
+	if (IsProcessorFeaturePresent(PF_ARM_V6)) {
+		os_mask |= WMSSTV_CPU_FEAT_ARMV6;
+	}
 	if (IsProcessorFeaturePresent(PF_ARM_INTEL_WMMX)) {
 		os_mask |= WMSSTV_CPU_FEAT_WMMX;
 	}

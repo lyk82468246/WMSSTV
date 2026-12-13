@@ -35,7 +35,7 @@ typedef struct wmsstv_app_config_t {
 	int     image_fit_mode;      /* 0=letterbox, 1=crop (default), 2=stretch */
 
 	/* [DSP] */
-	int     preferred_backend;   /* 0=AUTO,1=FIXED,2=ARMV5TE,3=VFPV2,4=ARMV7,5=X86_FP */
+	int     preferred_backend;   /* 0=AUTO,1=FIXED,2=ARMV5TE,3=VFPV2,4=ARMV7,5=X86_FP,6=ARMV6 */
 } wmsstv_app_config_t;
 
 /* Populate factory defaults. */

@@ -119,6 +119,7 @@ dsp_close=关闭
 dsp_pref_auto=自动 (优先安全加速)
 dsp_pref_fixed=内置纯定点 Q15 (兼容基线)
 dsp_pref_armv5te=ARMv5TE DSP 加速插件
+dsp_pref_armv6=ARMv6 SIMD 加速插件
 dsp_pref_vfpv2=VFPv2 硬件浮点插件
 dsp_pref_armv7=ARMv7 实验插件
 dsp_pref_x86_fp=x86 浮点参考插件

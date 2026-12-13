@@ -411,6 +411,39 @@ static int run_m4_plugin_ab_tests(double base_m1_psnr, DWORD base_m1_rx, double 
 		}
 	}
 
+	/* Scenario A3: Probe CeGCC wmsstv_dsp_armv6.dll under SEH guard */
+	{
+		int loaded_v6 = wmsstv_dsp_loader_apply(WMSSTV_DSP_PREF_ARMV6, 0);
+		log_printf("  [Scenario A3: wmsstv_dsp_armv6.dll] loaded=%d, reason=%s, active=%s\n",
+			loaded_v6, wmsstv_dsp_get_last_reason(), wmsstv_dsp_get_vtable()->backend_name);
+		if (loaded_v6) {
+			wmsstv_dsp_bench_result_t b_v6;
+			double v6_m1_psnr = 0.0, v6_pd_psnr = 0.0;
+			DWORD  v6_m1_rx = 0, v6_pd_rx = 0;
+			wmsstv_dsp_run_microbench(wmsstv_dsp_get_vtable(), 108U, &b_v6);
+			log_printf("  [ARMv6 CeGCC active] dds=%lu ms | demod=%lu ms (%.2fx RTF) | fft256=%lu ms\n",
+				(unsigned long)b_v6.dds_ms, (unsigned long)b_v6.demod_ms, b_v6.demod_rtf, (unsigned long)b_v6.fft_ms);
+			log_printf("  [ARMv6 Speedup] demod=%.2fx | fft256=%.2fx\n",
+				(b_v6.demod_ms > 0) ? ((double)b_gen.demod_ms / (double)b_v6.demod_ms) : 0.0,
+				(b_v6.fft_ms   > 0) ? ((double)b_gen.fft_ms   / (double)b_v6.fft_ms)   : 0.0);
+			errs += bench_mode_ex(WMSSTV_MODE_MARTIN_M1, &v6_m1_psnr, &v6_m1_rx);
+			errs += bench_mode_ex(WMSSTV_MODE_PD_120,    &v6_pd_psnr, &v6_pd_rx);
+			log_printf("  [A/B ARMv6 Martin M1] base_rx=%lu ms vs v6_rx=%lu ms (%.2fx) | dPSNR=%.3f dB\n",
+				(unsigned long)base_m1_rx, (unsigned long)v6_m1_rx,
+				v6_m1_rx ? ((double)base_m1_rx / (double)v6_m1_rx) : 0.0, fabs(v6_m1_psnr - base_m1_psnr));
+			log_printf("  [A/B ARMv6 PD120    ] base_rx=%lu ms vs v6_rx=%lu ms (%.2fx) | dPSNR=%.3f dB\n",
+				(unsigned long)base_pd_rx, (unsigned long)v6_pd_rx,
+				v6_pd_rx ? ((double)base_pd_rx / (double)v6_pd_rx) : 0.0, fabs(v6_pd_psnr - base_pd_psnr));
+			if (fabs(v6_m1_psnr - base_m1_psnr) >= 0.1 || fabs(v6_pd_psnr - base_pd_psnr) >= 0.1) {
+				log_printf("  [FAIL] ARMv6 PSNR delta >= 0.1 dB\n");
+				errs++;
+			}
+			wmsstv_dsp_unload_plugin();
+		} else {
+			log_printf("  [PASS] ARMv6 CeGCC plugin safely rejected without crash (reason=%s)\n", wmsstv_dsp_get_last_reason());
+		}
+	}
+
 	/* Scenario B: Load wmsstv_dsp_armv5te.dll and run A/B vs built-in Q15 */
 	loaded_v5 = wmsstv_dsp_loader_apply(WMSSTV_DSP_PREF_ARMV5TE, 0);
 	log_printf("  [Scenario B: wmsstv_dsp_armv5te.dll] loaded=%d, reason=%s, active=%s\n",

@@ -25,6 +25,7 @@ CopyFiles=Files.App,Files.Docs
 [SourceDisksFiles]
 WMSSTV.exe=1
 wmsstv_dsp_armv5te.dll=1
+wmsstv_dsp_armv6.dll=1
 wmsstv_dsp_vfpv2.dll=1
 wmsstv_dsp_armv7.dll=1
 LICENSE.txt=1
@@ -38,6 +39,7 @@ Shortcuts=0,%CE11%
 [Files.App]
 WMSSTV.exe,,,0
 wmsstv_dsp_armv5te.dll,,,0
+wmsstv_dsp_armv6.dll,,,0
 wmsstv_dsp_vfpv2.dll,,,0
 wmsstv_dsp_armv7.dll,,,0
 

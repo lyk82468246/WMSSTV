@@ -63,33 +63,49 @@ Windows Mobile 5/6 与 WinCE 5.0 硬件跨度极大：从无 FPU 的 ARM920T / A
   - 严禁跨 MSVC 与 CeGCC 静态链接 `.lib` / `.a`；
   - 核心加速算子表：`dds_sine_q15`（发射合成）、`sstv_fm_demod`（正交下变频+LPF+鉴频，RX 最大热点）、`fft256_mag`（256 点瀑布图频谱）、`fir_q15`、`goertzel_q15`、`nco_mix_q15`、`cordic_atan2`。
 
-### 3.2 四枚插件 DLL 的编译与目标指令集
+### 3.2 五枚插件 DLL 的编译与目标指令集
 
 | 插件 DLL | 编译器与关键标志 | 目标硬件 | 核心优化指令 | `dumpbin` 必检项 |
 | --- | --- | --- | --- | --- |
 | `wmsstv_dsp_armv5te.dll` | VS2008 `ARMV4I` `/QRarch5t /Ot` + `armasm.exe` | PXA270/310, OMAP850, S3C2440, ARM11, ARMv7 | `SMULBB` / `SMLABB` / `SMULWB` / `QADD` | `5.00`, 仅 `COREDLL.dll`, 反汇编含 `smlabb` |
-| `wmsstv_dsp_vfpv2.dll` | VS2008 `ARMV4I` `/QRarch5t /QRfpe- /Ot` | ARM11 / ARMv7 (MSM7201A, Touch Pro2, HD2) | 硬件 VFPv2 (`fmuls` / `fadds` / `fmacs` / `flds`) | `5.00`, 仅 `COREDLL.dll`, **绝无 `d16`–`d31`** |
-| `wmsstv_dsp_armv7.dll` | CeGCC (`arm-mingw32ce-gcc`) `-march=armv7-a -mword-relocations -O3 -nostdlib` + `wince_dll.ld` + `fix_cegcc_pe.py` | ARMv7 Cortex-A8 (TI AM3715) / Scorpion (HTC HD2) | 双通道 16-bit 整数 SIMD `SMLAD` + 无分支 `CLZ` CORDIC + `RBIT` / `SMULWB` FFT | `5.00`, **0 外部导入**, 反汇编含 `smlad`/`clz`/`smulwb`, **绝无 `d16`–`d31`** |
+| `wmsstv_dsp_armv6.dll` | CeGCC (`arm-mingw32ce-gcc`) `-march=armv6 -mfloat-abi=soft -mno-unaligned-access -mword-relocations -O3 -nostdlib` + `wince_dll.ld` + `fix_cegcc_pe.py` | ARM11 / ARMv6（Samsung S3C6410 ARM1176JZF-S、MSM72xx ARM1136EJ-S） | 严格 4 字节对齐 `SMLAD` + 无分支 `CLZ` CORDIC + 256B 位反转 LUT / `SMULWB` FFT | `5.00`, **0 外部导入**, 含 `smlad`/`clz`/`smulwb`, **`rbit=0`, `vfp=0`** |
+| `wmsstv_dsp_vfpv2.dll` | VS2008 `ARMV4I` `/QRarch5t /QRfpe- /Ot` | ARM11 / ARMv7 (S3C6410 VFP11, MSM7201A, Touch Pro2, HD2) | 硬件 VFPv2 (`fmuls` / `fadds` / `fmacs` / `flds`) | `5.00`, 仅 `COREDLL.dll`, **绝无 `d16`–`d31`** |
+| `wmsstv_dsp_armv7.dll` | CeGCC (`arm-mingw32ce-gcc`) `-march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=softfp -mno-unaligned-access -mword-relocations -O3 -nostdlib` + `wince_dll.ld` + `fix_cegcc_pe.py` | ARMv7 Cortex-A8 (TI AM3715) / Scorpion (HTC HD2) | 严格对齐 `SMLAD` + 无分支 `CLZ` CORDIC + `RBIT` / `SMULWB` FFT（独立演进，为未来 NEON 预留） | `5.00`, **0 外部导入**, 反汇编含 `smlad`/`clz`/`smulwb`, **绝无 `d16`–`d31`** |
 | `wmsstv_dsp_x86_fp.dll` | VS2008 `Win32` `/MT /O2` | Win32 x86 桌面（宿主机对照与测试） | x87/SSE 浮点（与 VFPv2 共享核心算法） | 10+20 回归全过，850×–1122× 实时 |
 
-### 3.3 三条极易踩坑的 ARM 编译器红线
+### 3.3 四条极易踩坑的 ARM 编译器与真机红线
 1. **微软 KB947894（VS2008 VFP 开关陷阱）**：在 VS2008 `ARMV4I` 下，即使设置了架构选项，若不在命令行手动传入 **`/QRfpe-`**，编译器仍会生成慢速软件浮点调用 `__adds`/`__muls`。必须用 `dumpbin /disasm` 眼见为实确认生成了 `fmuls`/`fadds`。
 2. **WM6 / WinCE 5.2 VFP 寄存器 `d0-d15` 红线**：WinCE 5.2 内核的惰性 FPU 上下文切换仅保证保存 **VFPv2 的 `d0–d15`（`s0–s31`）**；在 ARMv7 芯片上若编译出使用 `d16–d31`（NEON / VFPv3-D32）的代码，线程切换后会发生隐蔽数据踩踏！CeGCC 必须指定 `-mfpu=vfpv3-d16 -mfloat-abi=softfp`。
 3. **CeGCC WinCE 6.1/6.5 加载器重定位与 `ERROR_BAD_EXE_FORMAT (193)` 陷阱**：
    - ARMv7 默认可能发射 `MOVW`/`MOVT` 立即数重定位，但 WinCE 5.x 不支持，必须附加 `-mword-relocations`；
    - CeGCC `-O3` 可能把 `sqrt()` 优化成 `COREDLL.dll` 缺失的 `sqrtf`，必须加 `-fno-math-errno` 或内联 `vsqrt.f32`；
-   - **WM 6.1/6.5 (`CE 5.2 Build 19209+`) Slot-60/61 DLL 加载器**会以 `ERROR_BAD_EXE_FORMAT (193)` 拒载默认 CeGCC DLL（可写 `.text` `E0300020`、非零 `DataDirectory[IAT]`、零 `SizeOfRawData` 的 `.bss` 节、COFF 保留对齐位与 `Machine=0x01C0`）。`WMSSTV` 通过 [plugins/dsp_armv7/wince_dll.ld](../plugins/dsp_armv7/wince_dll.ld)（合并 `.bss`→`.data`、零导入）与 [scripts/fix_cegcc_pe.py](../scripts/fix_cegcc_pe.py) 彻底修复，**无需 `LoadModuleLow` 注册表魔改**即可在真实 WM6.5 ARMv7 设备加载运行。
+   - **WM 6.1/6.5 (`CE 5.2 Build 19209+`) Slot-60/61 DLL 加载器**会以 `ERROR_BAD_EXE_FORMAT (193)` 拒载默认 CeGCC DLL（可写 `.text` `E0300020`、非零 `DataDirectory[IAT]`、零 `SizeOfRawData` 的 `.bss` 节、COFF 保留对齐位与 `Machine=0x01C0`）。`WMSSTV` 通过 [plugins/dsp_armv7/wince_dll.ld](../plugins/dsp_armv7/wince_dll.ld)（合并 `.bss`→`.data`、零导入）与 [scripts/fix_cegcc_pe.py](../scripts/fix_cegcc_pe.py) 彻底修复，**无需 `LoadModuleLow` 注册表魔改**即可在真实 WM6.1/6.5 设备加载运行。
+4. **ARMv6 `CP15 A=1 / U=0` 严格对齐陷阱（S3C6410 真机实测踩坑）**：GCC 在 `-march=armv6 -O3` 下默认开启 `-munaligned-access`，会将相邻的 `int16_t` 写入合并为向奇数半字地址（`addr % 4 == 2`）写入的非对齐 32-bit `STR`，而在 WM6.1 ARMv6 内核严格对齐模式下会直接触发 `EXCEPTION_DATATYPE_MISALIGNMENT` 导致进程崩溃。`WMSSTV` 一方面在 [plugins/common/dsp_smlad_core.h](../plugins/common/dsp_smlad_core.h) 中通过奇偶对齐 tap 副本保证全部手写 `LDR` 100% 4-byte 对齐，另一方面在 CeGCC 编译参数强制传入 **`-mno-unaligned-access`**。
 
-### 3.4 真实 ARMv7 WM6.5 硬件四后端实测数据（TI AM3715 Cortex-A8, `CE 5.2 Build 29153`, 388 MB RAM）
+### 3.4 双真机实测对照（TI AM3715 ARMv7 vs Samsung S3C6410 ARMv6）
+
+#### A. TI AM3715 Cortex-A8 (ARMv7, WM6.5 `CE 5.2 Build 29153`, 388 MB RAM)
 
 | 后端 | 10s `dds` | 10s `sstv_fm_demod` | `fft256` | Martin M1 RX / PSNR |
 | --- | ---: | ---: | ---: | ---: |
 | Built-in Fixed Q15 | `7 ms` | `192 ms` (`52.2× RTF`) | `28 ms` | `5763 ms` (`20.0×`) / `46.39 dB` |
-| **`wmsstv_dsp_armv7.dll`** (`SMLAD` + 无分支 `CLZ` + `RBIT`) | **`4 ms`** | **`37 ms` (`271.1× RTF`, 5.19×)** | **`13 ms` (`2.15×`)** | **`4177 ms` (`27.6×`, CPU 3.6%) / `46.39 dB`** |
+| **`wmsstv_dsp_armv7.dll`** (`SMLAD` + `CLZ` + `RBIT`) | **`4 ms`** | **`37 ms` (`271.1× RTF`, 5.19×)** | **`13 ms` (`2.15×`)** | **`4177 ms` (`27.6×`, CPU 3.6%) / `46.39 dB`** |
 | `wmsstv_dsp_armv5te.dll` (`armasm` `SMLABB`/`SMULBB`) | `14 ms` | `44 ms` (`228.0× RTF`, 4.36×) | `20 ms` (`1.40×`) | `5185 ms` (`22.2×`, CPU 4.5%) / `46.39 dB` |
 | `wmsstv_dsp_vfpv2.dll` (VS2008 `/QRfpe-` VFPv2) | `26 ms` | `474 ms` (`21.2× RTF`) | `336 ms` | — |
 
-> **关键微架构结论**：ARM Cortex-A8 (TI AM3715) 配备非流水线的标量 **VFP Lite**（且 VFP↔ARM 搬运存在 15–20 周期停顿），导致标量 VFP 比整数慢一个数量级；改用纯整数 ARMv7 **`SMLAD`（单周期双 16×16 乘加）+ 无分支 `CLZ` CORDIC + `RBIT` FFT** 后全面登顶（解调比基线快 **5.19×**、比 VFPv2 快 **12.8×**，FFT 快 **2.15×**，且 100% 免疫 WM6 `d16–d31` 上下文切换风险）。因此 `Auto` 模式优先级为 **`ARMv7 -> ARMv5TE -> VFPv2 -> Built-in Q15`**。
+#### B. Samsung S3C6410 ARM1176JZF-S (ARMv6Z + VFP11, WM6.1 `CE 5.2 Build 20782`, 210 MB RAM)
+
+| 后端 | 10s `dds` | 10s `sstv_fm_demod` | `fft256` | Martin M1 RX / PD120 RX |
+| --- | ---: | ---: | ---: | ---: |
+| Built-in Fixed Q15 | `15 ms` | `174 ms` (`57.65× RTF`) | `61 ms` | `6236 ms` (`18.47×`) / `7238 ms` (`17.55×`) |
+| **`wmsstv_dsp_armv6.dll`** (对齐 `SMLAD` + `CLZ` + LUT FFT) | **`19 ms`** | **`75 ms` (`133.75× RTF`, 2.32×)** | **`30 ms` (`2.03×`)** | **`5209 ms` (`22.12×`, CPU 4.5%) / `6135 ms` (`20.70×`, CPU 4.8%)** |
+| `wmsstv_dsp_armv5te.dll` (`armasm` `SMLABB`/`SMULBB`) | `26 ms` | `97 ms` (`103.41× RTF`, 1.79×) | `38 ms` (`1.61×`) | `5402 ms` (`21.33×`, CPU 4.7%) / `6535 ms` (`19.44×`, CPU 5.1%) |
+| `wmsstv_dsp_vfpv2.dll` (SEH 实测发现 VFP11!) | `35 ms` | `163 ms` (`61.54× RTF`, 1.07×) | `91 ms` | —（OEM ROM 未报 VFP 标志，全靠 SEH 识别） |
+| `wmsstv_dsp_armv7.dll` (`RBIT`+`SMLAD`) | — | — | — | `SEH_ILLEGAL_INSTRUCTION` 零崩溃安全拦截 |
+
+> **关键微架构结论**：
+> - Cortex-A8 (AM3715) 配备非流水线 **VFP Lite**（`474 ms`），而 ARM1176 (S3C6410) 配备流水线 **VFP11**（`163 ms`，反超 Q15 且比 Cortex-A8 快近 3 倍！）；
+> - 但在两代芯片上，纯整数双通道 **`SMLAD` + 无分支 `CLZ` CORDIC** 均全面登顶（AM3715 `5.19×`、S3C6410 `2.32×`），且 100% 免疫 WM6 `d16–d31` 上下文切换风险。因此 `Auto` 模式优先级为 **`ARMv7 -> ARMv6 -> ARMv5TE -> VFPv2 -> Built-in Q15`**。
 
 ### 3.5 Win32 SEH 实测探针与 Slot-0 节俭加载（`cpu_probe.cpp` + `plugin_loader.cpp`）
 - **绝不盲信 `IsProcessorFeaturePresent()`**：部分 OEM ROM 会误报或漏报 VFP/ARMv5TE 能力。
