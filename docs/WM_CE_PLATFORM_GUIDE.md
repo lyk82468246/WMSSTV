@@ -113,6 +113,10 @@ WM Standard（非触屏直板/全键盘 Smartphone，如多普达 577W/C720W、M
    - 永远根据当前 `GetSystemMetrics(SM_CXSCREEN / SM_CYSCREEN)` 与 `LOGPIXELSX` 夹紧对话框尺寸（绝不超过屏幕宽/高，兼容 176×220 / 240×320 / 480×800）；
    - 输入框获得焦点时通过 `wmsstv_sh_sip_show(hwnd, 1)` 主动拉起软键盘，关闭时收起；
    - 所有可交互控件加 `WS_TABSTOP` 且消息循环经过 `IsDialogMessageW`，保证非触屏设备方向键/确认键畅通。
+3. **WM 6.1 / 6.5.0 / 6.5.3 触摸手势差异与自绘区域点击避坑**（Opticon H-21 真机实测教训）：
+   - **严禁在自绘子窗口中只监听 `WM_LBUTTONUP` 而不消费 `WM_LBUTTONDOWN`**！
+   - WM 6.1（如华为 EC T820 `Build 20782`）尚未引入 `TouchGWES` 手势层，裸 `WM_LBUTTONUP` 总能收到；WM 6.5.3（如 Unitech PA692 `Build 29153`）的手势回退较宽容；但早期 **WM 6.5.0（`218xx` 分支，如 Opticon H-21 `Build 21857`，叠加 2.8" VGA `~286 PPI` 高密电阻屏）** 在窗口未消费 `WM_LBUTTONDOWN` 时，按下到抬起间哪怕有几像素微颤，就会被手势中间件接管并吞掉 `WM_LBUTTONUP`。
+   - **解法**：对不需要拖拽手势的自绘点击区域，直接在 **`WM_LBUTTONDOWN`** 命中时消费处理并返回 `0`（或在 `WM_LBUTTONDOWN` 中 `SetCapture(hWnd)` + 返回 `0` 显式认领输入，同标准 `BUTTON` 行为一致）。
 
 ---
 

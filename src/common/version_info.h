@@ -10,12 +10,12 @@
 
 #define WMSSTV_VER_MAJOR         2026
 #define WMSSTV_VER_MINOR         12
-#define WMSSTV_VER_PATCH         13
+#define WMSSTV_VER_PATCH         17
 #define WMSSTV_VER_BUILD         1
-#define WMSSTV_VER_STRING        "2026.12.13.01"
-#define WMSSTV_VER_BUILD_DATE    "2026-12-13"
+#define WMSSTV_VER_STRING        "2026.12.17.01"
+#define WMSSTV_VER_BUILD_DATE    "2026-12-17"
 #define WMSSTV_VER_CHANNEL       "nightly"
-#define WMSSTV_VER_DISPLAY_W     L"nightly (2026.12.13.01)"
+#define WMSSTV_VER_DISPLAY_W     L"nightly (2026.12.17.01)"
 
 #define WMSSTV_COMPANY_NAME      "WMSSTV Contributors (GPLv2)"
 #define WMSSTV_PRODUCT_NAME      "WMSSTV"
