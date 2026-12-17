@@ -1,6 +1,6 @@
-# 真机实测报告 #2：Samsung S3C6410（ARMv6Z ARM1176JZF-S + VFP11 / WM6.1）
+# 真机实测报告 #2：华为 EC T820（Samsung S3C6410 / ARMv6Z ARM1176JZF-S + VFP11 / WM6.1）
 
-本文档记录 `WMSSTV` 在第二台真实物理硬件——**Samsung S3C6410（ARMv6Z `ARM1176JZF-S` + 硬件 `VFP11`，原生横屏 WVGA `800×480` / WM6.1）** 上的全链路测试过程：包括独立 ARMv6 SIMD 插件 **`wmsstv_dsp_armv6.dll`** 的研发与实测、5 后端同场跑分、与 [TI AM3715（ARMv7 Cortex-A8）](FIRST_HARDWARE_TEST_AM3715.md) 的微架构横向对比、现场排错实录以及三组真机横屏截图验收。
+本文档记录 `WMSSTV` 在第二台真实物理硬件——**华为 EC T820（Samsung S3C6410，ARMv6Z `ARM1176JZF-S` + 硬件 `VFP11`，原生横屏 WVGA `800×480` / WM6.1）** 上的全链路测试过程：包括独立 ARMv6 SIMD 插件 **`wmsstv_dsp_armv6.dll`** 的研发与实测、5 后端同场跑分、与 [Unitech PA692（TI AM3715 ARMv7 Cortex-A8）](FIRST_HARDWARE_TEST_AM3715.md) 的微架构横向对比、现场排错实录以及三组真机横屏截图验收。
 
 ---
 
@@ -8,6 +8,7 @@
 
 | 项目 | 实测读数 |
 | --- | --- |
+| **设备型号** | **华为 EC T820**（Huawei EC T820） |
 | **处理器（SoC / 核心）** | **Samsung S3C6410**（ARMv6Z **`ARM1176JZF-S`** + 硬件流水线浮点协处理器 **`VFP11 / VFPv2`**） |
 | **操作系统** | Windows Mobile 6.1 简体中文 ROM（`WinCE 5.2 Build 20782`） |
 | **系统内存** | `TotalPhys = 210,220 KB`（约 205 MB），测试时 `AvailPhys ≈ 158,536 KB`，`AvailVirt = 30,016 KB` |

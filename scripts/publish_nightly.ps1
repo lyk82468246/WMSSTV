@@ -69,8 +69,9 @@ $shaBlock
 - **中英双语与外部扩展 / Bilingual UI (i18n)**：内置简体中文与英文，默认自动跟随系统语言，支持同目录 ``lang\`` 零重编译新增语言包。  
   Built-in Simplified Chinese & English with automatic OS language detection and zero-recompile external ``lang\`` drop-in support.
 - **多机实测验收 / Verified on Real Hardware**：
-  - **TI AM3715**（ARMv7 Cortex-A8, WM6.5 WVGA ``480x800`` @ 192 DPI）：``wmsstv_dsp_armv7.dll`` 解调提速 **5.19×**（Martin M1 RX 27.6× 实时，CPU 3.6%）。
-  - **Samsung S3C6410**（ARMv6Z ARM1176JZF-S + VFP11, WM6.1 原生横屏 WVGA ``800x480`` @ 192 DPI）：``wmsstv_dsp_armv6.dll`` 解调提速 **2.32×**（Martin M1 RX 22.1× 实时，CPU 4.5%；完成真实麦克风空口 Robot 36 接收验证）。
+  - **Unitech PA692 — TI AM3715**（ARMv7 Cortex-A8, 中文 WM6.5 WVGA ``480x800`` @ 192 DPI）：``wmsstv_dsp_armv7.dll`` 解调提速 **5.19×**（Martin M1 RX 27.6× 实时，CPU 3.6%）。
+  - **华为 EC T820 (Huawei EC T820) — Samsung S3C6410**（ARMv6Z ARM1176JZF-S + VFP11, 中文 WM6.1 横屏 WVGA ``800x480`` @ 192 DPI）：``wmsstv_dsp_armv6.dll`` 解调提速 **2.32×**（Martin M1 RX 22.1× 实时，CPU 4.5%；完成真实麦克风空口 Robot 36 接收验证）。
+  - **Opticon H-21 — Qualcomm MSM7225**（ARMv6 ARM1136EJ-S @ 528 MHz, 无 VFP, 英文 WM6.5 VGA ``480x640`` @ 192 DPI）：SEH 零崩溃安全拦截 VFPv2 与 ARMv7，``wmsstv_dsp_armv6.dll`` 解调提速 **2.32×** / FFT 提速 **2.05×**（Martin M1 RX 17.8× 实时，CPU 5.6%）。
   - **WM5 Standard (Smartphone)** 与 **WM6 Pro 模拟器**：通过物理数字键快捷操作、纯 CE5 ``CommandBar`` 降级与无 ``commdlg.dll`` 内置选图器验收。
 "@
 

@@ -82,9 +82,9 @@ Windows Mobile 5/6 与 WinCE 5.0 硬件跨度极大：从无 FPU 的 ARM920T / A
    - **WM 6.1/6.5 (`CE 5.2 Build 19209+`) Slot-60/61 DLL 加载器**会以 `ERROR_BAD_EXE_FORMAT (193)` 拒载默认 CeGCC DLL（可写 `.text` `E0300020`、非零 `DataDirectory[IAT]`、零 `SizeOfRawData` 的 `.bss` 节、COFF 保留对齐位与 `Machine=0x01C0`）。`WMSSTV` 通过 [plugins/dsp_armv7/wince_dll.ld](../plugins/dsp_armv7/wince_dll.ld)（合并 `.bss`→`.data`、零导入）与 [scripts/fix_cegcc_pe.py](../scripts/fix_cegcc_pe.py) 彻底修复，**无需 `LoadModuleLow` 注册表魔改**即可在真实 WM6.1/6.5 设备加载运行。
 4. **ARMv6 `CP15 A=1 / U=0` 严格对齐陷阱（S3C6410 真机实测踩坑）**：GCC 在 `-march=armv6 -O3` 下默认开启 `-munaligned-access`，会将相邻的 `int16_t` 写入合并为向奇数半字地址（`addr % 4 == 2`）写入的非对齐 32-bit `STR`，而在 WM6.1 ARMv6 内核严格对齐模式下会直接触发 `EXCEPTION_DATATYPE_MISALIGNMENT` 导致进程崩溃。`WMSSTV` 一方面在 [plugins/common/dsp_smlad_core.h](../plugins/common/dsp_smlad_core.h) 中通过奇偶对齐 tap 副本保证全部手写 `LDR` 100% 4-byte 对齐，另一方面在 CeGCC 编译参数强制传入 **`-mno-unaligned-access`**。
 
-### 3.4 双真机实测对照（TI AM3715 ARMv7 vs Samsung S3C6410 ARMv6）
+### 3.4 多真机实测对照（Unitech PA692 / 华为 EC T820 / Opticon H-21）
 
-#### A. TI AM3715 Cortex-A8 (ARMv7, WM6.5 `CE 5.2 Build 29153`, 388 MB RAM)
+#### A. Unitech PA692 — TI AM3715 Cortex-A8 (ARMv7, WM6.5 `CE 5.2 Build 29153`, 388 MB RAM)
 
 | 后端 | 10s `dds` | 10s `sstv_fm_demod` | `fft256` | Martin M1 RX / PSNR |
 | --- | ---: | ---: | ---: | ---: |
@@ -93,7 +93,7 @@ Windows Mobile 5/6 与 WinCE 5.0 硬件跨度极大：从无 FPU 的 ARM920T / A
 | `wmsstv_dsp_armv5te.dll` (`armasm` `SMLABB`/`SMULBB`) | `14 ms` | `44 ms` (`228.0× RTF`, 4.36×) | `20 ms` (`1.40×`) | `5185 ms` (`22.2×`, CPU 4.5%) / `46.39 dB` |
 | `wmsstv_dsp_vfpv2.dll` (VS2008 `/QRfpe-` VFPv2) | `26 ms` | `474 ms` (`21.2× RTF`) | `336 ms` | — |
 
-#### B. Samsung S3C6410 ARM1176JZF-S (ARMv6Z + VFP11, WM6.1 `CE 5.2 Build 20782`, 210 MB RAM)
+#### B. 华为 EC T820 — Samsung S3C6410 ARM1176JZF-S (ARMv6Z + VFP11, WM6.1 `CE 5.2 Build 20782`, 210 MB RAM)
 
 | 后端 | 10s `dds` | 10s `sstv_fm_demod` | `fft256` | Martin M1 RX / PD120 RX |
 | --- | ---: | ---: | ---: | ---: |
@@ -111,5 +111,6 @@ Windows Mobile 5/6 与 WinCE 5.0 硬件跨度极大：从无 FPU 的 ARM920T / A
 - **绝不盲信 `IsProcessorFeaturePresent()`**：部分 OEM ROM 会误报或漏报 VFP/ARMv5TE 能力。
 - 加载候选 DLL 并校验 ABI 后，主程序在 `__try { ok = info.self_test(); } __except(EXCEPTION_ILLEGAL_INSTRUCTION) { ok = 0; }` 内真实执行目标指令并校验数值输出：
   - 一旦目标 CPU 不支持（如在 ARM920T 模拟器或旧机上探测 `vfpv2` / `armv7` / `armv5te`），内核抛出 `0xC000001D` 被 SEH 零崩溃捕获，记录原因 `SEH_ILLEGAL_INSTRUCTION` 并**立即调用 `FreeLibrary`** 释放 Slot-0 空间；
-  - 自动模式（`Auto`）按优先级 `ARMv7 -> ARMv5TE -> VFPv2 -> Built-in Q15` 探测，保证进程内**最多仅驻留 1 枚有效 DLL**；
+  - 自动模式（`Auto`）按优先级 `ARMv7 -> ARMv6 -> ARMv5TE -> VFPv2 -> Built-in Q15` 探测，保证进程内**最多仅驻留 1 枚有效 DLL**；
+  - 另已在 **Opticon H-21（Qualcomm MSM7225 `ARM1136EJ-S @ 528 MHz`，无硬件 VFP）** 上完成实测：VFPv2 与 ARMv7 均被 SEH 零崩溃拦截，`wmsstv_dsp_armv6.dll` 带来 **2.32× 解调 / 2.05× FFT** 加速（详见 [HARDWARE_TEST_OPTICON_H21.md](HARDWARE_TEST_OPTICON_H21.md)）。
   - 用户也可在 `工具 → DSP 加速与跑分...` 中手动锁定任意后端并一键跑 2 秒合成音频 A/B 微基准对比加速比。

@@ -49,7 +49,7 @@
 
 至此 `WMSSTV` 已覆盖 **ARMv7（带 VFP Lite）**、**ARMv6Z（带 VFP11）** 与 **ARMv6（无 VFP）** 三大经典 Windows Mobile 芯片族群，同时覆盖中文 / 英文 ROM 与竖屏 WVGA / 横屏 WVGA / 竖屏 VGA 三类高 DPI 屏幕：
 
-| 对比维度 | TI AM3715 ([报告 #1](FIRST_HARDWARE_TEST_AM3715.md)) | Samsung S3C6410 ([报告 #2](HARDWARE_TEST_S3C6410.md)) | Opticon H-21 / MSM7225（本文） |
+| 对比维度 | Unitech PA692 / TI AM3715 ([报告 #1](FIRST_HARDWARE_TEST_AM3715.md)) | 华为 EC T820 / Samsung S3C6410 ([报告 #2](HARDWARE_TEST_S3C6410.md)) | Opticon H-21 / Qualcomm MSM7225（本文） |
 | --- | --- | --- | --- |
 | **CPU 核心 / ISA** | `Cortex-A8`（ARMv7-A） | `ARM1176JZF-S`（ARMv6Z） | `ARM1136EJ-S @ 528 MHz`（ARMv6） |
 | **硬件 FPU** | VFP Lite（非流水线） | VFP11（流水线，OEM 漏报、SEH 发现） | **无硬件 VFP**（SEH 精准拦截） |

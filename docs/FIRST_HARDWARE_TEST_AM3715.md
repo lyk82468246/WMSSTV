@@ -1,6 +1,6 @@
-# 首次真实硬件实测报告：TI AM3715（ARMv7 Cortex-A8 / WM6.5）
+# 首次真实硬件实测报告：Unitech PA692（TI AM3715 / ARMv7 Cortex-A8 / WM6.5）
 
-本文档完整记录 `WMSSTV` 首次脱离仿真器、连接**真实物理 Windows Mobile ARMv7 硬件**进行端到端压测、跨编译器插件调优与实窗截屏验收的全过程、真实数据与现场排坑结论。
+本文档完整记录 `WMSSTV` 首次脱离仿真器、连接**真实物理 Windows Mobile ARMv7 硬件（Unitech PA692）**进行端到端压测、跨编译器插件调优与实窗截屏验收的全过程、真实数据与现场排坑结论。
 
 ---
 
@@ -8,6 +8,7 @@
 
 | 项目 | 实测读数 |
 | --- | --- |
+| **设备型号** | **Unitech PA692**（工业级手持终端） |
 | **处理器（SoC / 核心）** | **TI AM3715**（Sitara / OMAP36xx 家族，ARMv7-A **Cortex-A8**，含 VFP Lite 与 PowerVR SGX530） |
 | **操作系统** | Windows Mobile 6.5 简体中文 ROM（`WinCE 5.2 Build 29153`） |
 | **系统内存** | `TotalPhys = 388,092 KB`（约 379 MB），测试时 `AvailPhys ≈ 320,900 KB`，`AvailVirt = 29,696 KB` |
