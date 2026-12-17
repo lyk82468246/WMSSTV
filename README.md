@@ -97,6 +97,7 @@ wsl -e sh scripts/build_plugins_cegcc.sh
 | [docs/TESTING.md](docs/TESTING.md) | 静态审计、宿主机双后端 10+20 回归实验室、32 位 RAPI 1 设备/模拟器门禁与 CLI 参数 |
 | [docs/FIRST_HARDWARE_TEST_AM3715.md](docs/FIRST_HARDWARE_TEST_AM3715.md) | **首次真实 ARMv7 硬件实测报告（TI AM3715 / WM6.5，含四后端数据、CeGCC 193 排坑与实机截图）** |
 | [docs/HARDWARE_TEST_S3C6410.md](docs/HARDWARE_TEST_S3C6410.md) | **真实 ARMv6Z 硬件实测报告（Samsung S3C6410 / WM6.1，含 5 后端数据、`-mno-unaligned-access` 排坑与横屏实机截图）** |
+| [docs/HARDWARE_TEST_OPTICON_H21.md](docs/HARDWARE_TEST_OPTICON_H21.md) | **真实 ARMv6 无 VFP 硬件实测报告（Opticon H-21 / Qualcomm MSM7225 / 英文 WM6.5 VGA，含 SEH 双拦截与三机对比）** |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | 编译、DLL 缓存、Smart Minimize、WM5 Standard、WMDC/RAPI 与电台音频排坑手册 |
 | [docs/I18N_GUIDE.md](docs/I18N_GUIDE.md) | 零重编译新增外部 `.lang` 语言包指南 |
 | [AGENTS.md](AGENTS.md) | 硬性工程契约（VC++ 9.0 / C++98 / 5.00 / Slot-0 / 64 KiB 栈 / VFP `d0-d15`） |
