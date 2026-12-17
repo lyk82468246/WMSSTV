@@ -665,22 +665,26 @@ static LRESULT CALLBACK SstvViewWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
 			return 0;
 		}
 		break;
-	case WM_LBUTTONUP:
-		if (v && v->sess && v->show_tx_preview) {
+	case WM_LBUTTONDOWN:
+		if (v && v->sess) {
 			POINT pt;
 			pt.x = (int)(short)LOWORD(lParam);
 			pt.y = (int)(short)HIWORD(lParam);
 			if (PtInRect(&v->rc_canvas, pt)) {
-				wmsstv_session_snapshot_t sn;
-				wmsstv_sstv_session_get_snapshot(v->sess, &sn);
-				if (sn.state == WMSSTV_SESS_IDLE) {
-					int next_cmd = (sn.image_fit_mode == WMSSTV_IMG_FIT_CROP) ? ID_SSTV_FIT_LETTERBOX
-					             : (sn.image_fit_mode == WMSSTV_IMG_FIT_LETTERBOX) ? ID_SSTV_FIT_STRETCH
-					                                                               : ID_SSTV_FIT_CROP;
-					if (v->hparent) SendMessage(v->hparent, WM_COMMAND, (WPARAM)next_cmd, 0);
-					else sstv_view_handle_command(v, next_cmd);
-					return 0;
+				/* Consume WM_LBUTTONDOWN directly so WM6.5 TouchGWES gesture engine
+				 * cannot swallow WM_LBUTTONUP on 192-DPI resistive screens. */
+				if (v->show_tx_preview) {
+					wmsstv_session_snapshot_t sn;
+					wmsstv_sstv_session_get_snapshot(v->sess, &sn);
+					if (sn.state == WMSSTV_SESS_IDLE) {
+						int next_cmd = (sn.image_fit_mode == WMSSTV_IMG_FIT_CROP) ? ID_SSTV_FIT_LETTERBOX
+						             : (sn.image_fit_mode == WMSSTV_IMG_FIT_LETTERBOX) ? ID_SSTV_FIT_STRETCH
+						                                                               : ID_SSTV_FIT_CROP;
+						if (v->hparent) SendMessage(v->hparent, WM_COMMAND, (WPARAM)next_cmd, 0);
+						else sstv_view_handle_command(v, next_cmd);
+					}
 				}
+				return 0;
 			}
 		}
 		break;
