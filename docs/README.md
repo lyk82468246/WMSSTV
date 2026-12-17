@@ -15,6 +15,7 @@
 | **查看首次真实 ARMv7 硬件（Unitech PA692 / TI AM3715 / WM6.5）图文实测报告** | [FIRST_HARDWARE_TEST_AM3715.md](FIRST_HARDWARE_TEST_AM3715.md) |
 | **查看真实 ARMv6Z 硬件（华为 EC T820 / Samsung S3C6410 / WM6.1）5 后端图文实测报告** | [HARDWARE_TEST_S3C6410.md](HARDWARE_TEST_S3C6410.md) |
 | **查看真实 ARMv6 无 VFP 硬件（Opticon H-21 / Qualcomm MSM7225 / 英文 WM6.5 VGA）实测与三机对比** | [HARDWARE_TEST_OPTICON_H21.md](HARDWARE_TEST_OPTICON_H21.md) |
+| **查看真实 ARMv5TEJ 硬件（华为 C8300 / 海思 K3 / WM6.5.3 HVGA）实测与四机全栈矩阵** | [HARDWARE_TEST_HUAWEI_C8300.md](HARDWARE_TEST_HUAWEI_C8300.md) |
 | 排查编译、DLL 缓存、WM5 Standard 缺组件、RAPI 或音频故障 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 | 新增多语言 `.lang` 翻译包（零重编译扩展 i18n） | [I18N_GUIDE.md](I18N_GUIDE.md) |
 | 查看上游 PocketDigi 1.0.12 原始代码审计与迁移清单 | [pocketdigi_audit.md](pocketdigi_audit.md) |

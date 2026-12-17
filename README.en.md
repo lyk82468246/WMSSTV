@@ -89,6 +89,7 @@ In addition to source code, `WMSSTV` maintains reusable engineering guides for W
 - **First Real Hardware Report (Unitech PA692 / TI AM3715 ARMv7 / WM6.5 + Screenshots)**: [docs/FIRST_HARDWARE_TEST_AM3715.md](docs/FIRST_HARDWARE_TEST_AM3715.md)
 - **ARMv6Z Real Hardware Report (Huawei EC T820 / Samsung S3C6410 ARM1176 + VFP11 / WM6.1 + Screenshots)**: [docs/HARDWARE_TEST_S3C6410.md](docs/HARDWARE_TEST_S3C6410.md)
 - **ARMv6 No-VFP Real Hardware Report (Opticon H-21 / Qualcomm MSM7225 / English WM6.5 VGA + 3-Device Matrix)**: [docs/HARDWARE_TEST_OPTICON_H21.md](docs/HARDWARE_TEST_OPTICON_H21.md)
+- **ARMv5TEJ Real Hardware Report (Huawei C8300 / HiSilicon K3 Hi3611 / WM6.5.3 HVGA + 4-Device Matrix)**: [docs/HARDWARE_TEST_HUAWEI_C8300.md](docs/HARDWARE_TEST_HUAWEI_C8300.md)
 - **Troubleshooting**: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 - **Localization / i18n Extension Guide**: [docs/I18N_GUIDE.md](docs/I18N_GUIDE.md)
 - **Engineering Contract & Audits**: [AGENTS.md](AGENTS.md) | [docs/pocketdigi_audit.md](docs/pocketdigi_audit.md) | [docs/toolchain_detected.md](docs/toolchain_detected.md) | [docs/RELEASE_NOTES_v1.0.md](docs/RELEASE_NOTES_v1.0.md)
